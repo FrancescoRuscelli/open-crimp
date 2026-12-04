@@ -17,7 +17,8 @@ tp4056    = [17, 26, 5];    // USB verso +Y
 ads1220   = [20, 20, 4];
 sw        = [10, 5, 6];     // interruttore a slitta piccolo (KCD11 troppo profondo, vedi note)
 
-wall = 2; clear = 0.5; screw_d = 2.2; post_d = 6;
+wall = 2; clear = 0.5; round_r = 1.5; // raggio spigoli esterni
+ screw_d = 2.2; post_d = 6;
 
 in_L = 28;                         // tra i fori della cella, lascia spazio al moschettone
 in_W = 52;
@@ -33,8 +34,10 @@ echo(str("Scatola esterna: ", out.x, " x ", out.y, " x ", out.z, " mm"));
 module shell() {
   difference() {
     union() {
-      translate([-out.x/2, -out.y/2, 0]) cube(out);
-      for (x=[-1,1], y=[-1,1]) translate([x*out.x/2, y*out.y/2, 0]) cylinder(d=post_d, h=out.z, $fn=24);
+      // ponytail: hull di sfere = scatola arrotondata senza minkowski lento
+      hull() for (x=[-1,1], y=[-1,1], z=[0,1])
+        translate([x*(out.x/2-round_r+post_d/2), y*(out.y/2-round_r+post_d/2), round_r + z*(out.z-2*round_r)])
+          sphere(r=round_r, $fn=24);
     }
     translate([-in_L/2, -in_W/2, wall]) cube([in_L, in_W, in_H]);
     // passaggio cella nelle pareti di testa
