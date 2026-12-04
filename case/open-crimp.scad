@@ -34,10 +34,12 @@ echo(str("Scatola esterna: ", out.x+post_d, " x ", out.y+post_d, " x ", out.z, "
 module shell() {
   difference() {
     union() {
-      // ponytail: hull di sfere = scatola arrotondata senza minkowski lento
+      // ponytail: hull di sfere = scatola arrotondata senza minkowski lento; pareti restano 'wall'
       hull() for (x=[-1,1], y=[-1,1], z=[0,1])
-        translate([x*(out.x/2-round_r+post_d/2), y*(out.y/2-round_r+post_d/2), round_r + z*(out.z-2*round_r)])
+        translate([x*(out.x/2-round_r), y*(out.y/2-round_r), round_r + z*(out.z-2*round_r)])
           sphere(r=round_r, $fn=24);
+      for (x=[-1,1], y=[-1,1]) translate([x*out.x/2, y*out.y/2, 0])
+        hull() for (z=[round_r, out.z-round_r]) translate([0,0,z]) scale([post_d/2, post_d/2, round_r]) sphere(r=1, $fn=24);
     }
     translate([-in_L/2, -in_W/2, wall]) cube([in_L, in_W, in_H]);
     // passaggio cella nelle pareti di testa
