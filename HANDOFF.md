@@ -170,6 +170,9 @@ gauge), con le estremità forate che escono fuori. Moduli su due strati:
 - strato 1: batteria (32×25×10) + SuperMini (22.5×18) affiancate;
 - strato 2: TP4056 (~26×17) + ADS1220.
 Stima (cella tipo WH-C07 80×40×4): corpo ~40×48×28 mm, lunghezza totale = cella.
+Fissaggio robusto (porta in giro, urti): tasche a misura + spugna compressa dal coperchio,
+ponticello avvitato sulla SuperMini (spinta cavo USB), VHB sotto ADS1220/TP4056, batteria in tasca
+chiusa, colla a caldo come rinforzo sulle saldature, prova di scuotimento. Dettagli in GUIDA.md.
 Processo: misure cella → OpenSCAD parametrico nel repo → stampa di prova → correzioni.
 Riferimento: progetto MakerWorld che riusa la cella WH-C06
 https://makerworld.com/en/models/1463876-tindeq-force-board-alternative-weiheng-wh-c06

@@ -57,6 +57,19 @@ Apri [app.crimpdeq.com](https://app.crimpdeq.com) in Chrome, connettiti e avvia 
 
 Misura anche le schede ricevute, il corpo del KCD11 con i terminali e la batteria. Riporta le quote in `case/open-crimp.scad`. Stampa **solo una prova d’ingombro**: inserisci i componenti senza alimentarli e prova entrambi i cavi USB e l’interruttore. Niente pressione su sensore o LiPo; cella e attacchi metallici devono portare tutto il carico, non la plastica.
 
+#### Fissaggio per un oggetto da portare in giro
+
+Tasche e nervature da sole non bastano: ogni pezzo va bloccato in tutte e tre le direzioni, e le saldature non devono lavorare.
+
+1. **Tasca a misura + spugna compressa.** La tasca blocca i lati; chiudendo il coperchio la spugna si schiaccia di circa 0,5–1 mm. Deve premere, non solo toccare.
+2. **Ponticello avvitato sulla SuperMini.** Barretta stampata avvitata alla scatola, che preme sulla scheda (la vite va nella plastica, non nella scheda). Regge le spinte del cavo USB.
+3. **Biadesivo in schiuma (tipo VHB) sotto ADS1220 e TP4056.**
+4. **Batteria in tasca chiusa con spugna su tutti i lati**, o tenuta da una fascetta. Mai premuta su spigoli o viti.
+5. **Saldature rinforzate.** Goccia di colla a caldo o silicone dove il filo esce dalla piazzola, e ansa morbida. Con le vibrazioni si rompono le saldature prima delle schede.
+6. **Niente spugnetta antistatica nera/rosa** dentro la scatola: è conduttiva.
+
+**Prova finale:** scatola chiusa, scuotila forte vicino all’orecchio. Se qualcosa si muove, va sistemato.
+
 ![Idea opzionale: finestra fumé con LED spento e acceso](case/capsula-fume.png)
 
 **Batteria per ultima.** Non seguire ancora il cablaggio LiPo dell’handoff: il TP4056 è un caricatore, non un regolatore a 5 V. Prima verifica la corrente di carica ammessa dalla tua cella (non presumere che accetti 1 A), la regolazione della SuperMini sull’intero intervallo della LiPo e l’isolamento fra USB e batteria. Fino a quella verifica continua via USB soltanto. Finestra, LED e schermo possono aspettare.
