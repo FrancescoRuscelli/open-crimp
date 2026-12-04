@@ -23,6 +23,10 @@ Foto dalle inserzioni e dalla guida Crimpdeq. **Servono a riconoscere i pezzi, n
 
 ### 1 · Apri e misura, senza dissaldare
 
+![Foto ingrandita: piastra metallica, zona dei sensori e scheda originale](case/cella-spiegata.jpg)
+
+[Foto originale: Crimpdeq Book](https://github.com/crimpdeq/crimpdeq-book/blob/main/src/assets/crane_disassembly.png). È un esempio: sulla tua bilancia la disposizione può cambiare.
+
 Togli pile, gancio e carico dalla bilancia. Fotografa dove arrivano i fili sulla scheda originale: devono vedersi le sigle delle piazzole. Misura la piastra (lunghezza, larghezza, spessore), diametro e distanza fra i centri dei fori. Annota anche quanto sporge la copertura del sensore e da dove escono i fili. **Non forare, limare o piegare la cella.**
 
 ### 2 · Prima accensione sul tavolo, solo via USB
