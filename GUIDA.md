@@ -51,6 +51,8 @@ Apri [app.crimpdeq.com](https://app.crimpdeq.com) in Chrome, connettiti e avvia 
 
 ### 4 · Prova la scatola, poi decidi la finitura
 
+![Sezione: cella passante, ripiano su gradini, schede in tasche, nervature dal coperchio](case/montaggio-interno.jpg)
+
 ![Tre proposte di forma: A arrotondata, B sfaccettata, C a capsula](case/mockups.png)
 
 Misura anche le schede ricevute, il corpo del KCD11 con i terminali e la batteria. Riporta le quote in `case/open-crimp.scad`. Stampa **solo una prova d’ingombro**: inserisci i componenti senza alimentarli e prova entrambi i cavi USB e l’interruttore. Niente pressione su sensore o LiPo; cella e attacchi metallici devono portare tutto il carico, non la plastica.
