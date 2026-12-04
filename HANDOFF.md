@@ -1,5 +1,7 @@
 # open-crimp — handoff
 
+Per iniziare: [guida breve illustrata](GUIDA.md).
+
 Dinamometro Bluetooth per arrampicata, fai-da-te, basato su [Crimpdeq](https://book.crimpdeq.com)
 (open source, compatibile Tindeq Progressor / Frez). Obiettivo: oggetto **il più piccolo possibile**, **alta frequenza**
 (fino a 1000 campioni/s), collegabile alla **mia app**.
@@ -58,7 +60,9 @@ MAX17048 (non presente) su GPIO6/7, alert GPIO10.
 
 Colori non garantiti: verificare col multimetro.
 
-### Alimentazione
+### Alimentazione — ipotesi non validata, non cablare
+
+Prima prova solo da USB, senza batteria. Verifiche necessarie nella [guida](GUIDA.md).
 
 ```
 LiPo + / − → TP4056 B+ / B−
