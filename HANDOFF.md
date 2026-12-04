@@ -146,11 +146,29 @@ tare.onclick = () => ctrl?.writeValue(Uint8Array.of(0x64));
 </script>
 ```
 
+## Idee opzionali
+
+- **Schermino OLED** (da valutare): SSD1306 0.91" 128×32 (~38×12 mm) o 0.96" 128×64, I2C.
+  Collegamento: VCC→3.3V, GND→GND, SDA→GPIO6, SCL→GPIO7 (bus I2C già configurato dal firmware per il
+  MAX17048 assente). Richiede **modifica del firmware in Rust** (task che mostra peso/picco).
+  Contro: consumo e ingombro in più.
+
 ## Scatola — prossimo passo
 
 **Requisito principale: deve essere il più piccola possibile.** Ogni scelta (posizione dei moduli,
 batteria, interruttore, attacchi) va fatta per ridurre l'ingombro. Riferimento da battere: Crimpdeq V4
 89.2 × 64.6 × 27.6 mm.
+
+Vincolo chiave: i **fori della cella** (dove passano i moschettoni). Se la scatola racchiude tutta la
+cella, servono due tubi passanti attorno ai fori e i moduli non ci stanno tra i tubi → scatola larga
+come il Crimpdeq. Proposta più compatta: **scatola solo sulla parte centrale** della cella (zona strain
+gauge), con le estremità forate che escono fuori. Moduli su due strati:
+- strato 1: batteria (32×25×10) + SuperMini (22.5×18) affiancate;
+- strato 2: TP4056 (~26×17) + ADS1220.
+Stima (cella tipo WH-C07 80×40×4): corpo ~40×48×28 mm, lunghezza totale = cella.
+Processo: misure cella → OpenSCAD parametrico nel repo → stampa di prova → correzioni.
+Riferimento: progetto MakerWorld che riusa la cella WH-C06
+https://makerworld.com/en/models/1463876-tindeq-force-board-alternative-weiheng-wh-c06
 
 Serve:
 1. Misure della cella 300 kg: forma, L×W×T, fori (n°, diametro, distanza dal bordo), copertura
