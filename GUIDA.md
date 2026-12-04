@@ -2,6 +2,10 @@
 
 **Obiettivo della prima prova:** vedere sul telefono una misura che cambia quando applichi un piccolo peso noto. Per ora bastano la cella della bilancia Amazon, le due schedine e un cavo USB dati. Lascia intatta la WH-C06 che usi con Frez.
 
+**Foglio unico:** [scarica il PDF per la stampa A4 orizzontale](case/foglio-cablaggio.pdf). Le linee collegano le sigle, non le posizioni fisiche dei fori. Le fonti delle fotografie sono nella tabella sotto.
+
+![Sei componenti e collegamenti della prova USB](case/foglio-cablaggio.jpg)
+
 ### Riconosci i pezzi prima di saldare
 
 Foto dalle inserzioni e dalla guida Crimpdeq. **Servono a riconoscere i pezzi, non a identificare i pin dalla loro posizione.** Le foto dei venditori possono mostrare più varianti: leggi sempre le sigle sulla tua scheda.
