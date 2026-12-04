@@ -1,7 +1,7 @@
 # open-crimp — handoff
 
 Dinamometro Bluetooth per arrampicata, fai-da-te, basato su [Crimpdeq](https://book.crimpdeq.com)
-(open source, compatibile Tindeq Progressor / Frez). Obiettivo: oggetto **piccolo**, **alta frequenza**
+(open source, compatibile Tindeq Progressor / Frez). Obiettivo: oggetto **il più piccolo possibile**, **alta frequenza**
 (fino a 1000 campioni/s), collegabile alla **mia app**.
 
 ## Decisioni prese
@@ -147,6 +147,10 @@ tare.onclick = () => ctrl?.writeValue(Uint8Array.of(0x64));
 ```
 
 ## Scatola — prossimo passo
+
+**Requisito principale: deve essere il più piccola possibile.** Ogni scelta (posizione dei moduli,
+batteria, interruttore, attacchi) va fatta per ridurre l'ingombro. Riferimento da battere: Crimpdeq V4
+89.2 × 64.6 × 27.6 mm.
 
 Serve:
 1. Misure della cella 300 kg: forma, L×W×T, fori (n°, diametro, distanza dal bordo), copertura
