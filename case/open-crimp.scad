@@ -44,7 +44,7 @@ module shell() {
     translate([-out.x, -(cell.y+2*clear)/2, z_cell-clear]) cube([2*out.x, cell.y+2*clear, cell.z+2*clear]);
     // USB SuperMini (-X), USB TP4056 (+Y), interruttore (-Y), LED (sopra)
     translate([-out.x/2-1, -in_W/2+battery.y+2+supermini.y/2-5, z_l1]) cube([wall+2, 10, 4]);
-    translate([-tp4056.x/2-1+5, in_W/2-1, z_l2]) cube([10, wall+2, 4]);
+    translate([-in_L/2+tp4056.x/2-5, in_W/2-1, z_l2]) cube([10, wall+2, 4]); // centrato sul TP4056
     translate([-sw.x/2, -out.y/2-1, z_l2+1]) cube([sw.x, wall+2, 3]);
     translate([0, 0, out.z-wall-1]) cylinder(d=3, h=wall+2, $fn=24);
     for (x=[-1,1], y=[-1,1]) translate([x*out.x/2, y*out.y/2, -1]) cylinder(d=screw_d, h=out.z+2, $fn=16);
