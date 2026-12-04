@@ -29,7 +29,7 @@ in_H   = z_l2 + max(tp4056.z, ads1220.z, sw.z) + clear - wall;
 split  = z_cell + cell.z;          // base/coperchio si separano sopra la cella
 
 out = [in_L + 2*wall, in_W + 2*wall, in_H + 2*wall];
-echo(str("Scatola esterna: ", out.x, " x ", out.y, " x ", out.z, " mm"));
+echo(str("Scatola esterna: ", out.x+post_d, " x ", out.y+post_d, " x ", out.z, " mm"));
 
 module shell() {
   difference() {
