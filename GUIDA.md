@@ -2,6 +2,21 @@
 
 **Obiettivo della prima prova:** vedere sul telefono una misura che cambia quando applichi un piccolo peso noto. Per ora bastano la cella della bilancia Amazon, le due schedine e un cavo USB dati. Lascia intatta la WH-C06 che usi con Frez.
 
+### Riconosci i pezzi prima di saldare
+
+Foto dalle inserzioni e dalla guida Crimpdeq. **Servono a riconoscere i pezzi, non a identificare i pin dalla loro posizione.** Le foto dei venditori possono mostrare più varianti: leggi sempre le sigle sulla tua scheda.
+
+| Cella di carico | Modulo ADS1220 | ESP32-C3 SuperMini |
+|---|---|---|
+| ![Bilancia aperta, esempio Crimpdeq](https://raw.githubusercontent.com/crimpdeq/crimpdeq-book/main/src/assets/crane_disassembly.png) | ![Modulo ADC dell’inserzione AliExpress](https://ae-pic-a1.aliexpress-media.com/kf/Sd1fd59661605496e91f5a0b91ea78af3N.jpg) | ![SuperMini dell’inserzione Amazon](https://m.media-amazon.com/images/I/71YwmPhyJtL._AC_SX300_SY300_QL70_ML2_.jpg) |
+| **Sente la trazione.** È il pezzo di metallo da cui escono i quattro fili. [Esempio smontato](https://github.com/crimpdeq/crimpdeq-book/blob/main/src/assembly/prototype.md), non una foto della tua cella. | **Legge la cella.** Qui arrivano i quattro fili; cerca `AIN0`, `AIN1`, `AIN3`, `REFP0`, `REFN0`. [Foto del venditore](https://it.aliexpress.com/item/1005013069925333.html): variante ADS1220, non ADS1120. | **Manda i dati al telefono.** Questa è la scheda con la USB-C da collegare al PC nella prima prova. [Foto del venditore](https://www.amazon.it/dp/B0DGX59RJL). |
+
+**Per dopo: questi tre pezzi non si collegano nella prova USB.**
+
+| TP4056: caricatore, non SuperMini | LiPo: batteria | KCD11: interruttore |
+|---|---|---|
+| [![Caricatore TP4056](https://m.media-amazon.com/images/I/71dwq0k3boL._AC_SY300_SX300_QL70_ML2_.jpg)](https://www.amazon.it/dp/B0FQBRN394) | [![Batteria LiPo](https://m.media-amazon.com/images/I/517EtTv6SyL._AC_SY300_SX300_QL70_ML2_.jpg)](https://www.amazon.it/dp/B0DPRWP48D) | [![Interruttore KCD11](https://m.media-amazon.com/images/I/51IO95nXiHL._SX342_SY445_QL70_ML2_.jpg)](https://www.amazon.it/dp/B0GT1DY4MY) |
+
 ### 1 · Apri e misura, senza dissaldare
 
 Togli pile, gancio e carico dalla bilancia. Fotografa dove arrivano i fili sulla scheda originale: devono vedersi le sigle delle piazzole. Misura la piastra (lunghezza, larghezza, spessore), diametro e distanza fra i centri dei fori. Annota anche quanto sporge la copertura del sensore e da dove escono i fili. **Non forare, limare o piegare la cella.**
