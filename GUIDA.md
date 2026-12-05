@@ -61,6 +61,15 @@ Misura anche le schede ricevute, il corpo del KCD11 con i terminali e la batteri
 
 Tasche e nervature da sole non bastano: ogni pezzo va bloccato in tutte e tre le direzioni, e le saldature non devono lavorare.
 
+**Regola: niente deve premere sulla cella.** Una spinta costante sulla piastra sposta lo zero e, se la spugna si assesta, lo fa derivare. Per questo nella scatola attuale (`case/open-crimp.scad`) tutto è **appeso al coperchio** e resta ad almeno 0,5 mm dalla piastra:
+
+- **Batteria:** VHB tra il lato superiore e il soffitto, nervature sui lati. I fili escono dall'angolo -Y verso il TP4056.
+- **SuperMini e TP4056:** la USB-C entra nella sua apertura, un quadratino di VHB va tra la presa e il soffitto, una nervatura dietro il PCB regge la spinta del cavo.
+- **ADS1220:** capovolto, VHB tra il lato liscio e il tassello del soffitto; i fili della cella salgono da sotto.
+- **KCD11:** si incastra nel suo foro.
+
+Montaggio: coperchio capovolto sul tavolo, si attaccano i pezzi, si salda, poi si chiude con la base (che porta la cella sui perni). I punti sotto restano validi, tranne la spugna che preme: qui **non** si usa.
+
 1. **Tasca a misura + spugna compressa.** La tasca blocca i lati; chiudendo il coperchio la spugna si schiaccia di circa 0,5–1 mm. Deve premere, non solo toccare.
 2. **Ponticello avvitato sulla SuperMini.** Barretta stampata avvitata alla scatola, che preme sulla scheda (la vite va nella plastica, non nella scheda). Regge le spinte del cavo USB.
 3. **Biadesivo in schiuma (tipo VHB) sotto ADS1220 e TP4056.**

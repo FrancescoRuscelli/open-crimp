@@ -188,6 +188,7 @@ gauge), con le estremità forate che escono fuori.
 - Fissata alla cella **solo dal lato -X**: perni nei fori Ø6 + passaggio stretto (0,2 mm). Lato +X passaggio largo:
   la zona che flette resta libera.
 - Due pezzi: **base** (fondo + perni + linguette sui fianchi) e **coperchio** a incastro (cordolo 0,3 mm), niente viti.
+  Componenti **appesi al coperchio** (VHB + nervature), nessuno tocca la cella: altezze minime sulla piastra in ECHO.
   Stampa: base sul fondo; coperchio con l'apertura sul piatto e supporti ad albero dentro.
 - `part="check"` deve dare un oggetto **vuoto**: nessun componente tocca la scatola. Da rifare a ogni modifica.
 
@@ -202,9 +203,9 @@ Dalle inserzioni (immagini quotate), da verificare col calibro all'arrivo.
 | ADS1220 (viola, CJMCU) | PCB 20 × 22 × 1,6; componenti 1,2 | 2 file da 8 pin sui lati da 20 mm; l'inserzione dice I2C ma è SPI |
 | LiPo 102530 700 mAh | 32 × 25 × 10 ±0,5, protezione inclusa | **senza connettore**: fili nudi da saldare; i pouch si gonfiano |
 | KCD11 10×15 | cornice 15,1 × 10,5 × 1,5; foro 13,8 × 9,0; corpo 13,6 × 8,7 | dietro il pannello: corpo 9,5, con terminali 16; bilanciere +2,8 |
-Fissaggio robusto (porta in giro, urti): tasche a misura + spugna compressa dal coperchio,
-ponticello avvitato sulla SuperMini (spinta cavo USB), VHB sotto ADS1220/TP4056, batteria in tasca
-chiusa, colla a caldo come rinforzo sulle saldature, prova di scuotimento. Dettagli in GUIDA.md.
+
+Fissaggio: tutti i componenti **appesi al coperchio** (VHB + nervature), almeno 0,5 mm sopra la piastra: niente preme
+sulla cella, quindi niente derive. Dettagli in GUIDA.md.
 Processo: misure cella → OpenSCAD parametrico nel repo → stampa di prova → correzioni.
 Riferimento: progetto MakerWorld che riusa la cella WH-C06
 https://makerworld.com/en/models/1463876-tindeq-force-board-alternative-weiheng-wh-c06
