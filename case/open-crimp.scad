@@ -26,7 +26,11 @@ sw        = [10, 5, 6];     // interruttore a slitta piccolo sopra l'ADS (KCD11 
 wall = 2; clear = 0.5; round_r = 1.5; // raggio spigoli esterni
  screw_d = 2.2; post_d = 6;
 
-in_L = gauge.x + 2;                // copre l'ovale; attacchi a cordino, tra i fori restano 89 mm
+// scatola asimmetrica: copre l'ovale e si allunga solo verso i fori Ø6, dove si aggancia con 2 perni
+// (come la scocca originale: fissa da un lato solo, la zona che flette resta libera). Attacchi a cordino.
+box_from = hole_c + hole_d/2 + 2;            // dall'estremo cella: 2 mm dal foro grande per il cordino
+box_to   = cell.x/2 + gauge.x/2 + 1 + wall;  // oltre l'ovale
+in_L = box_to - box_from - 2*wall;
 in_W = cell.y + 2;                 // stretta quanto la cella
 z_cell = wall + cover_h;           // faccia inferiore cella
 z_l1   = z_cell + cell.z + clear;  // unico strato moduli
@@ -38,9 +42,17 @@ assert(battery.y + ads1220.y <= in_W && supermini.y + tp4056.y <= in_W, "moduli 
 split  = z_cell + cell.z;          // base/coperchio si separano sopra la cella
 
 out = [in_L + 2*wall, in_W + 2*wall, in_H + 2*wall];
+cx0 = -out.x/2 - box_from;         // estremo cella (lato fori Ø6) nelle coordinate scatola
 echo(str("Scatola esterna: ", out.x+post_d, " x ", out.y+post_d, " x ", out.z, " mm"));
 
-module shell() {
+// perni nei fori Ø6: spalla sotto la cella (la regge), perno dentro il foro
+module pegs() for (s=[-1,1]) translate([cx0+small_c.x, s*(cell.y/2-small_c.y), wall-0.01]) {
+  cylinder(d=small_d+3, h=z_cell-wall+0.01, $fn=32);
+  cylinder(d=small_d-0.3, h=split-wall, $fn=32);
+}
+
+module shell() union() {
+  pegs();
   difference() {
     union() {
       // ponytail: hull di sfere = scatola arrotondata senza minkowski lento; pareti restano 'wall'
@@ -67,9 +79,9 @@ module lid()  difference()   { shell(); translate([-100,-100,0]) cube([200,200,s
 
 module ghosts() {
   color("silver") difference() {
-    translate([-cell.x/2, -cell.y/2, z_cell]) cube(cell);
-    for (s=[-1,1]) translate([s*(cell.x/2-hole_c), 0, -1]) cylinder(d=hole_d, h=50, $fn=48);
-    for (s=[-1,1]) translate([-cell.x/2+small_c.x, s*(cell.y/2-small_c.y), -1]) cylinder(d=small_d, h=50, $fn=24);
+    translate([cx0, -cell.y/2, z_cell]) cube(cell);
+    for (x=[hole_c, cell.x-hole_c]) translate([cx0+x, 0, -1]) cylinder(d=hole_d, h=50, $fn=48);
+    for (s=[-1,1]) translate([cx0+small_c.x, s*(cell.y/2-small_c.y), -1]) cylinder(d=small_d, h=50, $fn=24);
   }
   color("orange") translate([-in_L/2, -in_W/2, z_l1]) cube(battery);
   color("blue")   translate([in_L/2-supermini.x, -in_W/2, z_l1]) cube(supermini);
