@@ -167,9 +167,8 @@ Vincolo chiave: i **fori della cella** (dove passano i moschettoni). Se la scato
 cella, servono due tubi passanti attorno ai fori e i moduli non ci stanno tra i tubi → scatola larga
 come il Crimpdeq. Proposta più compatta: **scatola solo sulla parte centrale** della cella (zona strain
 gauge), con le estremità forate che escono fuori. Moduli su due strati:
-- strato 1: batteria (32×25×10) + SuperMini (22.5×18) affiancate;
-- strato 2: TP4056 (~26×17) + ADS1220.
-Stima (cella tipo WH-C07 80×40×4): corpo ~40×48×28 mm, lunghezza totale = cella.
+tutti su **un solo strato** sopra la cella (batteria + SuperMini, ADS1220 + TP4056, switch sopra l'ADS).
+Stima con la cella misurata: corpo ~56×52×19 mm (62×58 con colonnine viti), lunghezza totale = cella.
 Fissaggio robusto (porta in giro, urti): tasche a misura + spugna compressa dal coperchio,
 ponticello avvitato sulla SuperMini (spinta cavo USB), VHB sotto ADS1220/TP4056, batteria in tasca
 chiusa, colla a caldo come rinforzo sulle saldature, prova di scuotimento. Dettagli in GUIDA.md.
@@ -178,8 +177,8 @@ Riferimento: progetto MakerWorld che riusa la cella WH-C06
 https://makerworld.com/en/models/1463876-tindeq-force-board-alternative-weiheng-wh-c06
 
 Serve:
-1. Misure della cella 300 kg: forma, L×W×T, fori (n°, diametro, distanza dal bordo), copertura
-   strain gauge (dimensioni, sporgenza), uscita fili, come sono fissati gancio/anello. Foto con righello.
+1. ~~Misure della cella~~ fatto: [case/cella-quote.svg](case/cella-quote.svg) (133×46×3, fori Ø16 a 105,
+   ovale 50×25 centrato sopra e sotto, 2 fori Ø6 per i perni della scocca su un solo lato).
 2. Misure moduli all'arrivo (SuperMini ~22.5×18 mm, TP4056, ADS1220).
 3. Decidere: stampante propria o servizio; disegno a mano o OpenSCAD generato partendo da
    [crimpdeq-case](https://github.com/crimpdeq/crimpdeq-case) (riferimenti: WH-C07 80×40×4 mm,

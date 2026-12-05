@@ -4,28 +4,37 @@
 
 part = "all"; // "base", "lid", "all"
 
-// --- cella (provvisoria: tipo WH-C07) ---
-cell   = [80, 40, 4];
-hole_d = 17;      // fori moschettoni
-hole_c = 14.5;    // centro foro dal bordo
-cover_h = 2.5;    // sporgenza copertura strain gauge, sopra e sotto
+// --- cella bilancia gru Amazon B0B857KMKZ (misurata; piastra marcata 400kg) ---
+cell   = [133, 46, 3];  // 45 al centro, tacche trascurate
+hole_d = 16;      // fori moschettoni
+hole_c = 14;      // centro foro dal bordo
+small_d = 6;      // 2 fori viti M3 x7, solo su un'estremità
+small_c = [30, 11.25]; // centro foro piccolo: dall'estremo, dal lato (bordi vicini a 17.5 tra loro)
+gauge  = [50, 25]; // ovale estensimetri sopra e sotto, centrato
+cover_h = 0.5;    // ovale quasi piatto: solo gioco
 
-// --- moduli (provvisori, da misurare) ---
-battery   = [25, 32, 10];   // 102530, ruotata
-supermini = [22.5, 18, 4];  // USB verso -X
-tp4056    = [17, 26, 5];    // USB verso +Y
+// --- moduli (provvisori, da misurare). Tutti su UN strato sopra la cella ---
+// pianta (vista dall'alto, +X a destra, +Y in alto):
+//   [ ADS1220 + switch sopra ]      [ TP4056  USB->+X ]
+//   [ batteria              ]  [ SuperMini USB->-Y ]
+battery   = [32, 25, 10];   // 102530
+supermini = [18, 22.5, 4];  // USB verso -Y
+tp4056    = [26, 17, 5];    // USB verso +X
 ads1220   = [20, 20, 4];
-sw        = [10, 5, 6];     // interruttore a slitta piccolo (KCD11 troppo profondo, vedi note)
+sw        = [10, 5, 6];     // interruttore a slitta piccolo sopra l'ADS (KCD11 troppo profondo, vedi note)
 
 wall = 2; clear = 0.5; round_r = 1.5; // raggio spigoli esterni
  screw_d = 2.2; post_d = 6;
 
-in_L = 28;                         // tra i fori della cella, lascia spazio al moschettone
-in_W = 52;
+in_L = gauge.x + 2;                // copre l'ovale; tra i fori restano 89 mm
+in_W = cell.y + 2;                 // stretta quanto la cella
 z_cell = wall + cover_h;           // faccia inferiore cella
-z_l1   = z_cell + cell.z + clear;  // strato 1: batteria + SuperMini
-z_l2   = z_l1 + battery.z + clear; // strato 2: TP4056 + ADS1220 + switch
-in_H   = z_l2 + max(tp4056.z, ads1220.z, sw.z) + clear - wall;
+z_l1   = z_cell + cell.z + clear;  // unico strato moduli
+z_sw   = z_l1 + ads1220.z + clear; // switch appoggiato sull'ADS1220
+in_H   = z_l1 + max(battery.z, tp4056.z, z_sw - z_l1 + sw.z) + clear - wall;
+
+assert(battery.x + supermini.x <= in_L && ads1220.x + tp4056.x <= in_L, "moduli troppo lunghi per in_L");
+assert(battery.y + ads1220.y <= in_W && supermini.y + tp4056.y <= in_W, "moduli troppo larghi per in_W");
 split  = z_cell + cell.z;          // base/coperchio si separano sopra la cella
 
 out = [in_L + 2*wall, in_W + 2*wall, in_H + 2*wall];
@@ -44,10 +53,10 @@ module shell() {
     translate([-in_L/2, -in_W/2, wall]) cube([in_L, in_W, in_H]);
     // passaggio cella nelle pareti di testa
     translate([-out.x, -(cell.y+2*clear)/2, z_cell-clear]) cube([2*out.x, cell.y+2*clear, cell.z+2*clear]);
-    // USB SuperMini (-X), USB TP4056 (+Y), interruttore (-Y), LED (sopra)
-    translate([-out.x/2-1, -in_W/2+battery.y+2+supermini.y/2-5, z_l1]) cube([wall+2, 10, 4]);
-    translate([-in_L/2+tp4056.x/2-5, in_W/2-1, z_l2]) cube([10, wall+2, 4]); // centrato sul TP4056
-    translate([-sw.x/2, -out.y/2-1, z_l2+1]) cube([sw.x, wall+2, 3]);
+    // USB SuperMini (-Y), USB TP4056 (+X), interruttore (+Y), LED (sopra)
+    translate([in_L/2-supermini.x/2-5, -out.y/2-1, z_l1]) cube([10, wall+2, 4]);
+    translate([out.x/2-wall-1, in_W/2-tp4056.y/2-5, z_l1]) cube([wall+2, 10, 4]);
+    translate([-in_L/2+5, in_W/2-1, z_sw+1]) cube([sw.x, wall+2, 3]);
     translate([0, 0, out.z-wall-1]) cylinder(d=3, h=wall+2, $fn=24);
     for (x=[-1,1], y=[-1,1]) translate([x*out.x/2, y*out.y/2, -1]) cylinder(d=screw_d, h=out.z+2, $fn=16);
   }
@@ -60,12 +69,13 @@ module ghosts() {
   color("silver") difference() {
     translate([-cell.x/2, -cell.y/2, z_cell]) cube(cell);
     for (s=[-1,1]) translate([s*(cell.x/2-hole_c), 0, -1]) cylinder(d=hole_d, h=50, $fn=48);
+    for (s=[-1,1]) translate([-cell.x/2+small_c.x, s*(cell.y/2-small_c.y), -1]) cylinder(d=small_d, h=50, $fn=24);
   }
   color("orange") translate([-in_L/2, -in_W/2, z_l1]) cube(battery);
-  color("blue")   translate([-in_L/2, in_W/2-supermini.y, z_l1]) cube(supermini);
-  color("red")    translate([-in_L/2, in_W/2-tp4056.y, z_l2]) cube(tp4056);
-  color("purple") translate([-in_L/2+tp4056.x+1-12, -in_W/2+sw.y+1, z_l2]) cube(ads1220);
-  color("black")  translate([-sw.x/2, -in_W/2, z_l2]) cube(sw);
+  color("blue")   translate([in_L/2-supermini.x, -in_W/2, z_l1]) cube(supermini);
+  color("red")    translate([in_L/2-tp4056.x, in_W/2-tp4056.y, z_l1]) cube(tp4056);
+  color("purple") translate([-in_L/2, in_W/2-ads1220.y, z_l1]) cube(ads1220);
+  color("black")  translate([-in_L/2+5, in_W/2-sw.y, z_sw]) cube(sw);
 }
 
 if (part == "base") base();
