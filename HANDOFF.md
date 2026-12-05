@@ -252,6 +252,23 @@ Processo: misure cella → OpenSCAD parametrico nel repo → stampa di prova →
 Riferimento: progetto MakerWorld che riusa la cella WH-C06
 https://makerworld.com/en/models/1463876-tindeq-force-board-alternative-weiheng-wh-c06
 
+### Cella WH-C06 (marcata "BX") — misure in corso
+
+Sensore diverso dalla bilancia gru: piastra con **due tagli trasversali** da fianchi opposti (a "S"), estensimetri nel ponte
+centrale sotto la resina. Fissata alla scocca con 2 viti + rondella dal lato dei fori piccoli. Fili (dalle sigle sulla
+scheda WH-C06S V10): **rosso E+, nero E−, bianco S−, blu/verde S+**.
+
+| Cosa | Misura |
+|---|---|
+| Piastra | 132 × 45 × 4 mm; estremi bombati: 132 al centro, 124 sui fianchi (sporgenza 4, raggio ~65) |
+| Fori grandi | Ø16, bordo a 7 mm dall'estremo → centro a 15; 86 tra i bordi → 102 tra i centri (15+102+15 = 132 ✓) |
+| Fori piccoli (viti) | Ø6, lato "superiore". Dalla foto: centri a ~31 mm dall'estremo e ~11 mm dai fianchi. **Da confermare** |
+| Rientranze | semicerchi Ø6 su **entrambi i fianchi**: bordo a 18 mm dall'estremo coi fori piccoli (centro 21), a 20 mm dall'altro (centro 23). Ci entrano i perni della scocca originale |
+| Tagli | dalla foto ~53 e ~77 mm dall'estremo coi fori piccoli, da fianchi opposti, larghi ~5, profondi ~25. **Da misurare** |
+| Resina | sopra, tra i tagli; sotto da verificare |
+
+Riferimento: progetto MakerWorld 1463876 (scatola nuova che tiene l'elettronica WH-C06; download solo con account).
+
 ### Precedente con la stessa cella: [lennart-goetz/diy_tindeq](https://github.com/lennart-goetz/diy_tindeq)
 
 Stessa piastra (fori ad anello, tacche sotto la scatola), HX711 + ESP32-S3 su PCB propria, TP4056, LiPo.
