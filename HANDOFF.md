@@ -160,6 +160,13 @@ tare.onclick = () => ctrl?.writeValue(Uint8Array.of(0x64));
 
 ## Scatola — prossimo passo
 
+**Due dispositivi, due celle diverse** (la WH-C06 probabilmente ha un altro sensore):
+
+| Cella | Scatola | Studi di forma |
+|---|---|---|
+| Bilancia gru Amazon, misurata ([quote](case/cella-quote.svg)) | `case/open-crimp.scad` | `case/mockups-gru.scad` (A/B/C/D), `case/capsula-fume-gru.scad` |
+| WH-C06, da misurare (valori tipo WH-C07) | `case/open-crimp-wh-c06.scad` | `case/mockups.scad` (A/B/C), `case/capsula-fume.scad` |
+
 **Requisito principale: deve essere il più piccola possibile.** Ogni scelta (posizione dei moduli,
 batteria, interruttore, attacchi) va fatta per ridurre l'ingombro. Riferimento da battere: Crimpdeq V4
 89.2 × 64.6 × 27.6 mm.
