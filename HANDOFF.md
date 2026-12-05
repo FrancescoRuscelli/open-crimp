@@ -190,7 +190,10 @@ gauge), con le estremità forate che escono fuori.
 - Due pezzi: **base** (fondo + perni + linguette sui fianchi) e **coperchio** a incastro (cordolo 0,3 mm), niente viti.
   Componenti **appesi al coperchio** (VHB + nervature), nessuno tocca la cella: altezze minime sulla piastra in ECHO.
   Stampa: base sul fondo; coperchio con l'apertura sul piatto e supporti ad albero dentro.
-- `part="check"` deve dare un oggetto **vuoto**: nessun componente tocca la scatola. Da rifare a ogni modifica
+- **Fili** modellati come tubi (26 AWG 1,4 mm; fasci 2,5–3 mm) lungo i percorsi: cella → ADS1220 da sotto; ADS1220 → SuperMini
+  nel corridoio centrale (GPIO5 lungo il fianco +Y); batteria → TP4056 dalla finestra della cornice; TP4056 OUT+ → KCD11 →
+  diodo 1N5819 → SuperMini 5V e OUT− → GND nel corridoio. Verificati contro scatola, componenti e cella.
+- `part="check"` deve dare un oggetto **vuoto**: nessun componente e nessun filo tocca la scatola. Da rifare a ogni modifica
   (usa il calcolo esatto anche con F5: ~10 s; l'anteprima normale mostrerebbe falsi contatti dove cella e USB attraversano le pareti).
 
 ### Misure componenti

@@ -174,6 +174,21 @@ module components() {
   color("purple")    board(ads_p, ads1220, 1.2, usb = false, flip = true);
   color("#222") kcd();
 }
+// --- fili: percorsi principali come tubi (silicone 26 AWG ~1,4; fasci intrecciati più grossi), inclusi nel check ---
+wire_d = 1.4;
+module wire(p, d = wire_d) for (i = [0:len(p) - 2]) hull() { translate(p[i]) sphere(d = d, $fn = 12); translate(p[i+1]) sphere(d = d, $fn = 12); }
+module wires() {
+  color("gold")   wire([[-11, 8, 7.1], [-10, 14, 9.5], [-8, 21.5, 10.9]], 2.5);              // cella -> ADS1220 (4 fili)
+  color("green")  { wire([[2, 4, 10.5], [6.8, 1, 9.5], [12, 1, 9], [27, 1, 9]], 3);          // ADS1220 -> SuperMini (fascio da 7)
+                    wire([[14, 1, 9], [14, 3, 8.3]]); wire([[27, 1, 9], [27, 3, 8.3]]);
+                    wire([[0, 23, 11], [8.7, 22.8, 9.5], [14, 21.5, 8.5]]); }                // GPIO5, lato +Y
+  color("red")    { wire([[1.4, -22, 9], [2, -16, 9.8], [3.3, -12, 10.2], [4.6, -10, 9.6]]); // batteria -> TP4056 B+/B-
+                    wire([[4.6, -7, 9.6], [1.9, -7, 9.6], [1.9, 2.5, 9.6], [-5, 6, 9.6], [-18, 9.2, 11]]); // TP OUT+ -> KCD11
+                    wire([[-19.4, 6, 9], [-5, 5, 10.5], [3, 1, 10], [27, 0, 9.5], [29, 3, 8.3]]); } // diodo -> SuperMini 5V
+  color("black")  wire([[4.6, -5, 9.6], [8, -1, 9.5], [27, -1, 9.5], [29.5, 3, 8.3]]);       // TP OUT- -> SuperMini GND
+  color("#555")   translate([-24.6, 6, 9]) rotate([0, 90, 0]) cylinder(d = 2.7, h = 5.2);    // diodo 1N5819
+}
+
 module tapes() color("white", 0.7) {   // VHB
   translate([bat_p.x + 1, bat_p.y + 1, bat_p.z + battery.z]) cube([battery.x - 2, battery.y - 2, vhb]);
   translate([ads_x + 3, ads_p.y + 4, ads_top - vhb]) cube([ads1220.x - 6, ads1220.y - 8, vhb]);
@@ -188,11 +203,11 @@ if (part == "base") base();
 else if (part == "lid") translate([0, 0, -split]) lid();   // stampa: apertura sul piatto, supporti ad albero dentro
 else if (part == "check") render() intersection() {   // render(): anche con F5 calcolo esatto (l'anteprima mostra falsi contatti)
   union() { base(); lid(); }
-  union() { components(); translate([0, 0, 0.01]) plate(); }
+  union() { components(); wires(); translate([0, 0, 0.01]) plate(); }
 }
-else if (part == "ghost") { plate(); components(); tapes(); color(shell_col, 0.25) { base(); lid(); } }
+else if (part == "ghost") { plate(); components(); wires(); tapes(); color(shell_col, 0.25) { base(); lid(); } }
 else if (part == "section") difference() {
-  union() { plate(); components(); tapes(); color(shell_col) { base(); lid(); } }
+  union() { plate(); components(); wires(); tapes(); color(shell_col) { base(); lid(); } }
   translate([-100, sec_y, -1]) cube([200, 100, 50]);
 }
 else { plate(); color(shell_col) { base(); lid(); } color("#1d1f21") kcd(); }
