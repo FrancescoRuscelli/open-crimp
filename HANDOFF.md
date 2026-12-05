@@ -174,10 +174,34 @@ batteria, interruttore, attacchi) va fatta per ridurre l'ingombro. Riferimento d
 Vincolo chiave: i **fori della cella** (dove passano i moschettoni). Se la scatola racchiude tutta la
 cella, servono due tubi passanti attorno ai fori e i moduli non ci stanno tra i tubi → scatola larga
 come il Crimpdeq. Proposta più compatta: **scatola solo sulla parte centrale** della cella (zona strain
-gauge), con le estremità forate che escono fuori. Moduli tutti su un solo strato sopra la cella:
-batteria + KCD11 nella zona alta, SuperMini + ADS1220 + TP4056 nella zona bassa.
-Bozza attuale (`open-crimp.scad`): 70,5×52 mm (76,5×58 con colonnine), **due altezze**: 18,5 mm sopra batteria + KCD11
-(29,5 mm verso i fori Ø6), 13,5 mm sul resto. Perni nei fori Ø6, lunghezza totale = cella.
+gauge), con le estremità forate che escono fuori.
+
+### Scatola attuale (`case/open-crimp.scad`)
+
+![Scatola a onda sulla cella](case/open-crimp.png) ![Disposizione interna](case/open-crimp-dentro.png)
+
+- **68 × 52 mm**, a **onda**: 19 mm sopra batteria + KCD11, scende con una curva a S fino a 13,5 mm nella coda.
+  Spigoli superiori più stretti sulla gobba (2,5 mm, serve il fianco dritto per il KCD11) e più morbidi in coda (4,5 mm).
+- Pianta, da -X (lato fori Ø6) a +X: batteria (fianco -Y) e KCD11 (fianco +Y) nella gobba; ADS1220 sul lato +Y
+  sopra l'uscita dei fili della cella (rialzato 1,5 mm per farli passare sotto); TP4056 (-Y) e SuperMini (+Y) in coda,
+  **le due USB-C sulla faccia di coda**. Fili batteria → TP4056 corti: le piazzole B+/B− sono di fronte alla batteria.
+- Fissata alla cella **solo dal lato -X**: perni nei fori Ø6 + passaggio stretto (0,2 mm). Lato +X passaggio largo:
+  la zona che flette resta libera.
+- Due pezzi: **base** (fondo + perni + linguette sui fianchi) e **coperchio** a incastro (cordolo 0,3 mm), niente viti.
+  Stampa: base sul fondo; coperchio con l'apertura sul piatto e supporti ad albero dentro.
+- `part="check"` deve dare un oggetto **vuoto**: nessun componente tocca la scatola. Da rifare a ogni modifica.
+
+### Misure componenti
+
+Dalle inserzioni (immagini quotate), da verificare col calibro all'arrivo.
+
+| Pezzo | Misure (mm) | Note |
+|---|---|---|
+| SuperMini | PCB 22,52 × 18 × 1,0; USB-C alta 3,26, sporge ~1,9 | sotto niente componenti; antenna sul lato opposto alla USB |
+| TP4056 USB-C + protezione | PCB 28 × 17,3 × 1,2; USB-C alta 3,26, sporge ~1,5–2 | sotto niente; IN vicino alla USB, B+/B−/OUT sul lato opposto |
+| ADS1220 (viola, CJMCU) | PCB 20 × 22 × 1,6; componenti 1,2 | 2 file da 8 pin sui lati da 20 mm; l'inserzione dice I2C ma è SPI |
+| LiPo 102530 700 mAh | 32 × 25 × 10 ±0,5, protezione inclusa | **senza connettore**: fili nudi da saldare; i pouch si gonfiano |
+| KCD11 10×15 | cornice 15,1 × 10,5 × 1,5; foro 13,8 × 9,0; corpo 13,6 × 8,7 | dietro il pannello: corpo 9,5, con terminali 16; bilanciere +2,8 |
 Fissaggio robusto (porta in giro, urti): tasche a misura + spugna compressa dal coperchio,
 ponticello avvitato sulla SuperMini (spinta cavo USB), VHB sotto ADS1220/TP4056, batteria in tasca
 chiusa, colla a caldo come rinforzo sulle saldature, prova di scuotimento. Dettagli in GUIDA.md.
@@ -209,7 +233,7 @@ Lezioni sue che valgono anche per noi:
 Serve:
 1. ~~Misure della cella~~ fatto: [case/cella-quote.svg](case/cella-quote.svg) (133×46×3, fori Ø16 a 105,
    ovale 50×25 centrato sopra e sotto, 2 fori Ø6 per i perni della scocca su un solo lato).
-2. Misure moduli all'arrivo (SuperMini ~22.5×18 mm, TP4056, ADS1220).
+2. ~~Misure moduli~~ dalle inserzioni (tabella sopra): verificare col calibro all'arrivo, poi `part="check"`.
 3. Decidere: stampante propria o servizio; disegno a mano o OpenSCAD generato partendo da
    [crimpdeq-case](https://github.com/crimpdeq/crimpdeq-case) (riferimenti: WH-C07 80×40×4 mm,
    fori Ø17; batteria 10×25×30; foro KCD11 15×10 mm; finestra LED 0.4 mm in PLA chiaro).
