@@ -3,21 +3,21 @@
 <defs><marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
 <style>.p{fill:#d9dde2;stroke:#444;stroke-width:1.5}.h{fill:#fff;stroke:#444;stroke-width:1.5}.g{fill:#fff;fill-opacity:.8;stroke:#999;stroke-dasharray:5 3}.g2{fill:none;stroke:#c33;stroke-dasharray:4 3}.r{fill:#c33}.gl{stroke:#999;stroke-width:3}.d{stroke:#333;marker-start:url(#a);marker-end:url(#a)}.e{stroke:#aaa;stroke-width:.7}.s{font-size:11px}</style>
 <rect width="100%" height="100%" fill="#fff"/>
-<text x="10" y="18" text-anchor="start" font-weight="bold">Cella WH-C06 "BX" · vista dall'alto (lato resina) · mm · fori piccoli a sinistra</text>
+<text x="10" y="18" text-anchor="start" font-weight="bold">Cella WH-C06 "BX" · vista dall'alto (lato resina) · mm · fori piccoli a sinistra · verificata col modello MakerWorld</text>
 <clipPath id="pl"><path d="M90 120 L710 120 A326.4 326.4 0 0 1 710 345 L90 345 A326.4 326.4 0 0 1 90 120 Z"/></clipPath><path d="M90 120 L710 120 A326.4 326.4 0 0 1 710 345 L90 345 A326.4 326.4 0 0 1 90 120 Z" class="p"/>
 <ellipse cx="355" cy="232.5" rx="85" ry="50" class="g"/>
 <rect x="370" y="202.5" width="60" height="60" class="g2"/>
-<circle cx="175" cy="120" r="15" class="h" clip-path="url(#pl)"/>
-<circle cx="175" cy="345" r="15" class="h" clip-path="url(#pl)"/>
-<circle cx="615" cy="120" r="15" class="h" clip-path="url(#pl)"/>
-<circle cx="615" cy="345" r="15" class="h" clip-path="url(#pl)"/>
+<circle cx="195" cy="120" r="15" class="h" clip-path="url(#pl)"/>
+<circle cx="195" cy="345" r="15" class="h" clip-path="url(#pl)"/>
+<circle cx="595" cy="120" r="15" class="h" clip-path="url(#pl)"/>
+<circle cx="595" cy="345" r="15" class="h" clip-path="url(#pl)"/>
 <path d="M320 117.5 L320 222.5 A12.5 12.5 0 0 0 345 222.5 L345 117.5 Z" class="h" clip-path="url(#pl)"/>
 <path d="M455 347.5 L455 242.5 A12.5 12.5 0 0 1 480 242.5 L480 347.5 Z" class="h" clip-path="url(#pl)"/>
 <text x="390" y="280" class="s">resina sopra ~34 (stima)</text><text x="400" y="276" dy="14" class="s r">sotto: 12×12 (posizione da verificare)</text>
 <circle cx="145" cy="232.5" r="40" class="h"/><text x="145" y="236.5">Ø16</text>
 <circle cx="655" cy="232.5" r="40" class="h"/><text x="655" y="236.5">Ø16</text>
-<circle cx="225" cy="171.25" r="15" class="h"/>
-<circle cx="225" cy="293.75" r="15" class="h"/>
+<circle cx="225" cy="169.5" r="15" class="h"/>
+<circle cx="225" cy="295.5" r="15" class="h"/>
 <text x="225" y="236.5" class="s">Ø6 ×2</text>
 <line x1="70" y1="118" x2="70" y2="32" class="e"/>
 <line x1="105" y1="118" x2="105" y2="32" class="e"/>
@@ -34,28 +34,26 @@
 <line x1="145" y1="66" x2="655" y2="66" class="d"/><text x="400" y="62">102 tra i centri</text>
 <line x1="655" y1="66" x2="730" y2="66" class="d"/><text x="692.5" y="62">15</text>
 <line x1="70" y1="40" x2="730" y2="40" class="d"/><text x="400" y="36">132 al centro (124 sui fianchi)</text>
-<line x1="160" y1="347" x2="160" y2="430" class="e"/>
-<line x1="175" y1="347" x2="175" y2="430" class="e"/>
+<line x1="195" y1="347" x2="195" y2="430" class="e"/>
 <line x1="210" y1="347" x2="210" y2="430" class="e"/>
 <line x1="225" y1="347" x2="225" y2="430" class="e"/>
 <line x1="320" y1="347" x2="320" y2="430" class="e"/>
 <line x1="345" y1="347" x2="345" y2="430" class="e"/>
 <line x1="455" y1="347" x2="455" y2="430" class="e"/>
 <line x1="480" y1="347" x2="480" y2="430" class="e"/>
-<line x1="70" y1="370" x2="160" y2="370" class="d"/><text x="115" y="366">18</text>
+<line x1="70" y1="370" x2="195" y2="370" class="d"/><text x="132.5" y="366">25</text>
 <line x1="70" y1="392.5" x2="210" y2="392.5" class="d"/><text x="140" y="388.5">28</text>
 <line x1="320" y1="370" x2="345" y2="370" class="d"/><text x="332.5" y="366">5</text>
 <line x1="345" y1="370" x2="455" y2="370" class="d"/><text x="400" y="366">22</text>
 <line x1="455" y1="370" x2="480" y2="370" class="d"/><text x="467.5" y="366">5</text>
 <line x1="70" y1="415" x2="320" y2="415" class="d"/><text x="195" y="411">50</text>
-<line x1="615" y1="347" x2="615" y2="385" class="e"/>
-<line x1="630" y1="347" x2="630" y2="385" class="e"/>
-<line x1="630" y1="370" x2="730" y2="370" class="d"/><text x="680" y="366">20</text>
+<line x1="595" y1="347" x2="595" y2="385" class="e"/>
+<line x1="595" y1="370" x2="730" y2="370" class="d"/><text x="662.5" y="366">27</text>
 <line x1="28" y1="120" x2="28" y2="345" class="d"/><text x="23" y="232.5" transform="rotate(-90 23 232.5)">45</text>
 <line x1="50" y1="120" x2="50" y2="156.25" class="d"/><text x="45" y="138.125" transform="rotate(-90 45 138.125)">7</text>
-<text x="225" y="248.5" class="s">18 tra</text><text x="225" y="260.5" class="s">i bordi</text>
+<text x="225" y="248.5" class="s">25,2 tra</text><text x="225" y="260.5" class="s">i centri</text>
 <line x1="332.5" y1="120" x2="332.5" y2="235" class="d"/><text x="337.5" y="177.5" transform="rotate(-90 337.5 177.5)">23</text>
-<text x="400" y="470" class="s">tagli: profondi 23 da fianchi opposti, ponte centrale 22 · rientranze Ø6 su entrambi i fianchi (ci vanno i perni della scocca)</text>
+<text x="400" y="470" class="s">tagli profondi 23 da fianchi opposti (ponte 22) · rientranze Ø6 su entrambi i fianchi: centri a 25 e 27 dalla punta (18 e 20 dagli spigoli), 79,2 tra i centri</text>
 <text x="400" y="493">vista di lato</text><rect x="70" y="505" width="660" height="20" class="p"/>
 <line x1="270" y1="503" x2="440" y2="503" class="gl"/><line x1="370" y1="527" x2="430" y2="527" class="gl"/>
 <line x1="745" y1="505" x2="745" y2="525" class="d"/><text x="761" y="519">4</text>
