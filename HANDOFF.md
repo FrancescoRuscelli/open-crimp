@@ -176,7 +176,8 @@ cella, servono due tubi passanti attorno ai fori e i moduli non ci stanno tra i 
 come il Crimpdeq. Proposta più compatta: **scatola solo sulla parte centrale** della cella (zona strain
 gauge), con le estremità forate che escono fuori. Moduli su due strati:
 tutti su **un solo strato** sopra la cella (batteria + SuperMini, ADS1220 + TP4056, switch sopra l'ADS).
-Stima con la cella misurata: corpo ~56×52×19 mm (62×58 con colonnine viti), lunghezza totale = cella.
+Bozza attuale (`open-crimp.scad`): 70,5×52 mm (76,5×58 con colonnine), **due altezze**: 18,5 mm sopra batteria + KCD11
+(29,5 mm verso i fori Ø6), 13,5 mm sul resto. Perni nei fori Ø6, lunghezza totale = cella.
 Fissaggio robusto (porta in giro, urti): tasche a misura + spugna compressa dal coperchio,
 ponticello avvitato sulla SuperMini (spinta cavo USB), VHB sotto ADS1220/TP4056, batteria in tasca
 chiusa, colla a caldo come rinforzo sulle saldature, prova di scuotimento. Dettagli in GUIDA.md.
