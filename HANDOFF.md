@@ -16,6 +16,7 @@ Dinamometro Bluetooth per arrampicata, fai-da-te, basato su [Crimpdeq](https://b
 - **Niente ESP32-C3-DevKit-RUST**: costi di importazione AliExpress alti → SuperMini da Amazon.it.
 - **Cella**: riuso quella della bilancia da gru 300 kg (Amazon B0B857KMKZ). La WH-C06 (300 kg, d50g,
   Bluetooth, funziona già con Frez) resta come riserva / secondo dispositivo.
+- **Attacchi**: cordino nei fori Ø16 della cella, niente grilli → attorno ai fori basta poco spazio.
 
 ## Acquisti
 

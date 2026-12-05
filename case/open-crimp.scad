@@ -26,7 +26,7 @@ sw        = [10, 5, 6];     // interruttore a slitta piccolo sopra l'ADS (KCD11 
 wall = 2; clear = 0.5; round_r = 1.5; // raggio spigoli esterni
  screw_d = 2.2; post_d = 6;
 
-in_L = gauge.x + 2;                // copre l'ovale; tra i fori restano 89 mm
+in_L = gauge.x + 2;                // copre l'ovale; attacchi a cordino, tra i fori restano 89 mm
 in_W = cell.y + 2;                 // stretta quanto la cella
 z_cell = wall + cover_h;           // faccia inferiore cella
 z_l1   = z_cell + cell.z + clear;  // unico strato moduli
