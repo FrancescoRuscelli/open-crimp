@@ -61,21 +61,19 @@ Misura anche le schede ricevute, il corpo del KCD11 con i terminali e la batteri
 
 Tasche e nervature da sole non bastano: ogni pezzo va bloccato in tutte e tre le direzioni, e le saldature non devono lavorare.
 
-**Regola: niente deve premere sulla cella.** Una spinta costante sulla piastra sposta lo zero e, se la spugna si assesta, lo fa derivare. Per questo nella scatola attuale (`case/open-crimp.scad`) tutto è **appeso al coperchio** e resta ad almeno 0,5 mm dalla piastra:
+**Regola: niente deve premere sulla cella.** Una spinta sulla piastra sposta lo zero e, se la spugna si assesta, lo fa derivare. La scatola attuale (`case/open-crimp.scad`) fa come la Crimpdeq: **nessun adesivo, nessun contatto con la cella**.
 
-- **Batteria:** VHB tra il lato superiore e il soffitto, nervature sui lati. I fili escono dall'angolo -Y verso il TP4056.
-- **SuperMini e TP4056:** la USB-C entra nella sua apertura, un quadratino di VHB va tra la presa e il soffitto, una nervatura dietro il PCB regge la spinta del cavo.
-- **ADS1220:** capovolto, VHB tra il lato liscio e il tassello del soffitto; i fili della cella salgono da sotto.
+- **Piano:** un vassoio stampato da 1 mm sta 0,5 mm sopra la cella. Appoggia su perni della base che passano dai fori Ø6 e dalle tacche senza toccare la piastra, e su due bordini lungo le pareti.
+- **Batteria:** in una tasca del piano; il coperchio la stringe con uno strato di **spugna morbida da 1 mm** (schiacciata di 0,3) su tutta la faccia superiore. I fili escono dall'angolo -Y verso il TP4056.
+- **SuperMini e TP4056:** appoggiati sul piano; la USB-C entra nella sua apertura, il soffitto preme la presa di 0,1 mm, una battuta dietro il PCB regge la spinta del cavo.
+- **ADS1220:** su due rialzi del piano (sotto passano i fili della cella fino ai pin), tampone del coperchio con spugna sopra.
 - **KCD11:** si incastra nel suo foro.
 
-Montaggio: coperchio capovolto sul tavolo, si attaccano i pezzi, si salda, poi si chiude con la base (che porta la cella sui perni). I punti sotto restano validi, tranne la spugna che preme: qui **non** si usa.
+La forza di serraggio resta nella plastica e scarica sui perni del lato fisso. Montaggio: base, cella sui perni, piano sulle spine, componenti nelle tasche, saldature, coperchio.
 
-1. **Tasca a misura + spugna compressa.** La tasca blocca i lati; chiudendo il coperchio la spugna si schiaccia di circa 0,5–1 mm. Deve premere, non solo toccare.
-2. **Ponticello avvitato sulla SuperMini.** Barretta stampata avvitata alla scatola, che preme sulla scheda (la vite va nella plastica, non nella scheda). Regge le spinte del cavo USB.
-3. **Biadesivo in schiuma (tipo VHB) sotto ADS1220 e TP4056.**
-4. **Batteria in tasca chiusa con spugna su tutti i lati**, o tenuta da una fascetta. Mai premuta su spigoli o viti.
-5. **Saldature rinforzate.** Goccia di colla a caldo o silicone dove il filo esce dalla piazzola, e ansa morbida. Con le vibrazioni si rompono le saldature prima delle schede.
-6. **Niente spugnetta antistatica nera/rosa** dentro la scatola: è conduttiva.
+1. **Saldature rinforzate.** Goccia di colla a caldo o silicone dove il filo esce dalla piazzola, e ansa morbida. Con le vibrazioni si rompono le saldature prima delle schede.
+2. **Spugna morbida** (poliuretano o neoprene morbido), non EVA dura: deve tenere, non schiacciare il pouch.
+3. **Niente spugnetta antistatica nera/rosa** dentro la scatola: è conduttiva.
 
 **Prova finale:** scatola chiusa, scuotila forte vicino all’orecchio. Se qualcosa si muove, va sistemato.
 

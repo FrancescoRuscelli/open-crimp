@@ -2,14 +2,20 @@
 // Unità mm. X lungo la cella (-X = lato fori Ø6, dove la scatola si aggancia), Y traverso, Z alto.
 // Forma a onda: alta sopra batteria + KCD11, scende morbida verso la coda con le due USB-C.
 // Fissata alla cella solo dal lato -X (perni nei fori Ø6 + passaggio stretto): la zona che flette resta libera.
-// Tutti i componenti sono APPESI AL COPERCHIO (VHB + nervature) e stanno ad almeno 0,5 mm dalla piastra:
-// niente spinge sulla cella, quindi niente derive. Coperchio a incastro sui fianchi, niente viti esterne.
 //
-// part: "all"     scatola chiusa sulla cella
-//       "ghost"   scatola trasparente con i componenti
-//       "section" sezione a metà
-//       "base" / "lid"  pezzi da stampare
-//       "check"   collisioni componenti/cella con la scatola: deve risultare VUOTO
+// Fissaggio dei componenti come la Crimpdeq (nessun adesivo, nessun contatto con la cella):
+// - un PIANO (vassoio da 1 mm, pezzo a parte) sta 0,5 mm sopra la cella, appoggiato su perni della base che
+//   passano dai fori Ø6 e dalle tacche senza toccare la piastra, e su due bordini lungo le pareti;
+// - i componenti stanno in tasche del piano (battute stampate, anche contro la spinta del cavo USB);
+// - il coperchio li stringe dall'alto: spugna da 1 mm su batteria e ADS1220, 0,1 mm sulle prese USB-C.
+// La forza resta nella plastica e scarica sui perni del lato fisso: la cella non sente niente.
+//
+// part: "all"      scatola chiusa sulla cella
+//       "ghost"    scatola trasparente con piano, componenti, fili e spugne
+//       "section"  sezione (sec_y)
+//       "base" / "deck" / "lid"  pezzi da stampare (base e piano senza supporti; coperchio: apertura sul piatto, supporti dentro)
+//       "check"    collisioni di componenti, fili e cella con scatola e piano: deve risultare VUOTO
+//       "check_fili" fili contro componenti e cella: deve risultare VUOTO
 part  = "all";
 label = "open-crimp";
 $fn = 32;
@@ -40,35 +46,38 @@ X0 = -L/2; X1 = L/2; xi0 = X0 + wall; xi1 = X1 - wall;
 cx0    = X0 - box_from;              // estremo cella lato fori Ø6
 z_cell = wall + clear;               // faccia inferiore cella, appoggiata sulle spalle dei perni
 split  = z_cell + cell.z;            // base | coperchio
-z_l1   = split + clear;              // piano moduli
+z_l1   = split + clear;              // sotto del piano: 0,5 mm sopra la cella
 
-H_hi = 19;   H_lo = 13.5;            // gobba (batteria 10 + 1) e coda (USB-C 3.26 sul PCB)
-x_b  = xi0 + 33.5; wave = 22;        // dove inizia la discesa e quanto è lunga
-rt_hi = 2.5; rt_lo = 4.5; rb = 1.5;  // raggi spigoli sopra (gobba -> coda) e sotto
-Rp = 5; r0 = 3; r1 = 2.5;            // raggi: pianta, testa -X, coda +X
-
-// --- fissaggio: biadesivo VHB verso il soffitto + nervature ---
-vhb = 1.0; rib = 1.1; gap = 0.2;
-function ceil_at(x) = sec(x, wall)[1];   // quota del soffitto interno al centro
+// --- piano e serraggio ---
+deck_t = 1.0; zd = z_l1 + deck_t;    // sopra del piano: qui appoggiano i componenti
+pocket_h = 2.2; rib = 0.8; gap = 0.2; // battute stampate sul piano
+foam = 1.0; foam_c = 0.3;            // spugna sopra batteria e ADS1220, schiacciata di 0,3
+preload = 0.1;                       // il soffitto preme le prese USB-C di 0,1 (come Crimpdeq)
+ads_so = 3.0;                        // ADS1220 rialzato: sotto passano i fili della cella fino ai pin
+sm_boss = 0.2;                       // rialzo sotto la SuperMini: le due prese USB-C alla stessa quota
 
 // --- posizioni componenti ---
-bat_p = [xi0 + clear, -in_W/2 + 0.3, ceil_at(0) - vhb - battery.z];       // VHB sul lato superiore
-// ADS1220 all'estremo -X, lontano (~20 mm) dall'antenna della SuperMini, sopra l'uscita dei fili della cella;
-// il KCD11 sta in mezzo. La Crimpdeq V4 documenta che il BLE disturba gli ingressi dell'ADC.
+bat_p = [xi0 + clear, -in_W/2 + 0.3, zd];
+// ADS1220 all'estremo -X, lontano (~20 mm) dall'antenna della SuperMini; il KCD11 sta in mezzo.
+// La Crimpdeq V4 documenta che il BLE disturba gli ingressi dell'ADC.
 ads_x = xi0 + 2;                                  // fuori dallo spigolo tondo della pianta
+ads_p = [ads_x, in_W/2 - ads1220.y - 0.3, zd + ads_so];
 kcd_x = ads_x + ads1220.x + 0.35;                 // il KCD11 fa da battuta all'ADS1220
-kcd_z = z_l1 + clear;
-ads_top = min(ceil_at(ads_x), ceil_at(ads_x + ads1220.x)) - 0.2;           // tassello sotto il soffitto in discesa
-ads_p = [ads_x, in_W/2 - ads1220.y - 0.3, ads_top - vhb - ads1220.z];     // capovolto: lato liscio sul VHB, componenti verso il basso
-tail  = H_lo - wall;                                                       // soffitto piano della coda
-sm_p  = [xi1 - supermini.x,  2.8, tail - vhb - usbc.z - supermini.z];    // VHB sulla presa USB-C
-tp_p  = [xi1 - tp4056.x, -2.8 - tp4056.y, tail - vhb - usbc.z - tp4056.z];
-bat_wire = 3.7;                                                            // varco fili batteria (angolo -Y, lato +X)
+kcd_z = zd + 0.2 - (kcd_cut.y - kcd_body.z)/2;    // corpo 0,2 sopra il piano
+sm_p  = [xi1 - supermini.x,  2.8, zd + sm_boss];
+tp_p  = [xi1 - tp4056.x, -2.8 - tp4056.y, zd];
+usb_top = tp_p.z + tp4056.z + usbc.z;
+bat_wire = 3.7;                                   // varco fili batteria (angolo -Y, lato +X)
 
+H_hi = bat_p.z + battery.z + foam - foam_c + wall; // gobba: batteria + spugna schiacciata
+H_lo = usb_top - preload + wall;                   // coda: il soffitto preme le prese USB-C
+x_b  = xi0 + 33.5; wave = 22;        // dove inizia la discesa e quanto è lunga
+rt_hi = 2.5; rt_lo = 4.5; rb = 1.5;  // raggi spigoli sopra (gobba -> coda) e sotto
+Rp = 5; r0 = 3; r1 = 1.2;            // raggi: pianta, testa -X, coda +X (piccolo: faccia piana per le USB)
+
+assert(sm_p.z + supermini.z + usbc.z == usb_top, "prese USB-C a quote diverse");
 echo(str("Scatola: ", L, " x ", W, " mm, alta ", H_hi, " (gobba) -> ", H_lo, " (coda)"));
-kcd_bezel_x1 = kcd_x + kcd_cut.x + (kcd_bezel.x - kcd_cut.x)/2;   // la cornice deve stare tutta sul fianco dritto
-assert(sec(kcd_bezel_x1, 0)[1] - sec(kcd_bezel_x1, 0)[2] >= kcd_z + kcd_cut.y/2 + kcd_bezel.z/2, "cornice KCD11 sulla curva");
-echo(str("Antenna SuperMini -> ADS1220: ", sm_p.x - (ads_x + ads1220.x), " mm"));
+echo(str("Antenna SuperMini -> ADS1220: ", sm_p.x - (ads_x + ads1220.x), " mm; piano sopra la cella: ", z_l1 - split, " mm"));
 
 // ================= forma =================
 function sstep(t) = let(u = max(0, min(1, t))) u*u*u*(u*(6*u - 15) + 10);  // S senza scatti di curvatura
@@ -99,31 +108,56 @@ module sweep(o, z0, rb_) {
     [for (i = [0:n-2], j = [0:m-1]) each let(a = i*m + j, b = i*m + (j+1)%m, c = a + m, d = b + m) [[a, c, d], [a, d, b]]]));
 }
 
-// ================= pezzi =================
-module pegs() for (s = [-1, 1]) translate([cx0 + small_c.x, s*(cell.y/2 - small_c.y), wall - 0.01]) {
-  cylinder(d = small_d + 3, h = z_cell - wall + 0.01);   // spalla: regge la cella
-  cylinder(d = small_d - 0.3, h = split - wall);          // perno nel foro Ø6
-}
-module body() union() { difference() { sweep(0, 0, rb); sweep(wall, wall, 0.5); } pegs(); }
+// la cornice del KCD11 deve stare tutta sul fianco dritto
+kcd_bezel_x1 = kcd_x + kcd_cut.x + (kcd_bezel.x - kcd_cut.x)/2;
+assert(sec(kcd_bezel_x1, 0)[1] - sec(kcd_bezel_x1, 0)[2] >= kcd_z + kcd_cut.y/2 + kcd_bezel.z/2, "cornice KCD11 sulla curva");
 
-// nervature e tasselli dal soffitto, tagliati sulla forma interna: finiscono da soli contro il soffitto
-module mounts() intersection() {
-  sweep(wall, wall, 0.5);
-  union() {
-    // batteria: battuta +X (parte alta, lascia il varco fili all'angolo -Y) e +Y (verso il KCD11)
-    translate([bat_p.x + battery.x + gap, bat_p.y + bat_wire, bat_p.z + 5]) cube([rib, battery.y - bat_wire, 40]);
-    translate([kcd_x, bat_p.y + battery.y + gap, bat_p.z + 3]) cube([bat_p.x + battery.x - kcd_x, rib, 40]);
-    // ADS1220: battuta -X (al +X fa da battuta il KCD11) e tassello per il VHB tra le file di pin
-    translate([ads_x - gap - rib, ads_p.y, ads_p.z - 0.5]) cube([rib, ads1220.y, 40]);
-    translate([ads_x + 3, ads_p.y + 4, ads_top]) cube([ads1220.x - 6, ads1220.y - 8, 40]);
-    // SuperMini: battuta dietro il PCB contro la spinta del cavo USB
-    translate([sm_p.x - gap - rib, sm_p.y, sm_p.z - 0.04]) cube([rib, supermini.y, 40]);
-    // TP4056: battuta a cornice appesa al soffitto, con finestra per i fili della batteria verso B+/B-
-    translate([tp_p.x - gap - rib, tp_p.y, tp_p.z - 0.04]) difference() {
-      cube([rib, tp4056.y, 40]);
-      translate([-1, 2, tp4056.z + 1.5]) cube([rib + 2, tp4056.y - 4, 5.5]);
-    }
+// ================= base: perni, colonnine, bordini (tutto cresce verso l'alto: stampa senza supporti) =================
+peg_xy   = [for (s = [-1, 1]) [cx0 + small_c.x, s*(cell.y/2 - small_c.y)]];
+notch_xy = [for (x = notch_c, s = [-1, 1]) [cx0 + x, s*(cell.y/2 - notch.y + notch.x/2 - 2.5)]]; // al centro del vuoto della tacca
+module base_feats() {
+  for (p = peg_xy) translate([p.x, p.y, wall - 0.01]) {
+    cylinder(d = small_d + 3, h = z_cell - wall + 0.01);       // spalla: regge la cella
+    cylinder(d = small_d - 0.3, h = z_l1 - wall + 0.01);       // perno nel foro Ø6, regge il piano
+    cylinder(d = 3, h = zd - wall - 0.05);                     // spina che centra il piano
   }
+  for (p = notch_xy) translate([p.x, p.y, wall - 0.01]) {      // colonnine nelle tacche: non toccano la piastra
+    cylinder(d = 4, h = z_l1 - wall + 0.01);
+    cylinder(d = 2.5, h = zd - wall - 0.05);
+  }
+  for (s = [-1, 1]) translate([X0 + Rp, s > 0 ? in_W/2 - 0.8 : -in_W/2, split - 0.01])  // bordini sotto il piano
+    cube([L - 2*Rp, 0.8, z_l1 - split + 0.01]);
+}
+
+// ================= piano (pezzo a parte, stampato piatto) =================
+cw_hole = [-10.5, 7.5, 7];   // foro per i fili della cella (escono dall'ovale qui sotto)
+module deck() {
+  difference() {
+    translate([0, 0, z_l1]) linear_extrude(deck_t)
+      offset(r = Rp - wall - 0.3) square([in_L - 2*(Rp - wall), in_W - 2*(Rp - wall)], center = true);
+    for (p = peg_xy)   translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = deck_t + 2);
+    for (p = notch_xy) translate([p.x, p.y, z_l1 - 1]) cylinder(d = 2.8, h = deck_t + 2);
+    translate([cw_hole.x, cw_hole.y, z_l1 - 1]) cylinder(d = cw_hole.z, h = deck_t + 2);
+  }
+  translate([0, 0, zd - 0.01]) {
+    // batteria: battuta +X (varco fili all'angolo -Y) e +Y oltre l'ADS1220; -X e -Y sono le pareti
+    translate([bat_p.x + battery.x + gap, bat_p.y + bat_wire, 0]) cube([rib, battery.y - bat_wire, pocket_h]);
+    translate([kcd_x, bat_p.y + battery.y + gap, 0]) cube([bat_p.x + battery.x - kcd_x, rib, pocket_h]);
+    // ADS1220: due rialzi (sotto passano i fili) e battuta -X; al +X fa da battuta il KCD11
+    for (x = [ads_x + 0.5, ads_x + ads1220.x - 2.5]) translate([x, ads_p.y + 13, 0]) cube([2, 6, ads_so + 0.01]);
+    translate([ads_x - gap - rib, ads_p.y, 0]) cube([rib, ads1220.y - 3, ads_so + ads1220.z + 0.5]);
+    // SuperMini: rialzo e battuta contro la spinta del cavo USB; TP4056: battuta
+    translate([sm_p.x, sm_p.y, 0]) cube([supermini.x, supermini.y, sm_boss + 0.01]);
+    translate([sm_p.x - gap - rib, sm_p.y, 0]) cube([rib, supermini.y, pocket_h]);
+    translate([tp_p.x - gap - rib, tp_p.y, 0]) cube([rib, tp4056.y, pocket_h]);
+  }
+}
+
+// ================= coperchio =================
+ads_comp_top = ads_p.z + ads1220.z + 1.2;
+module lid_feats() intersection() {   // tampone che stringe l'ADS1220 (con spugna), tagliato sulla forma interna
+  sweep(wall, wall, 0.5);
+  translate([ads_x + ads1220.x/2, ads_p.y + ads1220.y/2, ads_comp_top + foam - foam_c]) cylinder(d = 6, h = 40);
 }
 
 // incastro sui fianchi dritti: linguetta della base dentro il coperchio, con cordolo a scatto
@@ -146,9 +180,10 @@ module cuts() {
   translate([(X0 + r0 + x_b)/2, 0, H_hi - 0.4]) linear_extrude(1)
     text(label, size = 4.2, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
 }
+module shell() difference() { sweep(0, 0, rb); sweep(wall, wall, 0.5); }
 module below() translate([-100, -100, -1]) cube([200, 200, split + 1]);
-module base() difference() { union() { intersection() { body(); below(); } tongue(); } cuts(); }
-module lid()  difference() { union() { body(); mounts(); } below(); tongue(fit); cuts(); }
+module base() difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); } cuts(); }
+module lid()  difference() { union() { shell(); lid_feats(); } below(); tongue(fit); cuts(); }
 
 // ================= cella e componenti =================
 module plate() translate([cx0, 0, z_cell]) {
@@ -161,11 +196,13 @@ module plate() translate([cx0, 0, z_cell]) {
   color("white") for (z = [-0.2, cell.z]) translate([cell.x/2, 0, z]) linear_extrude(0.2) scale([gauge.x/2, gauge.y/2]) circle(1);
 }
 module rbox(s, r) hull() for (x = [r, s.x - r], y = [r, s.y - r]) translate([x, y, 0]) cylinder(r = r, h = s.z);
-module board(p, pcb, comp, usb = true, flip = false) translate(p) {
+// $chk: nel controllo la presa USB-C è più bassa del precarico (il contatto voluto col soffitto non è una collisione)
+module board(p, pcb, comp, usb = true) translate(p) {
   cube(pcb);
-  translate([1, 1, flip ? -comp : pcb.z]) cube([pcb.x - 2 - (usb ? usbc.x : 0), pcb.y - 2, comp]);
-  if (usb) translate([pcb.x + usb_out - usbc.x, pcb.y/2, pcb.z + usbc.z/2]) // presa a stadio, come quella vera
-    hull() for (s = [-1, 1]) translate([0, s*(usbc.y - usbc.z)/2, 0]) rotate([0, 90, 0]) cylinder(d = usbc.z, h = usbc.x);
+  translate([1, 1, pcb.z]) cube([pcb.x - 2 - (usb ? usbc.x : 0), pcb.y - 2, comp]);
+  uz = usbc.z - ($chk ? preload + 0.05 : 0);
+  if (usb) translate([pcb.x + usb_out - usbc.x, pcb.y/2, pcb.z + uz/2]) // presa a stadio, come quella vera
+    hull() for (s = [-1, 1]) translate([0, s*(usbc.y - uz)/2, 0]) rotate([0, 90, 0]) cylinder(d = uz, h = usbc.x);
 }
 module kcd() translate([kcd_x + kcd_cut.x/2, W/2, kcd_z + kcd_cut.y/2]) {
   translate([-kcd_body.x/2, -kcd_body.y, -kcd_body.z/2]) cube(kcd_body);
@@ -176,43 +213,46 @@ module components() {
   color("orange") translate(bat_p) rbox(battery, bat_r);
   color("royalblue") board(sm_p, supermini, 1.5);
   color("crimson")   board(tp_p, tp4056, 1.6);
-  color("purple")    board(ads_p, ads1220, 1.2, usb = false, flip = true);
+  color("purple")    board(ads_p, ads1220, 1.2, usb = false);
   color("#222") kcd();
 }
-// --- fili: percorsi principali come tubi (silicone 26 AWG ~1,4; fasci intrecciati più grossi), inclusi nel check ---
+module foams() color("white", 0.7) {   // spugna schiacciata (non nel controllo: è cedevole)
+  translate([bat_p.x + 1, bat_p.y + 1, bat_p.z + battery.z]) cube([battery.x - 2, battery.y - 2, foam - foam_c]);
+  translate([ads_x + ads1220.x/2 - 4, ads_p.y + ads1220.y/2 - 4, ads_comp_top]) cube([8, 8, foam - foam_c]);
+}
+// --- fili: percorsi principali come tubi (silicone 26 AWG ~1,4; fasci intrecciati più grossi) ---
 wire_d = 1.4;
 module wire(p, d = wire_d) for (i = [0:len(p) - 2]) hull() { translate(p[i]) sphere(d = d, $fn = 12); translate(p[i+1]) sphere(d = d, $fn = 12); }
 module wires() {
-  color("gold")   wire([[-11, 8, 7.1], [-14, 10, 9.5], [-16, 20.5, 10.9]], 2.5);            // cella -> ADS1220 (4 fili, intrecciati a coppie)
-  color("green")  { wire([[-14, 4, 10.5], [-5, 5.5, 10], [4, 4.5, 9.5], [7, 1, 9.3], [12, 1, 9], [27, 1, 9]], 3); // ADS1220 -> SuperMini (fascio da 7)
-                    wire([[14, 1, 9], [14, 3, 8.3]]); wire([[27, 1, 9], [27, 3, 8.3]]);
-                    wire([[12, 1, 9], [14, 4, 10.3], [14, 20.6, 10.3], [14, 20.6, 9.2]]); }       // GPIO5: scavalca la SuperMini
-  color("red")    { wire([[1.4, -22, 9], [2, -16, 9.8], [3.3, -12, 10.2], [4.6, -10, 9.6]]); // batteria -> TP4056 B+/B-
-                    wire([[4.6, -7, 9.6], [1.9, -7, 9.6], [1.9, 3.5, 9.6], [-2.75, 8.6, 10.5]]); // TP OUT+ -> KCD11
-                    wire([[-9.8, 6, 9.2], [0, 5.5, 10], [4, 4.5, 9.8], [7, 0, 9.5], [27, 0, 9.5], [29, 3, 8.3]]); } // diodo -> SuperMini 5V
-  color("black")  wire([[4.6, -5, 9.6], [8, -1, 9.5], [27, -1, 9.5], [29.5, 3, 8.3]]);       // TP OUT- -> SuperMini GND
-  color("#555")   translate([-15, 6, 9.2]) rotate([0, 90, 0]) cylinder(d = 2.7, h = 5.2);    // diodo 1N5819
+  color("gold")   wire([[-11, 8, 7.0], [-12, 7, 8.4], [-14, 3.8, 8.6]], 2.5);               // cella -> ADS1220, da sotto (4 fili intrecciati a coppie)
+  color("green")  { wire([[-14, 6, 8.4], [-9, 6, 8.4], [-5, 6, 9.5], [4, 4.5, 9.8], [7, 1, 9.5], [12, 1, 9.3], [27, 1, 9.3]], 2.6); // ADS1220 -> SuperMini (7 fili)
+                    wire([[14, 1, 9.3], [14, 3, 9.6]]); wire([[27, 1, 9.3], [27, 3, 9.6]]);
+                    wire([[12, 1, 9.3], [14, 4, 11.2], [14, 20.6, 11.2], [14, 20.6, 10]]); }  // GPIO5: scavalca la SuperMini
+  color("red")    { wire([[1.3, -22, 10.4], [2.2, -16, 10.6], [3.6, -12, 10.6], [4.2, -10, 10]]); // batteria -> TP4056 B+/B-
+                    wire([[4.2, -7, 10], [1.9, -7, 10.4], [1.9, 3.5, 10.4], [-2.75, 8.6, 11]]);    // TP OUT+ -> KCD11
+                    wire([[-0.8, 7.5, 13.5], [4, 4.5, 11.5], [7, 0, 9.5], [27, 0, 9.5], [29, 3, 9.6]]); } // diodo -> SuperMini 5V
+  color("black")  wire([[4.2, -5, 10], [4.2, -2, 10.3], [8, -1, 9.5], [27, -1, 9.5], [29.5, 3, 9.6]]);           // TP OUT- -> SuperMini GND
+  color("#555")   translate([-6, 7.5, 13.5]) rotate([0, 90, 0]) cylinder(d = 2.7, h = 5.2);    // diodo 1N5819
 }
 
-module tapes() color("white", 0.7) {   // VHB
-  translate([bat_p.x + 1, bat_p.y + 1, bat_p.z + battery.z]) cube([battery.x - 2, battery.y - 2, vhb]);
-  translate([ads_x + 3, ads_p.y + 4, ads_top - vhb]) cube([ads1220.x - 6, ads1220.y - 8, vhb]);
-  for (b = [[sm_p, supermini], [tp_p, tp4056]]) translate([b[0].x + b[1].x + usb_out - usbc.x, b[0].y + (b[1].y - usbc.y)/2 + 1, tail - vhb]) cube([usbc.x - usb_out - 0.5, usbc.y - 2, vhb]);
-}
-
-shell_col = "#3a4046";
+shell_col = "#3a4046"; deck_col = "#c9cdd1";
 sec_y = 0; // dove tagliare la sezione (Y)
-echo(str("Altezza sulla piastra (min 0,5): batteria ", bat_p.z - split, ", SuperMini ", sm_p.z - split,
-          ", TP4056 ", tp_p.z - split, ", ADS1220 ", ads_p.z - 1.2 - split, ", KCD11 ", kcd_z + (kcd_cut.y - kcd_body.z)/2 - split));
+echo(str("Altezza sulla piastra (min 0,5): piano ", z_l1 - split, ", batteria ", bat_p.z - split, ", SuperMini ", sm_p.z - split,
+          ", TP4056 ", tp_p.z - split, ", ADS1220 ", ads_p.z - split, ", KCD11 ", kcd_z + (kcd_cut.y - kcd_body.z)/2 - split));
 if (part == "base") base();
+else if (part == "deck") translate([0, 0, -z_l1]) deck();
 else if (part == "lid") translate([0, 0, -split]) lid();   // stampa: apertura sul piatto, supporti ad albero dentro
-else if (part == "check") render() intersection() {   // render(): anche con F5 calcolo esatto (l'anteprima mostra falsi contatti)
-  union() { base(); lid(); }
-  union() { components(); wires(); translate([0, 0, 0.01]) plate(); }
+else if (part == "check") render() intersection() {       // render(): anche con F5 calcolo esatto
+  union() { base(); lid(); translate([0, 0, 0.005]) deck(); }
+  union() { translate([0, 0, 0.01]) components($chk = true); wires(); translate([0, 0, 0.01]) plate(); }
 }
-else if (part == "ghost") { plate(); components(); wires(); tapes(); color(shell_col, 0.25) { base(); lid(); } }
+else if (part == "check_fili") render() intersection() {
+  wires();
+  union() { components(); translate([0, 0, 0.01]) plate(); }
+}
+else if (part == "ghost") { plate(); components(); wires(); foams(); color(deck_col) deck(); color(shell_col, 0.25) { base(); lid(); } }
 else if (part == "section") difference() {
-  union() { plate(); components(); wires(); tapes(); color(shell_col) { base(); lid(); } }
+  union() { plate(); components(); wires(); foams(); color(deck_col) deck(); color(shell_col) { base(); lid(); } }
   translate([-100, sec_y, -1]) cube([200, 100, 50]);
 }
 else { plate(); color(shell_col) { base(); lid(); } color("#1d1f21") kcd(); }

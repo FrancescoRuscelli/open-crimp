@@ -181,11 +181,24 @@ gauge), con le estremità forate che escono fuori.
 
 ![Scatola a onda sulla cella](case/open-crimp.png) ![Disposizione interna](case/open-crimp-dentro.png)
 
-- **68 × 52 mm**, a **onda**: 19 mm sopra batteria + KCD11, scende con una curva a S fino a 13,5 mm nella coda.
+- **68 × 52 mm**, a **onda**: 19,7 mm sopra batteria + KCD11, scende con una curva a S fino a 13,4 mm nella coda.
   Spigoli superiori più stretti sulla gobba (2,5 mm, serve il fianco dritto per il KCD11) e più morbidi in coda (4,5 mm).
 - Pianta, da -X (lato fori Ø6) a +X: nella gobba batteria (fianco -Y), ADS1220 (+Y, all'estremo, sopra l'uscita dei fili
   della cella) e KCD11 (+Y, in mezzo); in coda TP4056 (-Y) e SuperMini (+Y), **le due USB-C sulla faccia di coda**.
   Antenna SuperMini a ~19,5 mm dall'ADS1220. Fili batteria → TP4056 corti: le piazzole B+/B− sono di fronte alla batteria.
+
+- Fissata alla cella **solo dal lato -X**: perni nei fori Ø6 + passaggio stretto (0,2 mm). Lato +X passaggio largo:
+  la zona che flette resta libera.
+- Tre pezzi: **base** (fondo + perni + linguette sui fianchi), **coperchio** a incastro (cordolo 0,3 mm), niente viti, e **piano** da 1 mm sopra la cella, su perni nei fori Ø6 e colonnine nelle tacche (non toccano la piastra).
+  Componenti nelle tasche del piano, stretti dal coperchio (spugna 1 mm su batteria e ADS1220, 0,1 mm sulle USB-C).
+  Nessun adesivo, nessun contatto con la cella: altezze sulla piastra in ECHO.
+  Stampa: base sul fondo e piano piatto, senza supporti; coperchio con l'apertura sul piatto e supporti ad albero dentro.
+- **Fili** modellati come tubi (26 AWG 1,4 mm; fasci 2,5–3 mm) lungo i percorsi: cella → ADS1220 da sotto; ADS1220 → SuperMini
+  nel corridoio centrale (GPIO5 lungo il fianco +Y); batteria → TP4056 sopra la battuta; TP4056 OUT+ → KCD11 →
+  diodo 1N5819 → SuperMini 5V e OUT− → GND nel corridoio. Verificati contro scatola, piano, componenti e cella
+  (`part="check_fili"`: fili contro componenti e cella, deve essere vuoto).
+- `part="check"` deve dare un oggetto **vuoto**: nessun componente e nessun filo tocca la scatola. Da rifare a ogni modifica
+  (usa il calcolo esatto anche con F5: ~10 s; l'anteprima normale mostrerebbe falsi contatti dove cella e USB attraversano le pareti).
 
 ### Disturbi radio sull'ADC
 
@@ -198,16 +211,6 @@ La Crimpdeq V4 documenta che **la trasmissione BLE entra negli ingressi dell'ADS
   S+ → 1 kΩ → AIN0, S− → 1 kΩ → AIN1; 10 nF C0G tra AIN0 e AIN1; su AIN0 e su AIN1 verso GND 1 nF C0G + 22 pF C0G
   (il 22 pF lavora a 2,4 GHz). Eccitazione: 3V3 → 10 Ω → E+/REFP0, con 1 µF verso GND. C0G e non X7R (piezoelettrici).
 - Prova: rumore a vuoto con app connessa (BLE attivo) contro solo USB. Se è uguale, il filtro si può lasciare per dopo.
-- Fissata alla cella **solo dal lato -X**: perni nei fori Ø6 + passaggio stretto (0,2 mm). Lato +X passaggio largo:
-  la zona che flette resta libera.
-- Due pezzi: **base** (fondo + perni + linguette sui fianchi) e **coperchio** a incastro (cordolo 0,3 mm), niente viti.
-  Componenti **appesi al coperchio** (VHB + nervature), nessuno tocca la cella: altezze minime sulla piastra in ECHO.
-  Stampa: base sul fondo; coperchio con l'apertura sul piatto e supporti ad albero dentro.
-- **Fili** modellati come tubi (26 AWG 1,4 mm; fasci 2,5–3 mm) lungo i percorsi: cella → ADS1220 da sotto; ADS1220 → SuperMini
-  nel corridoio centrale (GPIO5 lungo il fianco +Y); batteria → TP4056 dalla finestra della cornice; TP4056 OUT+ → KCD11 →
-  diodo 1N5819 → SuperMini 5V e OUT− → GND nel corridoio. Verificati contro scatola, componenti e cella.
-- `part="check"` deve dare un oggetto **vuoto**: nessun componente e nessun filo tocca la scatola. Da rifare a ogni modifica
-  (usa il calcolo esatto anche con F5: ~10 s; l'anteprima normale mostrerebbe falsi contatti dove cella e USB attraversano le pareti).
 
 ### Misure componenti
 
@@ -221,7 +224,7 @@ Dalle inserzioni (immagini quotate), da verificare col calibro all'arrivo.
 | LiPo 102530 700 mAh | 32 × 25 × 10 ±0,5, protezione inclusa | **senza connettore**: fili nudi da saldare; i pouch si gonfiano |
 | KCD11 10×15 | cornice 15,1 × 10,5 × 1,5; foro 13,8 × 9,0; corpo 13,6 × 8,7 | dietro il pannello: corpo 9,5, con terminali 16; bilanciere +2,8 |
 
-Fissaggio: tutti i componenti **appesi al coperchio** (VHB + nervature), almeno 0,5 mm sopra la piastra: niente preme
+Fissaggio come la Crimpdeq (V3: batteria stretta su appoggi fuori dalla cella): piano su perni della base, componenti nelle tasche, coperchio che stringe; niente preme
 sulla cella, quindi niente derive. Dettagli in GUIDA.md.
 Processo: misure cella → OpenSCAD parametrico nel repo → stampa di prova → correzioni.
 Riferimento: progetto MakerWorld che riusa la cella WH-C06
