@@ -21,6 +21,7 @@
 //       "coupon" o "prova": prova di stampa (coda + nicchia della slitta + torretta): stampala prima della scatola intera
 part  = "all";
 label = "open-crimp";
+usb_label = ["DATI", "CARICA"];  // SuperMini (firmware e dati), TP4056 (ricarica)
 $fn = 32;
 
 // --- cella (misurata) ---
@@ -234,6 +235,10 @@ module cuts() {
   // scritta sulla gobba
   translate([(X0 + r0 + x_b)/2, 0, H_hi - 0.4]) linear_extrude(1)
     text(label, size = 4.2, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+  // nomi delle prese USB-C, sul piano della coda sopra ciascuna presa, leggibili guardando la coda
+  for (b = [[sm_p, supermini, usb_label[0]], [tp_p, tp4056, usb_label[1]]])
+    translate([X1 - 4.5, b[0].y + b[1].y/2, sec(X1 - 4.5, 0)[1] - 0.4]) rotate([0, 0, 90]) linear_extrude(1)
+      text(b[2], size = 2.6, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
 }
 module shell() difference() { sweep(0, 0, rb); sweep(wall, wall, 0.5); }
 module below() translate([-100, -100, -1]) cube([200, 200, split + 1]);
