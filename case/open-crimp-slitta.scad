@@ -18,7 +18,7 @@
 //       "base" / "deck" / "lid"  pezzi da stampare (base e piano senza supporti; coperchio: apertura sul piatto, supporti dentro)
 //       "check"    collisioni di componenti, fili e cella con scatola e piano: deve risultare VUOTO
 //       "check_fili" fili contro componenti e cella: deve risultare VUOTO
-//       "coupon"   prova di stampa (coda + nicchia della slitta + torretta): stampala prima della scatola intera
+//       "coupon" o "prova": prova di stampa (coda + nicchia della slitta + torretta): stampala prima della scatola intera
 part  = "all";
 label = "open-crimp";
 $fn = 32;
@@ -302,7 +302,7 @@ else if (part == "check") render() intersection() {       // render(): anche con
   union() { base(); lid(); translate([0, 0, 0.005]) deck(); }
   union() { translate([0, 0, 0.01]) components(); wires(); translate([0, 0, 0.01]) plate(); }
 }
-else if (part == "coupon") {   // prova di stampa: coda (USB-C, incastro, piano, colonnine nella tacca) e finestra del KCD11
+else if (part == "coupon" || part == "prova") {   // prova di stampa: coda (USB-C, incastro, piano, colonnine nella tacca) e finestra del KCD11
   intersection() { base(); translate([16, -50, -1]) cube([30, 100, 50]); }
   translate([0, 60, -z_l1]) intersection() { deck(); translate([16, -50, -1]) cube([30, 100, 50]); }
   translate([0, 120, -split]) intersection() { lid(); translate([16, -50, -1]) cube([30, 100, 50]); }

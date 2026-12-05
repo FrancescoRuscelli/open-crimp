@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" font-family="sans-serif">
+<title>Prova al banco: cella, ADS1220 e SuperMini, pin per pin</title>
+<style>.s{font-size:12px;fill:#222}.b{font-size:14px;font-weight:bold;fill:#222}.w{font-size:11px;font-weight:bold;fill:#fff}.pin{fill:#e8c35a;stroke:#8a6d1c;stroke-width:1.5}</style>
+<rect width="100%" height="100%" fill="#fff"/>
+<text x="20" y="30" font-size="20" font-weight="bold">Prova al banco · cablaggio pin per pin</text>
+<text x="20" y="52" class="s">Firmware Crimpdeq v4: GPIO5 SCLK, GPIO4 MOSI, GPIO3 CS, GPIO1 MISO, GPIO0 DRDY. Cella raziometrica come la V4.</text>
+<polyline points="190,245 300,245 300,254 416,254" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="190,245 300,245 300,254 416,254" fill="none" stroke="#d22" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="190,275 320,275 320,308 416,308" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="190,275 320,275 320,308 416,308" fill="none" stroke="#222" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="190,305 280,305 280,389 416,389" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="190,305 280,305 280,389 416,389" fill="none" stroke="#1a1" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="190,335 260,335 260,362 416,362" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="190,335 260,335 260,362 416,362" fill="none" stroke="#eee" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="416,227 378,227 378,254 416,254" fill="none" stroke="#b07a00" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="416,281 388,281 388,308 416,308" fill="none" stroke="#b07a00" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="584,200 614,200 614,254 584,254" fill="none" stroke="#b07a00" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="416,200 416,156 584,156 584,200" fill="none" stroke="#b07a00" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="424,227 424,144 576,144 576,227" fill="none" stroke="#b07a00" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="776,215.4 700,215.4 700,200 584,200" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,215.4 700,215.4 700,200 584,200" fill="none" stroke="#222" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,240.8 691,240.8 691,227 584,227" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,240.8 691,240.8 691,227 584,227" fill="none" stroke="#d80" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,266.2 682,266.2 682,335 584,335" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,266.2 682,266.2 682,335 584,335" fill="none" stroke="#36c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,291.6 673,291.6 673,281 584,281" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,291.6 673,291.6 673,281 584,281" fill="none" stroke="#a3c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,342.4 664,342.4 664,362 584,362" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,342.4 664,342.4 664,362 584,362" fill="none" stroke="#0aa" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,367.79999999999995 655,367.79999999999995 655,389 584,389" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="776,367.79999999999995 655,367.79999999999995 655,389 584,389" fill="none" stroke="#c60" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="934,190 968,190 968,120 655,120 655,308 584,308" fill="none" stroke="#555" stroke-width="4.800000000000001" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="934,190 968,190 968,120 655,120 655,308 584,308" fill="none" stroke="#e33" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="400" y="170" width="200" height="240" rx="6" fill="#6b2a8a" stroke="#3d1550" stroke-width="2"/>
+<rect x="482" y="250" width="36" height="46" fill="#222"/>
+<text x="500" y="318" text-anchor="middle" class="w">ADS1220</text>
+<circle cx="416" cy="200" r="7" class="pin"/>
+<text x="430" y="204" text-anchor="start" class="w">AGND</text>
+<circle cx="416" cy="227" r="7" class="pin"/>
+<text x="430" y="231" text-anchor="start" class="w">AVDD</text>
+<circle cx="416" cy="254" r="7" class="pin"/>
+<text x="430" y="258" text-anchor="start" class="w">REFP0</text>
+<circle cx="416" cy="281" r="7" class="pin"/>
+<text x="430" y="285" text-anchor="start" class="w">REFN0</text>
+<circle cx="416" cy="308" r="7" class="pin"/>
+<text x="430" y="312" text-anchor="start" class="w">AIN3</text>
+<circle cx="416" cy="335" r="7" class="pin"/>
+<text x="430" y="339" text-anchor="start" class="w">AIN2</text>
+<circle cx="416" cy="362" r="7" class="pin"/>
+<text x="430" y="366" text-anchor="start" class="w">AIN1</text>
+<circle cx="416" cy="389" r="7" class="pin"/>
+<text x="430" y="393" text-anchor="start" class="w">AIN0</text>
+<circle cx="584" cy="200" r="7" class="pin"/>
+<text x="570" y="204" text-anchor="end" class="w">DGND</text>
+<circle cx="584" cy="227" r="7" class="pin"/>
+<text x="570" y="231" text-anchor="end" class="w">DVDD</text>
+<circle cx="584" cy="254" r="7" class="pin"/>
+<text x="570" y="258" text-anchor="end" class="w">CLK</text>
+<circle cx="584" cy="281" r="7" class="pin"/>
+<text x="570" y="285" text-anchor="end" class="w">CS</text>
+<circle cx="584" cy="308" r="7" class="pin"/>
+<text x="570" y="312" text-anchor="end" class="w">SCLK</text>
+<circle cx="584" cy="335" r="7" class="pin"/>
+<text x="570" y="339" text-anchor="end" class="w">MOSI</text>
+<circle cx="584" cy="362" r="7" class="pin"/>
+<text x="570" y="366" text-anchor="end" class="w">MISO</text>
+<circle cx="584" cy="389" r="7" class="pin"/>
+<text x="570" y="393" text-anchor="end" class="w">DRDY</text>
+<text x="500" y="434" text-anchor="middle" class="b">Modulo ADS1220, lato componenti (scritte leggibili)</text>
+<rect x="760" y="150" width="190" height="240" rx="6" fill="#111" stroke="#000" stroke-width="2"/>
+<rect x="821" y="136" width="68" height="26" rx="6" fill="#bbb" stroke="#777"/>
+<text x="855" y="154" text-anchor="middle" class="s">USB-C</text>
+<path d="M855,245 l14,8 l0,16 l-14,8 l-14,-8 l0,-16 z" fill="#fff"/>
+<text x="855" y="310" text-anchor="middle" class="w">ESP32-C3</text>
+<text x="855" y="328" text-anchor="middle" class="w">Super Mini</text>
+<circle cx="776" cy="190" r="7" class="pin"/>
+<text x="790" y="194" text-anchor="start" class="w">5V</text>
+<circle cx="776" cy="215.4" r="7" class="pin"/>
+<text x="790" y="219.4" text-anchor="start" class="w">G</text>
+<circle cx="776" cy="240.8" r="7" class="pin"/>
+<text x="790" y="244.8" text-anchor="start" class="w">3.3</text>
+<circle cx="776" cy="266.2" r="7" class="pin"/>
+<text x="790" y="270.2" text-anchor="start" class="w">4</text>
+<circle cx="776" cy="291.6" r="7" class="pin"/>
+<text x="790" y="295.6" text-anchor="start" class="w">3</text>
+<circle cx="776" cy="317" r="7" class="pin"/>
+<text x="790" y="321" text-anchor="start" class="w">2</text>
+<circle cx="776" cy="342.4" r="7" class="pin"/>
+<text x="790" y="346.4" text-anchor="start" class="w">1</text>
+<circle cx="776" cy="367.79999999999995" r="7" class="pin"/>
+<text x="790" y="371.79999999999995" text-anchor="start" class="w">0</text>
+<circle cx="934" cy="190" r="7" class="pin"/>
+<text x="920" y="194" text-anchor="end" class="w">5</text>
+<circle cx="934" cy="215.4" r="7" class="pin"/>
+<text x="920" y="219.4" text-anchor="end" class="w">6</text>
+<circle cx="934" cy="240.8" r="7" class="pin"/>
+<text x="920" y="244.8" text-anchor="end" class="w">7</text>
+<circle cx="934" cy="266.2" r="7" class="pin"/>
+<text x="920" y="270.2" text-anchor="end" class="w">8</text>
+<circle cx="934" cy="291.6" r="7" class="pin"/>
+<text x="920" y="295.6" text-anchor="end" class="w">9</text>
+<circle cx="934" cy="317" r="7" class="pin"/>
+<text x="920" y="321" text-anchor="end" class="w">10</text>
+<circle cx="934" cy="342.4" r="7" class="pin"/>
+<text x="920" y="346.4" text-anchor="end" class="w">20</text>
+<circle cx="934" cy="367.79999999999995" r="7" class="pin"/>
+<text x="920" y="371.79999999999995" text-anchor="end" class="w">21</text>
+<text x="855" y="414" text-anchor="middle" class="b">SuperMini vista da SOTTO</text>
+<text x="855" y="432" text-anchor="middle" class="s">(lato con l’ingranaggio e le scritte 5V G 3.3 …)</text>
+<rect x="40" y="215" width="150" height="150" rx="8" fill="#ddd" stroke="#888"/>
+<text x="115" y="205" text-anchor="middle" class="b">Cella (4 fili)</text>
+<rect x="160" y="237" width="30" height="16" fill="#d22" stroke="#555"/>
+<text x="150" y="250" text-anchor="end" class="b">E+</text>
+<rect x="160" y="267" width="30" height="16" fill="#222" stroke="#555"/>
+<text x="150" y="280" text-anchor="end" class="b">E−</text>
+<rect x="160" y="297" width="30" height="16" fill="#1a1" stroke="#555"/>
+<text x="150" y="310" text-anchor="end" class="b">S+</text>
+<rect x="160" y="327" width="30" height="16" fill="#fff" stroke="#555"/>
+<text x="150" y="340" text-anchor="end" class="b">S−</text>
+<text x="115" y="387" text-anchor="middle" class="s">colori da verificare</text>
+<text x="115" y="403" text-anchor="middle" class="s">col multimetro</text>
+<line x1="40" y1="500" x2="68" y2="500" stroke="#555" stroke-width="5"/><line x1="40" y1="500" x2="68" y2="500" stroke="#d22" stroke-width="3.2"/>
+<text x="76" y="504" text-anchor="start" class="s">E+ → REFP0</text>
+<line x1="200" y1="500" x2="228" y2="500" stroke="#555" stroke-width="5"/><line x1="200" y1="500" x2="228" y2="500" stroke="#222" stroke-width="3.2"/>
+<text x="236" y="504" text-anchor="start" class="s">E− → AIN3</text>
+<line x1="360" y1="500" x2="388" y2="500" stroke="#555" stroke-width="5"/><line x1="360" y1="500" x2="388" y2="500" stroke="#1a1" stroke-width="3.2"/>
+<text x="396" y="504" text-anchor="start" class="s">S+ → AIN0</text>
+<line x1="520" y1="500" x2="548" y2="500" stroke="#555" stroke-width="5"/><line x1="520" y1="500" x2="548" y2="500" stroke="#eee" stroke-width="3.2"/>
+<text x="556" y="504" text-anchor="start" class="s">S− → AIN1</text>
+<line x1="680" y1="500" x2="708" y2="500" stroke="#555" stroke-width="5"/><line x1="680" y1="500" x2="708" y2="500" stroke="#222" stroke-width="3.2"/>
+<text x="716" y="504" text-anchor="start" class="s">G → DGND</text>
+<line x1="840" y1="500" x2="868" y2="500" stroke="#555" stroke-width="5"/><line x1="840" y1="500" x2="868" y2="500" stroke="#d80" stroke-width="3.2"/>
+<text x="876" y="504" text-anchor="start" class="s">3.3 → DVDD</text>
+<line x1="40" y1="526" x2="68" y2="526" stroke="#555" stroke-width="5"/><line x1="40" y1="526" x2="68" y2="526" stroke="#e33" stroke-width="3.2"/>
+<text x="76" y="530" text-anchor="start" class="s">5 → SCLK</text>
+<line x1="200" y1="526" x2="228" y2="526" stroke="#555" stroke-width="5"/><line x1="200" y1="526" x2="228" y2="526" stroke="#36c" stroke-width="3.2"/>
+<text x="236" y="530" text-anchor="start" class="s">4 → MOSI</text>
+<line x1="360" y1="526" x2="388" y2="526" stroke="#555" stroke-width="5"/><line x1="360" y1="526" x2="388" y2="526" stroke="#a3c" stroke-width="3.2"/>
+<text x="396" y="530" text-anchor="start" class="s">3 → CS</text>
+<line x1="520" y1="526" x2="548" y2="526" stroke="#555" stroke-width="5"/><line x1="520" y1="526" x2="548" y2="526" stroke="#0aa" stroke-width="3.2"/>
+<text x="556" y="530" text-anchor="start" class="s">1 → MISO</text>
+<line x1="680" y1="526" x2="708" y2="526" stroke="#555" stroke-width="5"/><line x1="680" y1="526" x2="708" y2="526" stroke="#c60" stroke-width="3.2"/>
+<text x="716" y="530" text-anchor="start" class="s">0 → DRDY</text>
+<line x1="40" y1="556" x2="68" y2="556" stroke="#b07a00" stroke-width="2.4" stroke-dasharray="6 4"/>
+<text x="76" y="560" text-anchor="start" class="s">ponticelli corti sul modulo: AVDD–REFP0, REFN0–AIN3, AGND–DGND, AVDD–DVDD, DGND–CLK</text>
+<text x="40" y="590" text-anchor="start" class="s">1. Solo USB della SuperMini: niente batteria, TP4056, interruttore o diodo in questa prova.</text>
+<text x="40" y="610" text-anchor="start" class="s">2. E− NON va a GND: lo collega l’ADS1220 al suo interno (come la Crimpdeq V4). AIN2 resta libero.</text>
+<text x="40" y="630" text-anchor="start" class="s">3. CLK a GND: l’ADS1220 usa il suo oscillatore interno. Prima di dare corrente: continuità filo per filo e nessun corto 3.3–G.</text>
+</svg>

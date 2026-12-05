@@ -35,12 +35,14 @@ Togli pile, gancio e carico dalla bilancia. Fotografa dove arrivano i fili sulla
 
 #### Cosa saldare, filo per filo
 
-![A sinistra i sette fili fra schede; a destra i quattro della cella e i due collegamenti di riferimento](case/saldature.svg)
+![Cablaggio pin per pin: cella, modulo ADS1220 viola e SuperMini vista da sotto](case/cablaggio-banco.svg)
+
+Posizione dei pin presa dalle foto delle inserzioni: **controlla le sigle sulle tue schede** prima di saldare.
 
 **Prima:** niente USB né batteria. Etichetta i quattro fili in base alle sigle sulla vecchia scheda, poi dissaldali **dal lato scheda**, senza scaldare la cella. Se non riconosci E+, E−, S+ e S−, fermati e fotografa le piazzole. Non indovinarli dai colori.
 
-1. **SuperMini → ADS1220.** Salda un filo per ciascuna coppia: `3V3 → VCC`, `GND → GND`, `GPIO5 → SCLK`, `GPIO4 → DIN`, `GPIO3 → CS`, `GPIO1 → DOUT`, `GPIO0 → DRDY`. Usa VCC solo se il tuo modulo accetta 3,3 V su quel pin. Se ha alimentazioni separate o ponticelli di fabbrica, verifica prima lo schema specifico.
-2. **Cella → ADS1220.** Per replicare il circuito V4: `S+ → AIN0`, `S− → AIN1`, `E+ → 3V3`, `E− → AIN3`. Per i riferimenti, `REFP0` deve essere collegato allo stesso punto di `E+`, e `REFN0` allo stesso punto di `E−`. Nel disegno i quattro fili della cella sono separati dai due ponti corti sulla schedina ADS1220. Verifica a circuito spento che il modulo consenta questi collegamenti; aggiungi i due ponticelli solo se mancano. Non collegare E− anche a GND in questo schema.
+1. **SuperMini → ADS1220.** Il modulo viola ha alimentazioni separate (AVDD e DVDD) e un pin CLK. Sette fili: `3.3 → DVDD`, `G → DGND`, `5 → SCLK`, `4 → MOSI`, `3 → CS`, `1 → MISO`, `0 → DRDY`. Più tre ponticelli corti sul modulo: `AVDD–DVDD`, `AGND–DGND` e `DGND–CLK` (CLK a massa: oscillatore interno, come la V4).
+2. **Cella → ADS1220.** Come la V4: `E+ → REFP0`, `E− → AIN3`, `S+ → AIN0`, `S− → AIN1`. Due ponticelli sul modulo: `AVDD–REFP0` (così E+ prende i 3,3 V) e `REFN0–AIN3`. AIN2 resta libero. **Non collegare E− a GND**: lo fa l'ADS1220 al suo interno quando misura.
 3. **Come fare un giunto:** spella pochi millimetri, prestagna il filo, appoggialo alla piazzola e scalda insieme filo e piazzola finché lo stagno li unisce. Lascia raffreddare senza muoverlo. Nessun filo di rame libero deve toccare la piazzola vicina.
 4. **Prima dell’USB:** con il multimetro in continuità controlla ogni filo da capo a capo e verifica che non ci sia un corto stabile fra 3V3 e GND. Se trovi un corto, non alimentare. Per questa prova non saldare LiPo, interruttore, TP4056 o LED.
 - Sulla scheda nuova prova il [firmware Crimpdeq v4.x](https://github.com/crimpdeq/crimpdeq-firmware/releases): `crimpdeq-merged.bin` a `0x0` con [ESP Web Flasher](https://esp.huhn.me). È una prova: questo montaggio non è una V4 ufficiale e la compatibilità non è ancora verificata.
