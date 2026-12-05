@@ -174,8 +174,8 @@ batteria, interruttore, attacchi) va fatta per ridurre l'ingombro. Riferimento d
 Vincolo chiave: i **fori della cella** (dove passano i moschettoni). Se la scatola racchiude tutta la
 cella, servono due tubi passanti attorno ai fori e i moduli non ci stanno tra i tubi → scatola larga
 come il Crimpdeq. Proposta più compatta: **scatola solo sulla parte centrale** della cella (zona strain
-gauge), con le estremità forate che escono fuori. Moduli su due strati:
-tutti su **un solo strato** sopra la cella (batteria + SuperMini, ADS1220 + TP4056, switch sopra l'ADS).
+gauge), con le estremità forate che escono fuori. Moduli tutti su un solo strato sopra la cella:
+batteria + KCD11 nella zona alta, SuperMini + ADS1220 + TP4056 nella zona bassa.
 Bozza attuale (`open-crimp.scad`): 70,5×52 mm (76,5×58 con colonnine), **due altezze**: 18,5 mm sopra batteria + KCD11
 (29,5 mm verso i fori Ø6), 13,5 mm sul resto. Perni nei fori Ø6, lunghezza totale = cella.
 Fissaggio robusto (porta in giro, urti): tasche a misura + spugna compressa dal coperchio,
