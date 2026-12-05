@@ -200,6 +200,19 @@ gauge), con le estremità forate che escono fuori.
 - `part="check"` deve dare un oggetto **vuoto**: nessun componente e nessun filo tocca la scatola. Da rifare a ogni modifica
   (usa il calcolo esatto anche con F5: ~10 s; l'anteprima normale mostrerebbe falsi contatti dove cella e USB attraversano le pareti).
 
+### Stampa e produzione
+
+Da Crimpdeq (`crimpdeq-case`) e dalle guide FDM di Protolabs Network:
+
+- **Prima il pezzo di prova:** `part="coupon"` (coda con USB-C, incastro, piano e colonnine nella tacca, più la finestra
+  del KCD11). Si prova su cella e schede vere, poi si correggono le quote, poi la scatola intera.
+- **Impostazioni** (come Crimpdeq): strato 0,2 mm, pareti piene da 2 mm (5 perimetri), 5 strati sopra/sotto, riempimento 20%.
+  Base e piano senza supporti; coperchio con l'apertura sul piatto e supporti ad albero dentro.
+- **Materiale:** PETG (o ASA) per il pezzo definitivo: il PLA si ammorbidisce verso 55–60 °C (auto al sole) ed è fragile
+  negli incastri a scatto. Coperchio in colore **chiaro**: il LED si vede attraverso 0,4 mm di plastica.
+- **Corrente di carica:** il TP4056 esce a 1 A (R_PROG 1,2 kΩ), troppo per una 700 mAh in una scatola chiusa
+  (~1,3 W di calore nel caricatore lineare). Con R_PROG 3 kΩ si scende a ~0,4 A. Da fare prima di chiudere.
+
 ### Disturbi radio sull'ADC
 
 La Crimpdeq V4 documenta che **la trasmissione BLE entra negli ingressi dell'ADS1220** (commento nello schema

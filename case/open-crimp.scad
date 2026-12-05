@@ -16,6 +16,7 @@
 //       "base" / "deck" / "lid"  pezzi da stampare (base e piano senza supporti; coperchio: apertura sul piatto, supporti dentro)
 //       "check"    collisioni di componenti, fili e cella con scatola e piano: deve risultare VUOTO
 //       "check_fili" fili contro componenti e cella: deve risultare VUOTO
+//       "coupon"   prova di stampa (coda + finestra KCD11): stampala prima della scatola intera
 part  = "all";
 label = "open-crimp";
 $fn = 32;
@@ -162,11 +163,15 @@ module lid_feats() intersection() {   // tampone che stringe l'ADS1220 (con spug
 
 // incastro sui fianchi dritti: linguetta della base dentro il coperchio, con cordolo a scatto
 tg = [0.8, 2.2]; bead = 0.3; fit = 0.15;
-module tongue(e = 0) for (s = [-1, 1]) {
-  translate([X0 + Rp, s > 0 ? in_W/2 - e : -in_W/2 - tg.x - e, split - 0.01]) cube([L - 2*Rp, tg.x + 2*e, tg.y + e + 0.01]);
-  translate([X0 + Rp + 3, s*(in_W/2 + tg.x), split + 1.3]) rotate([0, 90, 0]) cylinder(r = bead + e, h = L - 2*Rp - 6, $fn = 4);
+module tongue(e = 0) for (m = [0, 1]) mirror([0, m, 0]) {
+  hull() {   // smusso in cima sul lato esterno: invito per il coperchio
+    translate([X0 + Rp, in_W/2 - e, split - 0.01]) cube([L - 2*Rp, tg.x + 2*e, tg.y - 0.4 + e + 0.01]);
+    translate([X0 + Rp, in_W/2 - e, split - 0.01]) cube([L - 2*Rp, tg.x - 0.4 + 2*e, tg.y + e + 0.01]);
+  }
+  translate([X0 + Rp + 3, in_W/2 + tg.x, split + 1.3]) rotate([0, 90, 0]) cylinder(r = bead + e, h = L - 2*Rp - 6, $fn = 4);
 }
 module stadium(w, h) hull() for (s = [-1, 1]) translate([0, s*(w - h)/2, 0]) rotate([0, 90, 0]) cylinder(d = h, h = 2*wall + 2, center = true);
+led_xy = [sm_p.x + supermini.x/2, sm_p.y + supermini.y/2];   // da allineare al LED vero della SuperMini
 module cuts() {
   // cella: stretta al lato fisso (-X), larga al lato libero (+X)
   translate([X0 - 1, -(cell.y + 0.4)/2, z_cell - 0.2]) cube([wall + 2, cell.y + 0.4, cell.z + 0.4]);
@@ -175,8 +180,9 @@ module cuts() {
   for (b = [[sm_p, supermini], [tp_p, tp4056]]) translate([X1 - wall/2, b[0].y + b[1].y/2, b[0].z + b[1].z + usbc.z/2]) stadium(usbc.y + 0.5, usbc.z + 0.4);
   // KCD11 sul fianco +Y della gobba
   translate([kcd_x, in_W/2 - 1, kcd_z]) cube([kcd_cut.x, wall + 2, kcd_cut.y]);
-  // LED (spia sopra la SuperMini) e scritta sulla gobba
-  translate([sm_p.x + supermini.x/2, sm_p.y + supermini.y/2, H_lo - wall - 1]) cylinder(d = 2.5, h = 10);
+  // LED: foro cieco, chiuso da 0,4 mm di plastica (come Crimpdeq: fuori magnesite e polvere; coperchio chiaro)
+  translate([led_xy.x, led_xy.y, H_lo - wall - 1]) cylinder(d = 2.5, h = sec(led_xy.x, 0)[1] - 0.4 - (H_lo - wall - 1));
+  // scritta sulla gobba
   translate([(X0 + r0 + x_b)/2, 0, H_hi - 0.4]) linear_extrude(1)
     text(label, size = 4.2, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
 }
@@ -245,6 +251,12 @@ else if (part == "lid") translate([0, 0, -split]) lid();   // stampa: apertura s
 else if (part == "check") render() intersection() {       // render(): anche con F5 calcolo esatto
   union() { base(); lid(); translate([0, 0, 0.005]) deck(); }
   union() { translate([0, 0, 0.01]) components($chk = true); wires(); translate([0, 0, 0.01]) plate(); }
+}
+else if (part == "coupon") {   // prova di stampa: coda (USB-C, incastro, piano, colonnine nella tacca) e finestra del KCD11
+  intersection() { base(); translate([16, -50, -1]) cube([30, 100, 50]); }
+  translate([0, 60, -z_l1]) intersection() { deck(); translate([16, -50, -1]) cube([30, 100, 50]); }
+  translate([0, 120, -split]) intersection() { lid(); translate([16, -50, -1]) cube([30, 100, 50]); }
+  translate([-50, 120, -split]) intersection() { lid(); translate([kcd_x - 3, in_W/2 - 6, -1]) cube([kcd_cut.x + 6, 20, 50]); }
 }
 else if (part == "check_fili") render() intersection() {
   wires();
