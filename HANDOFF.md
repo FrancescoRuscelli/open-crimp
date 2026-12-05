@@ -262,9 +262,9 @@ scheda WH-C06S V10): **rosso E+, nero E−, bianco S−, blu/verde S+**.
 |---|---|
 | Piastra | 132 × 45 × 4 mm; estremi bombati: 132 al centro, 124 sui fianchi (sporgenza 4, raggio ~65) |
 | Fori grandi | Ø16, bordo a 7 mm dall'estremo → centro a 15; 86 tra i bordi → 102 tra i centri (15+102+15 = 132 ✓) |
-| Fori piccoli (viti) | Ø6, lato "superiore". Dalla foto: centri a ~31 mm dall'estremo e ~11 mm dai fianchi. **Da confermare** |
+| Fori piccoli (viti) | Ø6, 18 mm tra i bordi, bordo a 7 dal fianco → centri a ~10,25 dai fianchi (~24,5 tra i centri). Distanza dall'estremo: dalla foto ~31 al centro, **da confermare** |
 | Rientranze | semicerchi Ø6 su **entrambi i fianchi**: bordo a 18 mm dall'estremo coi fori piccoli (centro 21), a 20 mm dall'altro (centro 23). Ci entrano i perni della scocca originale |
-| Tagli | larghi 5, 22 tra i bordi, bordo esterno a ~49–50 dalla punta → simmetrici, centri a 52,5 e 79,5 mm; da fianchi opposti. **Profondità da misurare** (foto: ~25) |
+| Tagli | larghi 5, 22 tra i bordi, bordo esterno a ~49–50 dalla punta → simmetrici, centri a 52,5 e 79,5 mm; da fianchi opposti. profondi **23** (ponte centrale largo 22) |
 | Resina | sopra, tra i tagli; sotto da verificare |
 
 Riferimento: progetto MakerWorld 1463876 (scatola nuova che tiene l'elettronica WH-C06; download solo con account).
