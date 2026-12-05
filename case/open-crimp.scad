@@ -53,9 +53,11 @@ function ceil_at(x) = sec(x, wall)[1];   // quota del soffitto interno al centro
 
 // --- posizioni componenti ---
 bat_p = [xi0 + clear, -in_W/2 + 0.3, ceil_at(0) - vhb - battery.z];       // VHB sul lato superiore
-kcd_x = X0 + Rp + (kcd_bezel.x - kcd_cut.x)/2 + 0.2;   // la cornice sta sul fianco dritto
+// ADS1220 all'estremo -X, lontano (~20 mm) dall'antenna della SuperMini, sopra l'uscita dei fili della cella;
+// il KCD11 sta in mezzo. La Crimpdeq V4 documenta che il BLE disturba gli ingressi dell'ADC.
+ads_x = xi0 + 2;                                  // fuori dallo spigolo tondo della pianta
+kcd_x = ads_x + ads1220.x + 0.35;                 // il KCD11 fa da battuta all'ADS1220
 kcd_z = z_l1 + clear;
-ads_x = kcd_x + kcd_cut.x + clear;
 ads_top = min(ceil_at(ads_x), ceil_at(ads_x + ads1220.x)) - 0.2;           // tassello sotto il soffitto in discesa
 ads_p = [ads_x, in_W/2 - ads1220.y - 0.3, ads_top - vhb - ads1220.z];     // capovolto: lato liscio sul VHB, componenti verso il basso
 tail  = H_lo - wall;                                                       // soffitto piano della coda
@@ -64,6 +66,9 @@ tp_p  = [xi1 - tp4056.x, -2.8 - tp4056.y, tail - vhb - usbc.z - tp4056.z];
 bat_wire = 3.7;                                                            // varco fili batteria (angolo -Y, lato +X)
 
 echo(str("Scatola: ", L, " x ", W, " mm, alta ", H_hi, " (gobba) -> ", H_lo, " (coda)"));
+kcd_bezel_x1 = kcd_x + kcd_cut.x + (kcd_bezel.x - kcd_cut.x)/2;   // la cornice deve stare tutta sul fianco dritto
+assert(sec(kcd_bezel_x1, 0)[1] - sec(kcd_bezel_x1, 0)[2] >= kcd_z + kcd_cut.y/2 + kcd_bezel.z/2, "cornice KCD11 sulla curva");
+echo(str("Antenna SuperMini -> ADS1220: ", sm_p.x - (ads_x + ads1220.x), " mm"));
 
 // ================= forma =================
 function sstep(t) = let(u = max(0, min(1, t))) u*u*u*(u*(6*u - 15) + 10);  // S senza scatti di curvatura
@@ -107,9 +112,9 @@ module mounts() intersection() {
   union() {
     // batteria: battuta +X (parte alta, lascia il varco fili all'angolo -Y) e +Y (verso il KCD11)
     translate([bat_p.x + battery.x + gap, bat_p.y + bat_wire, bat_p.z + 5]) cube([rib, battery.y - bat_wire, 40]);
-    translate([bat_p.x, bat_p.y + battery.y + gap, bat_p.z + 3]) cube([ads_x - 0.5 - bat_p.x, rib, 40]);
-    // ADS1220: battuta +X (al -X fa da battuta il KCD11) e tassello per il VHB tra le file di pin
-    translate([ads_x + ads1220.x + gap, ads_p.y, ads_p.z - 0.5]) cube([rib, ads1220.y, 40]);
+    translate([kcd_x, bat_p.y + battery.y + gap, bat_p.z + 3]) cube([bat_p.x + battery.x - kcd_x, rib, 40]);
+    // ADS1220: battuta -X (al +X fa da battuta il KCD11) e tassello per il VHB tra le file di pin
+    translate([ads_x - gap - rib, ads_p.y, ads_p.z - 0.5]) cube([rib, ads1220.y, 40]);
     translate([ads_x + 3, ads_p.y + 4, ads_top]) cube([ads1220.x - 6, ads1220.y - 8, 40]);
     // SuperMini: battuta dietro il PCB contro la spinta del cavo USB
     translate([sm_p.x - gap - rib, sm_p.y, sm_p.z - 0.04]) cube([rib, supermini.y, 40]);
@@ -178,15 +183,15 @@ module components() {
 wire_d = 1.4;
 module wire(p, d = wire_d) for (i = [0:len(p) - 2]) hull() { translate(p[i]) sphere(d = d, $fn = 12); translate(p[i+1]) sphere(d = d, $fn = 12); }
 module wires() {
-  color("gold")   wire([[-11, 8, 7.1], [-10, 14, 9.5], [-8, 21.5, 10.9]], 2.5);              // cella -> ADS1220 (4 fili)
-  color("green")  { wire([[2, 4, 10.5], [6.8, 1, 9.5], [12, 1, 9], [27, 1, 9]], 3);          // ADS1220 -> SuperMini (fascio da 7)
+  color("gold")   wire([[-11, 8, 7.1], [-14, 10, 9.5], [-16, 20.5, 10.9]], 2.5);            // cella -> ADS1220 (4 fili, intrecciati a coppie)
+  color("green")  { wire([[-14, 4, 10.5], [-5, 5.5, 10], [4, 4.5, 9.5], [7, 1, 9.3], [12, 1, 9], [27, 1, 9]], 3); // ADS1220 -> SuperMini (fascio da 7)
                     wire([[14, 1, 9], [14, 3, 8.3]]); wire([[27, 1, 9], [27, 3, 8.3]]);
-                    wire([[0, 23, 11], [8.7, 22.8, 9.5], [14, 21.5, 8.5]]); }                // GPIO5, lato +Y
+                    wire([[12, 1, 9], [14, 4, 10.3], [14, 20.6, 10.3], [14, 20.6, 9.2]]); }       // GPIO5: scavalca la SuperMini
   color("red")    { wire([[1.4, -22, 9], [2, -16, 9.8], [3.3, -12, 10.2], [4.6, -10, 9.6]]); // batteria -> TP4056 B+/B-
-                    wire([[4.6, -7, 9.6], [1.9, -7, 9.6], [1.9, 2.5, 9.6], [-5, 6, 9.6], [-18, 9.2, 11]]); // TP OUT+ -> KCD11
-                    wire([[-19.4, 6, 9], [-5, 5, 10.5], [3, 1, 10], [27, 0, 9.5], [29, 3, 8.3]]); } // diodo -> SuperMini 5V
+                    wire([[4.6, -7, 9.6], [1.9, -7, 9.6], [1.9, 3.5, 9.6], [-2.75, 8.6, 10.5]]); // TP OUT+ -> KCD11
+                    wire([[-9.8, 6, 9.2], [0, 5.5, 10], [4, 4.5, 9.8], [7, 0, 9.5], [27, 0, 9.5], [29, 3, 8.3]]); } // diodo -> SuperMini 5V
   color("black")  wire([[4.6, -5, 9.6], [8, -1, 9.5], [27, -1, 9.5], [29.5, 3, 8.3]]);       // TP OUT- -> SuperMini GND
-  color("#555")   translate([-24.6, 6, 9]) rotate([0, 90, 0]) cylinder(d = 2.7, h = 5.2);    // diodo 1N5819
+  color("#555")   translate([-15, 6, 9.2]) rotate([0, 90, 0]) cylinder(d = 2.7, h = 5.2);    // diodo 1N5819
 }
 
 module tapes() color("white", 0.7) {   // VHB

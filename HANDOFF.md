@@ -28,6 +28,7 @@ Dinamometro Bluetooth per arrampicata, fai-da-te, basato su [Crimpdeq](https://b
 | Interruttore KCD11 2 pin 10×15 mm ×12 | [Amazon B0GT1DY4MY](https://www.amazon.it/dp/B0GT1DY4MY) | comprato |
 | Modulo ADS1220 ×3 (variante **ADS1220**, non ADS1120) | [AliExpress 1005013069925333](https://it.aliexpress.com/item/1005013069925333.html) | comprato |
 | Diodo Schottky 1N5817/1N5819 | es. [Amazon B089P1TKNV](https://www.amazon.it/dp/B089P1TKNV) | **da comprare** |
+| Filtro ingresso ADC come la V4: 2× 1 kΩ, 1× 10 Ω, condensatori **C0G/NP0** 1× 10 nF, 2× 1 nF, 2× 22 pF, più 1× 1 µF | qualsiasi assortimento | consigliato, vedi "Disturbi radio" |
 | LED WS2812B su PCB 10 mm (opzionale) | es. [Amazon B0DRJMGT9C](https://www.amazon.it/dp/B0DRJMGT9C) o AliExpress | opzionale |
 | Filo silicone 24–26 AWG, guaina | — | se mancano |
 
@@ -182,9 +183,21 @@ gauge), con le estremità forate che escono fuori.
 
 - **68 × 52 mm**, a **onda**: 19 mm sopra batteria + KCD11, scende con una curva a S fino a 13,5 mm nella coda.
   Spigoli superiori più stretti sulla gobba (2,5 mm, serve il fianco dritto per il KCD11) e più morbidi in coda (4,5 mm).
-- Pianta, da -X (lato fori Ø6) a +X: batteria (fianco -Y) e KCD11 (fianco +Y) nella gobba; ADS1220 sul lato +Y
-  sopra l'uscita dei fili della cella (rialzato 1,5 mm per farli passare sotto); TP4056 (-Y) e SuperMini (+Y) in coda,
-  **le due USB-C sulla faccia di coda**. Fili batteria → TP4056 corti: le piazzole B+/B− sono di fronte alla batteria.
+- Pianta, da -X (lato fori Ø6) a +X: nella gobba batteria (fianco -Y), ADS1220 (+Y, all'estremo, sopra l'uscita dei fili
+  della cella) e KCD11 (+Y, in mezzo); in coda TP4056 (-Y) e SuperMini (+Y), **le due USB-C sulla faccia di coda**.
+  Antenna SuperMini a ~19,5 mm dall'ADS1220. Fili batteria → TP4056 corti: le piazzole B+/B− sono di fronte alla batteria.
+
+### Disturbi radio sull'ADC
+
+La Crimpdeq V4 documenta che **la trasmissione BLE entra negli ingressi dell'ADS1220** (commento nello schema
+`crimpdeq-pcb/index.circuit.tsx`, issue crimpdeq-tscircuit#23). È lo stesso problema di lennart. Noi:
+
+- ADS1220 lontano dall'antenna (~19,5 mm, KCD11 in mezzo), fili della cella corti e **intrecciati a coppie**
+  (E+/E−, S+/S−) che salgono subito sotto l'ADS1220; il fascio SPI passa lontano dai fili della cella.
+- **Filtro da replicare sui pin del modulo** (come V4; i moduli CJMCU di solito non ce l'hanno):
+  S+ → 1 kΩ → AIN0, S− → 1 kΩ → AIN1; 10 nF C0G tra AIN0 e AIN1; su AIN0 e su AIN1 verso GND 1 nF C0G + 22 pF C0G
+  (il 22 pF lavora a 2,4 GHz). Eccitazione: 3V3 → 10 Ω → E+/REFP0, con 1 µF verso GND. C0G e non X7R (piezoelettrici).
+- Prova: rumore a vuoto con app connessa (BLE attivo) contro solo USB. Se è uguale, il filtro si può lasciare per dopo.
 - Fissata alla cella **solo dal lato -X**: perni nei fori Ø6 + passaggio stretto (0,2 mm). Lato +X passaggio largo:
   la zona che flette resta libera.
 - Due pezzi: **base** (fondo + perni + linguette sui fianchi) e **coperchio** a incastro (cordolo 0,3 mm), niente viti.
