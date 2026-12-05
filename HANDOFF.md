@@ -176,6 +176,27 @@ Processo: misure cella → OpenSCAD parametrico nel repo → stampa di prova →
 Riferimento: progetto MakerWorld che riusa la cella WH-C06
 https://makerworld.com/en/models/1463876-tindeq-force-board-alternative-weiheng-wh-c06
 
+### Precedente con la stessa cella: [lennart-goetz/diy_tindeq](https://github.com/lennart-goetz/diy_tindeq)
+
+Stessa piastra (fori ad anello, tacche sotto la scatola), HX711 + ESP32-S3 su PCB propria, TP4056, LiPo.
+Quote ricavate dal suo `hangboard_case.stl` (scatola aperta sopra + coperchio piatto 4 mm incollato):
+
+- Scatola 82 (lungo la cella) × 55 × 24 mm, pareti e fondo 2,5 mm. Copre la parte centrale, fori fuori:
+  tra scatola e bordo del foro restano ~3,5 mm. Lui usa **corde** nei fori, non grilli.
+- Passaggio cella nelle due pareti di testa: **47 × 5 mm** (cella 46 × 3, +1 mm in larghezza), a filo del fondo:
+  la piastra appoggia direttamente sul fondo. Conferma la nostra larghezza 46.
+- Nessun altro fissaggio alla cella: la scatola sta su per i due passaggi stretti. I fori Ø6 restano sotto la scatola, inutilizzati.
+- Parete lunga: foro USB 15 × 10, interruttore a slitta con leva in asola 11 × 6 e due viti a 15 mm di interasse.
+- Una sola USB (ricarica + programmazione) grazie alla PCB propria. Noi ne abbiamo due (SuperMini + TP4056).
+
+Lezioni sue che valgono anche per noi:
+- **Rumore**: i fili della cella formavano un anello vicino all'antenna ESP → misure rumorose. Fili corti,
+  intrecciati, lontani dall'antenna della SuperMini.
+- **Colla a caldo** sui fili saldati: togliendola ha strappato una piazzola. Usarla solo come rinforzo definitivo,
+  non sui prototipi.
+- Mancavano LED di stato e di alimentazione: li avrebbe voluti.
+- "Pensare di più alla forma": la sua scatola è un parallelepipedo, ingombrante.
+
 Serve:
 1. ~~Misure della cella~~ fatto: [case/cella-quote.svg](case/cella-quote.svg) (133×46×3, fori Ø16 a 105,
    ovale 50×25 centrato sopra e sotto, 2 fori Ø6 per i perni della scocca su un solo lato).
