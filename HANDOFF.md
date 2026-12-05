@@ -252,7 +252,7 @@ Processo: misure cella → OpenSCAD parametrico nel repo → stampa di prova →
 Riferimento: progetto MakerWorld che riusa la cella WH-C06
 https://makerworld.com/en/models/1463876-tindeq-force-board-alternative-weiheng-wh-c06
 
-### Cella WH-C06 (marcata "BX") — misure in corso
+### Cella WH-C06 (marcata "BX") — [quote](case/cella-wh-c06-quote.svg)
 
 Sensore diverso dalla bilancia gru: piastra con **due tagli trasversali** da fianchi opposti (a "S"), estensimetri nel ponte
 centrale sotto la resina. Fissata alla scocca con 2 viti + rondella dal lato dei fori piccoli. Fili (dalle sigle sulla
@@ -262,10 +262,10 @@ scheda WH-C06S V10): **rosso E+, nero E−, bianco S−, blu/verde S+**.
 |---|---|
 | Piastra | 132 × 45 × 4 mm; estremi bombati: 132 al centro, 124 sui fianchi (sporgenza 4, raggio ~65) |
 | Fori grandi | Ø16, bordo a 7 mm dall'estremo → centro a 15; 86 tra i bordi → 102 tra i centri (15+102+15 = 132 ✓) |
-| Fori piccoli (viti) | Ø6, 18 mm tra i bordi, bordo a 7 dal fianco → centri a ~10,25 dai fianchi (~24,5 tra i centri). Distanza dall'estremo: dalla foto ~31 al centro, **da confermare** |
+| Fori piccoli (viti) | Ø6, 18 mm tra i bordi, bordo a 7 dal fianco → centri a ~10,25 dai fianchi (~24,5 tra i centri). bordo a 28 dalla punta → centro a 31 |
 | Rientranze | semicerchi Ø6 su **entrambi i fianchi**: bordo a 18 mm dall'estremo coi fori piccoli (centro 21), a 20 mm dall'altro (centro 23). Ci entrano i perni della scocca originale |
 | Tagli | larghi 5, 22 tra i bordi, bordo esterno a ~49–50 dalla punta → simmetrici, centri a 52,5 e 79,5 mm; da fianchi opposti. profondi **23** (ponte centrale largo 22) |
-| Resina | sopra, tra i tagli; sotto da verificare |
+| Resina | sopra: macchia ~34 mm, spostata verso i fori piccoli; sotto: quadratino ~12 × 12 (posizione da verificare) |
 
 Riferimento: progetto MakerWorld 1463876 (scatola nuova che tiene l'elettronica WH-C06; download solo con account).
 
