@@ -19,7 +19,8 @@
 //       "coupon" o "prova": prova di stampa (coda + finestra KCD11): stampala prima della scatola intera
 part  = "all";
 label = "open-crimp";
-usb_label = ["DATI", "CARICA"];  // SuperMini (firmware e dati), TP4056 (ricarica)
+usb_label = ["DATA", "bolt"];    // SuperMini (firmware e dati), TP4056 (ricarica: "bolt" = fulmine disegnato)
+usb_label_size = 2.2;               // piccolini
 $fn = 32;
 
 // --- cella (misurata) ---
@@ -198,6 +199,11 @@ module screw_holes() for (p = scr_xy) translate([p.x, p.y, 0]) {
   translate([0, 0, -0.01]) cylinder(d1 = screw[3] + 0.2, d2 = screw[2], h = (screw[3] + 0.2 - screw[2])/2);  // svasatura
   translate([0, 0, split - 0.5]) cylinder(d = screw[1], h = boss_top - 0.8 - split + 0.5);   // preforo nel coperchio
 }   // da allineare al LED vero della SuperMini
+// fulmine (il font non ha il simbolo): zig-zag alto ~1,5 volte il testo, punta verso la parte alta
+module usb_mark(t) {
+  if (t == "bolt") scale(usb_label_size*1.5) polygon([[0.16, 0.5], [-0.24, -0.04], [0.0, -0.04], [-0.16, -0.5], [0.24, 0.06], [0.0, 0.06]]);
+  else text(t, size = usb_label_size, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+}
 module cuts() {
   // cella: stretta al lato fisso (-X), larga al lato libero (+X)
   translate([X0 - 1, -(cell.y + 0.4)/2, z_cell - 0.2]) cube([wall + 2, cell.y + 0.4, cell.z + 0.4]);
@@ -214,7 +220,7 @@ module cuts() {
   // nomi delle prese USB-C, sul piano della coda sopra ciascuna presa, leggibili guardando la coda
   for (b = [[sm_p, supermini, usb_label[0]], [tp_p, tp4056, usb_label[1]]])
     translate([X1 - 4.5, b[0].y + b[1].y/2, sec(X1 - 4.5, 0)[1] - 0.4]) rotate([0, 0, 90]) linear_extrude(1)
-      text(b[2], size = 2.6, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
+      usb_mark(b[2]);
 }
 module shell() difference() { sweep(0, 0, rb); sweep(wall, wall, 0.5); }
 module below() translate([-100, -100, -1]) cube([200, 200, split + 1]);
