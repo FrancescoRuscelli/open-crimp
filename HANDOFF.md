@@ -181,6 +181,9 @@ gauge), con le estremità forate che escono fuori.
 
 ### Scatola attuale (`case/open-crimp.scad`)
 
+Variante con interruttore a slitta al posto del KCD11: `case/open-crimp-slitta.scad` (SS12D00G3, levetta 3 mm, Amazon.it
+B0BBMQJZQH; levetta a filo in una nicchia sul fianco, spigoli morbidi anche sulla gobba). Stesse misure esterne.
+
 ![Scatola a onda sulla cella](case/open-crimp.png) ![Disposizione interna](case/open-crimp-dentro.png)
 
 - **68 × 56 mm**, a **onda**: 19,7 mm sopra batteria + KCD11, scende con una curva a S fino a 14,2 mm nella coda.
