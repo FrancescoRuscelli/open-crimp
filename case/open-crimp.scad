@@ -107,7 +107,7 @@ module mounts() intersection() {
   union() {
     // batteria: battuta +X (parte alta, lascia il varco fili all'angolo -Y) e +Y (verso il KCD11)
     translate([bat_p.x + battery.x + gap, bat_p.y + bat_wire, bat_p.z + 5]) cube([rib, battery.y - bat_wire, 40]);
-    translate([bat_p.x, bat_p.y + battery.y + gap, bat_p.z + 3]) cube([kcd_x - 0.5 - bat_p.x, rib, 40]);
+    translate([bat_p.x, bat_p.y + battery.y + gap, bat_p.z + 3]) cube([ads_x - 0.5 - bat_p.x, rib, 40]);
     // ADS1220: battuta +X (al -X fa da battuta il KCD11) e tassello per il VHB tra le file di pin
     translate([ads_x + ads1220.x + gap, ads_p.y, ads_p.z - 0.5]) cube([rib, ads1220.y, 40]);
     translate([ads_x + 3, ads_p.y + 4, ads_top]) cube([ads1220.x - 6, ads1220.y - 8, 40]);
@@ -186,7 +186,7 @@ echo(str("Altezza sulla piastra (min 0,5): batteria ", bat_p.z - split, ", Super
           ", TP4056 ", tp_p.z - split, ", ADS1220 ", ads_p.z - 1.2 - split, ", KCD11 ", kcd_z + (kcd_cut.y - kcd_body.z)/2 - split));
 if (part == "base") base();
 else if (part == "lid") translate([0, 0, -split]) lid();   // stampa: apertura sul piatto, supporti ad albero dentro
-else if (part == "check") intersection() {
+else if (part == "check") render() intersection() {   // render(): anche con F5 calcolo esatto (l'anteprima mostra falsi contatti)
   union() { base(); lid(); }
   union() { components(); translate([0, 0, 0.01]) plate(); }
 }

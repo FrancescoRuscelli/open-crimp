@@ -190,7 +190,8 @@ gauge), con le estremità forate che escono fuori.
 - Due pezzi: **base** (fondo + perni + linguette sui fianchi) e **coperchio** a incastro (cordolo 0,3 mm), niente viti.
   Componenti **appesi al coperchio** (VHB + nervature), nessuno tocca la cella: altezze minime sulla piastra in ECHO.
   Stampa: base sul fondo; coperchio con l'apertura sul piatto e supporti ad albero dentro.
-- `part="check"` deve dare un oggetto **vuoto**: nessun componente tocca la scatola. Da rifare a ogni modifica.
+- `part="check"` deve dare un oggetto **vuoto**: nessun componente tocca la scatola. Da rifare a ogni modifica
+  (usa il calcolo esatto anche con F5: ~10 s; l'anteprima normale mostrerebbe falsi contatti dove cella e USB attraversano le pareti).
 
 ### Misure componenti
 
