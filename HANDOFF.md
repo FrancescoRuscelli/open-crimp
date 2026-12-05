@@ -27,6 +27,8 @@ Dinamometro Bluetooth per arrampicata, fai-da-te, basato su [Crimpdeq](https://b
 | LiPo 102530 3.7 V 700 mAh ×2 | [Amazon B0DPRWP48D](https://www.amazon.it/dp/B0DPRWP48D) | comprato |
 | Interruttore KCD11 2 pin 10×15 mm ×12 | [Amazon B0GT1DY4MY](https://www.amazon.it/dp/B0GT1DY4MY) | comprato |
 | Modulo ADS1220 ×3 (variante **ADS1220**, non ADS1120) | [AliExpress 1005013069925333](https://it.aliexpress.com/item/1005013069925333.html) | comprato |
+| Viti M2×10 autofilettanti a testa svasata ×4 (per plastica) | qualsiasi | **da comprare** |
+| Spugna morbida adesiva 1 mm (poliuretano/neoprene morbido) | qualsiasi | **da comprare** |
 | Diodo Schottky 1N5817/1N5819 | es. [Amazon B089P1TKNV](https://www.amazon.it/dp/B089P1TKNV) | **da comprare** |
 | Filtro ingresso ADC come la V4: 2× 1 kΩ, 1× 10 Ω, condensatori **C0G/NP0** 1× 10 nF, 2× 1 nF, 2× 22 pF, più 1× 1 µF | qualsiasi assortimento | consigliato, vedi "Disturbi radio" |
 | LED WS2812B su PCB 10 mm (opzionale) | es. [Amazon B0DRJMGT9C](https://www.amazon.it/dp/B0DRJMGT9C) o AliExpress | opzionale |
@@ -181,7 +183,7 @@ gauge), con le estremità forate che escono fuori.
 
 ![Scatola a onda sulla cella](case/open-crimp.png) ![Disposizione interna](case/open-crimp-dentro.png)
 
-- **68 × 52 mm**, a **onda**: 19,7 mm sopra batteria + KCD11, scende con una curva a S fino a 13,4 mm nella coda.
+- **68 × 56 mm**, a **onda**: 19,7 mm sopra batteria + KCD11, scende con una curva a S fino a 14,2 mm nella coda.
   Spigoli superiori più stretti sulla gobba (2,5 mm, serve il fianco dritto per il KCD11) e più morbidi in coda (4,5 mm).
 - Pianta, da -X (lato fori Ø6) a +X: nella gobba batteria (fianco -Y), ADS1220 (+Y, all'estremo, sopra l'uscita dei fili
   della cella) e KCD11 (+Y, in mezzo); in coda TP4056 (-Y) e SuperMini (+Y), **le due USB-C sulla faccia di coda**.
@@ -189,8 +191,10 @@ gauge), con le estremità forate che escono fuori.
 
 - Fissata alla cella **solo dal lato -X**: perni nei fori Ø6 + passaggio stretto (0,2 mm). Lato +X passaggio largo:
   la zona che flette resta libera.
-- Tre pezzi: **base** (fondo + perni + linguette sui fianchi), **coperchio** a incastro (cordolo 0,3 mm), niente viti, e **piano** da 1 mm sopra la cella, su perni nei fori Ø6 e colonnine nelle tacche (non toccano la piastra).
-  Componenti nelle tasche del piano, stretti dal coperchio (spugna 1 mm su batteria e ADS1220, 0,1 mm sulle USB-C).
+- Tre pezzi: **base** (fondo + perni + bordino di centraggio), **coperchio** chiuso da **4 viti M2×10 autofilettanti a testa svasata**
+  da sotto (come Crimpdeq; torrette Ø3,4 accanto alla cella, a 0,9 mm dal bordo), e **piano** da 1 mm sopra la cella, su perni nei fori Ø6 e colonnine nelle tacche (non toccano la piastra).
+  Componenti nelle tasche del piano, stretti dal coperchio con spugna da 1 mm (batteria, ADS1220 e prese USB-C: il soffitto
+  è stampato sui supporti, un precarico rigido di 0,1 mm non sarebbe affidabile).
   Nessun adesivo, nessun contatto con la cella: altezze sulla piastra in ECHO.
   Stampa: base sul fondo e piano piatto, senza supporti; coperchio con l'apertura sul piatto e supporti ad albero dentro.
 - **Fili** modellati come tubi (26 AWG 1,4 mm; fasci 2,5–3 mm) lungo i percorsi: cella → ADS1220 da sotto; ADS1220 → SuperMini
