@@ -182,7 +182,9 @@ gauge), con le estremità forate che escono fuori.
 ### Scatola attuale (`case/open-crimp.scad`)
 
 Variante con interruttore a slitta al posto del KCD11: `case/open-crimp-slitta.scad` (SS12D00G3, levetta 3 mm, Amazon.it
-B0BBMQJZQH; levetta a filo in una nicchia sul fianco, spigoli morbidi anche sulla gobba). Stesse misure esterne.
+B0BBMQJZQH, o B0CNQ8VPRW variante G3; con levetta da 4 mm basta `sw_lever = [1.5, 4, 2.0]`). Levetta a filo in una nicchia sul
+fianco, spigoli morbidi anche sulla gobba, **filtro d'ingresso su millefori 14 × 10 mm sotto l'ADS1220** (rialzato di 4 mm).
+Stesse misure esterne.
 
 ![Scatola a onda sulla cella](case/open-crimp.png) ![Disposizione interna](case/open-crimp-dentro.png)
 

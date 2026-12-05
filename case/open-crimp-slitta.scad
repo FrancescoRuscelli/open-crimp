@@ -38,7 +38,7 @@ ads1220   = [20, 22, 1.6];           // PCB
 usbc      = [7.35, 8.94, 3.26]; usb_out = 1.9; // presa USB-C: lunga, larga, alta; sporge oltre il PCB
 // interruttore a slitta SS12D00G3 (Amazon.it B0BBMQJZQH, disegno quotato nell'inserzione)
 sw_body = [8.5, 3.5, 3.5];           // lungo la corsa (X), profondità (Y), alto (Z)
-sw_lever = [1.5, 3, 2.0];            // levetta: lato, lunghezza (G3), corsa
+sw_lever = [1.5, 3, 2.0];            // levetta: lato, lunghezza (G3 = 3; con G4 metti 4: la slitta rientra e la punta resta a filo), corsa
 sw_pins = [3, 2.5, 3.7];             // numero, passo, lunghezza
 
 // --- scatola ---
@@ -61,7 +61,9 @@ pocket_h = 2.2; rib = 0.8; gap = 0.2; // battute stampate sul piano
 foam = 1.0; foam_c = 0.3;            // spugna sopra batteria e ADS1220, schiacciata di 0,3
 // prese USB-C: anche qui spugna. Il soffitto del coperchio è stampato sui supporti (errore 0,2-0,3):
 // i 0,1 mm di precarico della Crimpdeq (coperchio stampato capovolto) qui non sarebbero affidabili.
-ads_so = 3.0;                        // ADS1220 rialzato: sotto passano i fili della cella fino ai pin
+ads_so = 7.0;                        // ADS1220 rialzato: sotto ci sta la basetta del filtro d'ingresso
+// filtro d'ingresso come la Crimpdeq V4, su millefori sotto l'ADS1220: 2x 1 kΩ, 10 nF + 2x 1 nF + 2x 22 pF C0G, 10 Ω + 1 µF
+filt = [14, 10, 1.6]; filt_feet = 1.0; filt_comp = 4.0;   // basetta, piedini, componenti sopra (sdraiati)
 sm_boss = 0.2;                       // rialzo sotto la SuperMini: le due prese USB-C alla stessa quota
 
 // --- posizioni componenti ---
@@ -70,9 +72,10 @@ bat_p = [xi0 + clear, -in_W0/2 + 0.3, zd];
 // La Crimpdeq V4 documenta che il BLE disturba gli ingressi dell'ADC.
 ads_x = xi0 + 2;                                  // fuori dallo spigolo tondo della pianta
 ads_p = [ads_x, in_W0/2 - ads1220.y - 0.3, zd + ads_so];
+filt_p = [ads_x + 3, ads_p.y + 1.0, zd + filt_feet];  // sotto l'ADS1220, lato cella, accanto al foro dei fili
 kcd_x = ads_x + ads1220.x + 0.35;                 // inizio della zona libera dopo l'ADS1220 (nome storico)
 sw_xc = -0.5;                                     // centro della slitta, tra ADS1220 e SuperMini
-sw_face = in_W/2 - 1;                             // faccia della slitta (lato levetta): 1 mm dentro la parete
+sw_face = W/2 - sw_lever.y;                       // faccia della slitta (lato levetta): la punta finisce a filo
 sw_z = zd;                                        // la slitta appoggia sul piano
 sw_lz = sw_z + sw_body.z/2;                       // quota della levetta
 sm_p  = [xi1 - supermini.x,  2.8, zd + sm_boss];
@@ -164,6 +167,9 @@ module deck() {
     translate([kcd_x, bat_p.y + battery.y + gap, 0]) cube([bat_p.x + battery.x - kcd_x, rib, pocket_h]);
     // ADS1220: due rialzi (sotto passano i fili) e battuta -X; al +X fa da battuta il KCD11
     for (x = [ads_x + 0.5, ads_x + ads1220.x - 2.5]) translate([x, ads_p.y + 13, 0]) cube([2, 6, ads_so + 0.01]);
+    // filtro: piedini agli angoli e due guide sui lati lunghi
+    for (x = [0, filt.x - 1.5], y = [0, filt.y - 1.5]) translate([filt_p.x + x, filt_p.y + y, 0]) cube([1.5, 1.5, filt_feet + 0.01]);
+    for (y = [-gap - rib, filt.y + gap]) translate([filt_p.x + 2, filt_p.y + y, 0]) cube([filt.x - 4, rib, filt_feet + filt.z + 0.5]);
     translate([ads_x - gap - rib, ads_p.y, 0]) cube([rib, ads1220.y - 3, ads_so + ads1220.z + 0.5]);
     // dentini al posto delle pareti (che ora sono più in là): batteria lato -Y, ADS1220 lato +Y
     for (x = [bat_p.x + 9, bat_p.x + 24]) translate([x, bat_p.y - gap - rib, 0]) cube([4, rib, pocket_h]);
@@ -185,6 +191,7 @@ module deck() {
 
 // ================= coperchio =================
 ads_comp_top = ads_p.z + ads1220.z + 1.2;
+assert(ads_comp_top + foam - foam_c <= H_hi - wall, "ADS1220 troppo alto per la gobba");
 module lid_feats() {
   intersection() {   // tampone che stringe l'ADS1220 (con spugna), tagliato sulla forma interna
     sweep(wall, wall, 0.5);
@@ -261,6 +268,7 @@ module components() {
   color("royalblue") board(sm_p, supermini, 1.5);
   color("crimson")   board(tp_p, tp4056, 1.6);
   color("purple")    board(ads_p, ads1220, 1.2, usb = false);
+  color("seagreen")  { translate(filt_p) cube(filt); translate([filt_p.x + 1, filt_p.y + 1, filt_p.z + filt.z]) cube([filt.x - 2, filt.y - 2, filt_comp]); }  // filtro
   color("#222") kcd();
 }
 module foams() color("white", 0.7) {   // spugna schiacciata (non nel controllo: è cedevole)
@@ -272,15 +280,15 @@ module foams() color("white", 0.7) {   // spugna schiacciata (non nel controllo:
 wire_d = 1.4;
 module wire(p, d = wire_d) for (i = [0:len(p) - 2]) hull() { translate(p[i]) sphere(d = d, $fn = 12); translate(p[i+1]) sphere(d = d, $fn = 12); }
 module wires() {
-  color("gold")   wire([[-11, 8, 7.0], [-12, 7, 8.4], [-14, 3.8, 8.6]], 2.5);               // cella -> ADS1220, da sotto (4 fili intrecciati a coppie)
-  color("green")  { wire([[-14, 6, 8.4], [-9, 6, 8.4], [-5, 6, 9.5], [4, 4.5, 9.8], [7, 1, 9.5], [12, 1, 9.3], [27, 1, 9.3]], 2.6); // ADS1220 -> SuperMini (7 fili)
+  color("gold")   wire([[-11, 8, 7.0], [-11.4, 7.5, 9.0], [-11.6, 7.5, 10.6]], 2.5);           // cella -> filtro (4 fili intrecciati a coppie)
+  color("green")  { wire([[-8.5, 10, 13.5], [-2, 12, 13], [7, 1, 10.5], [12, 1, 9.3], [27, 1, 9.3]], 2.6); // ADS1220 -> SuperMini (7 fili)
                     wire([[14, 1, 9.3], [14, 3, 9.6]]); wire([[27, 1, 9.3], [27, 3, 9.6]]);
                     wire([[12, 1, 9.3], [14, 4, 11.2], [14, 20.6, 11.2], [14, 20.6, 10]]); }  // GPIO5: scavalca la SuperMini
   color("red")    { wire([[1.3, -22, 10.4], [2.2, -16, 10.6], [3.6, -12, 10.6], [4.2, -10, 10]]); // batteria -> TP4056 B+/B-
-                    wire([[4.2, -7, 10], [1.9, -7, 10.4], [1.9, 3.5, 10.4], [-0.5, 16.2, 9.0]]);     // TP OUT+ -> slitta
-                    wire([[-0.8, 7.5, 13.5], [4, 4.5, 11.5], [7, 0, 9.5], [27, 0, 9.5], [29, 3, 9.6]]); } // diodo -> SuperMini 5V
+                    wire([[4.2, -7, 10], [1.9, -7, 10.4], [1.9, 3.5, 10.4], [sw_xc, sw_face - sw_body.y - sw_pins[2] - 0.8, sw_z + sw_body.z/2]]); // TP OUT+ -> slitta
+                    wire([[-0.8, 14.5, 9.5], [4, 10, 11.5], [7, 0, 9.5], [27, 0, 9.5], [29, 3, 9.6]]); }    // diodo -> SuperMini 5V
   color("black")  wire([[4.2, -5, 10], [4.2, -2, 10.3], [8, -1, 9.5], [27, -1, 9.5], [29.5, 3, 9.6]]);           // TP OUT- -> SuperMini GND
-  color("#555")   translate([-6, 7.5, 13.5]) rotate([0, 90, 0]) cylinder(d = 2.7, h = 5.2);    // diodo 1N5819
+  color("#555")   translate([-6, 14.5, 9.5]) rotate([0, 90, 0]) cylinder(d = 2.7, h = 5.2);    // diodo 1N5819, accanto alla slitta
 }
 
 shell_col = "#3a4046"; deck_col = "#c9cdd1";
