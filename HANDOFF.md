@@ -201,8 +201,10 @@ Stesse misure esterne.
 
 - Fissata alla cella **solo dal lato -X**: perni nei fori Ø6 + passaggio stretto (0,2 mm). Lato +X passaggio largo:
   la zona che flette resta libera.
-- Tre pezzi: **base** (fondo + perni + bordino di centraggio), **coperchio** chiuso da **4 viti M2×10 autofilettanti a testa svasata**
-  da sotto (come Crimpdeq; torrette Ø3,4 accanto alla cella, a 0,9 mm dal bordo), e **piano** da 1 mm sopra la cella, su perni nei fori Ø6 e colonnine nelle tacche (non toccano la piastra).
+- Pezzi stampati: **base** (fondo + perni + bordino di centraggio), **coperchio** chiuso da **4 viti M2×10 autofilettanti a testa
+  svasata** da sotto (come Crimpdeq; torrette allungate accanto alla cella), **piano** da 1 mm sopra la cella (su perni nei fori Ø6 e
+  colonnine nelle tacche, che non toccano la piastra) e **due rondelle** da 0,5 mm attorno ai perni, che il piano preme per stringere
+  la piastra al lato fisso. Aperture USB e levetta a U, aperte verso il bordo del coperchio (montaggio dall'alto).
   Componenti nelle tasche del piano, stretti dal coperchio con spugna da 1 mm (batteria, ADS1220 e prese USB-C: il soffitto
   è stampato sui supporti, un precarico rigido di 0,1 mm non sarebbe affidabile).
   Nessun adesivo, nessun contatto con la cella: altezze sulla piastra in ECHO.
