@@ -141,7 +141,7 @@ module base_feats() {
   }
   for (s = [-1, 1]) translate([X0 + Rp, s > 0 ? in_W0/2 - 0.8 : -in_W/2, split - 0.01])  // bordini sotto il piano
     cube([L - 2*Rp, in_W/2 - in_W0/2 + 0.8, z_l1 - split + 0.01]);
-  for (p = scr_xy) translate([p.x, p.y, 0]) cylinder(d = boss_d, h = split);  // colonne delle viti nella base
+  for (p = scr_xy) hull() for (dx = [-boss_len/2, boss_len/2]) translate([p.x + dx, p.y, 0]) cylinder(d = boss_d, h = split);  // colonne delle viti nella base (allungate come le torrette)
 }
 
 // ================= piano (pezzo a parte, stampato piatto) =================

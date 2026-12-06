@@ -14,7 +14,7 @@ e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
 | # | Problema | Conseguenza | Correzione |
 |---|---|---|---|
 | 1 | Prese USB-C e levetta della slitta entravano nella parete del coperchio, sotto c'era una striscia di parete | **il coperchio non si poteva chiudere** | aperture a U aperte verso il bordo del coperchio (come Crimpdeq); il piano ha un **dente sotto ogni presa** che chiude la U e regge la presa quando infili il cavo; nuovo controllo `check_montaggio` (sulla versione vecchia trova il problema) |
-| 2 | Torrette delle viti Ø3,4 con preforo Ø1,6: 0,9 mm di plastica | la vite autofilettante può spaccarle | torrette allungate lungo la parete (3,4 × 7): 1,8 mm attorno al preforo lungo la parete |
+| 2 | Torrette delle viti Ø3,4 con preforo Ø1,6: 0,9 mm di plastica; colonne nella base con 0,5 mm attorno al foro passante | la vite autofilettante può spaccarle | torrette e colonne allungate lungo la parete (3,4 × 7): 1,8 mm attorno al foro lungo la parete |
 | 3 | Piastra libera di muoversi in verticale (0,2–0,5 mm) | ticchettio, usura | **rondelle** stampate (o metalliche 6 × 10 × 0,5) attorno ai perni: il piano le preme e stringe la piastra contro le spalle dei perni, solo al lato fisso (come vite + rondella della scocca originale) |
 | 4 | Anelli sotto il piano (prima versione della 3) | piano non stampabile senza supporti | rondelle come pezzo a parte (`part="rondelle"`) |
 | 5 | Finestra del LED sopra il centro della SuperMini | non c'è un LED utile lì: il firmware non usa il LED blu | spostata sopra il **LED rosso di alimentazione** (spia "acceso"); posizione dal disegno dell'inserzione, da verificare |
