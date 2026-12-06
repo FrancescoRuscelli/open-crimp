@@ -147,7 +147,7 @@ notch_xy = [for (i = [0, 1], y = [12, 18.5]) [cx0 + slot_c[i], (i == 0 ? 1 : -1)
 module base_feats() {
   for (p = peg_xy) translate([p.x, p.y, wall - 0.01]) {
     cylinder(d = small_d + 3, h = z_cell - wall + 0.01);       // spalla: regge la cella
-    cylinder(d = small_d - 0.3, h = z_l1 - wall + 0.01);       // perno nel foro Ø6, regge il piano
+    cylinder(d = small_d - 0.3, h = z_l1 - 0.3 - wall);         // perno nel foro Ø6 (si ferma sotto il piano)
     cylinder(d = 3, h = zd - wall - 0.05);                     // spina che centra il piano
   }
   for (p = notch_xy) translate([p.x - slot_bar.x/2, p.y - slot_bar.y/2, wall - 0.01])   // listelli nei tagli: non toccano la piastra
@@ -168,6 +168,14 @@ module deck() {
     for (p = peg_xy)   translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = deck_t + 2);
     translate([cw_hole.x, cw_hole.y, z_l1 - 1]) cylinder(d = cw_hole.z, h = deck_t + 2);
     translate([-20.5, 12.5 - 1.6, z_l1 - 1]) cube([10, 3.2, 1 + 0.5]);   // scanalatura sotto: ci passa la piattina dei fili della cella
+  }
+  // anelli sotto il piano attorno ai perni: stringono la piastra contro le spalle, solo al lato fisso
+  for (p = peg_xy) translate([p.x, p.y, split]) difference() {
+    intersection() {   // tagliato a filo della parete di testa
+      cylinder(d = small_d + 3, h = z_l1 - split + 0.01);
+      translate([xi0 + 0.2 - p.x, -10, -1]) cube([20, 20, 10]);
+    }
+    translate([0, 0, -1]) cylinder(d = small_d + 0.4, h = z_l1 - split + 2);
   }
   translate([0, 0, zd - 0.01]) {
     // batteria: battuta +X (varco fili all'angolo -Y) e +Y oltre l'ADS1220; -X e -Y sono le pareti
@@ -345,8 +353,8 @@ if (part == "base") base();
 else if (part == "deck") translate([0, 0, -z_l1]) deck();
 else if (part == "lid") translate([0, 0, -split]) lid();   // stampa: apertura sul piatto, supporti ad albero dentro
 else if (part == "check") render() intersection() {       // render(): anche con F5 calcolo esatto
-  union() { base(); lid(); translate([0, 0, 0.005]) deck(); }
-  union() { translate([0, 0, 0.01]) components(); wires(); translate([0, 0, 0.01]) plate(); }
+  union() { base(); lid(); translate([0, 0, 0.02]) deck(); }
+  union() { translate([0, 0, 0.03]) components(); wires(); translate([0, 0, 0.01]) plate(); }
 }
 else if (part == "coupon" || part == "prova") {   // prova di stampa: coda (USB-C, incastro, piano, colonnine nella tacca) e finestra del KCD11
   intersection() { base(); translate([16, -50, -1]) cube([30, 100, 50]); }
