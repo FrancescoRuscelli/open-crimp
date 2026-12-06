@@ -8,6 +8,7 @@ e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
 | `"check"` | scatola, piano e rondelle contro componenti, fili e cella (scatola chiusa) | vuoto |
 | `"check_fili"` | fili contro componenti e cella | vuoto |
 | `"check_montaggio"` | il coperchio si cala dall'alto senza urtare niente | vuoto |
+| `"check_pezzi"` | base, piano, rondelle e coperchio non si compenetrano (e la vite passa) | vuoto |
 
 ## 1. Problemi trovati e corretti
 
@@ -20,6 +21,7 @@ e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
 | 5 | Finestra del LED sopra il centro della SuperMini | non c'è un LED utile lì: il firmware non usa il LED blu | spostata sopra il **LED rosso di alimentazione** (spia "acceso"); posizione dal disegno dell'inserzione, da verificare |
 | 6 | LED di carica del TP4056 chiusi dentro | mentre carichi non vedi niente | due finestrelle cieche (0,4 mm) sopra i LED di carica; posizione dal disegno dell'inserzione, da verificare |
 | 7 | Bordini che reggono il piano: 2,8 mm a sbalzo, spessi 0,5 | in stampa si incurvano | smusso a 45° sotto, dalla parete; restano a 1 mm dal bordo della cella |
+| 8 | Bordini della base sopra i fori delle viti, nello stesso spazio delle torrette del coperchio | **la vite non passava e base e coperchio si compenetravano** | bordini interrotti attorno alle viti; nuovo controllo `check_pezzi` (sulla versione precedente trova le 4 compenetrazioni) |
 
 Già sistemati prima: componenti appesi col biadesivo → piano con tasche e spugne; chiusura a scatto fuori norma → 4 viti;
 precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; antenna vicino all'ADS1220 → spostato a 19,5 mm.

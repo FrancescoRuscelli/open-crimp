@@ -20,6 +20,7 @@
 //       "check"    collisioni di componenti, fili e cella con scatola e piano: deve risultare VUOTO
 //       "check_fili" fili contro componenti e cella: deve risultare VUOTO
 //       "check_montaggio" il coperchio si cala dall'alto senza urtare niente: deve risultare VUOTO
+//       "check_pezzi" base, piano, rondelle e coperchio non si compenetrano: deve risultare VUOTO
 //       "coupon" o "prova": prova di stampa (coda + nicchia della slitta + torretta): stampala prima della scatola intera
 part  = "all";
 label = "open-crimp";
@@ -153,8 +154,11 @@ module base_feats() {
   for (p = notch_xy) translate([p.x - slot_bar.x/2, p.y - slot_bar.y/2, wall - 0.01])   // listelli nei tagli: non toccano la piastra
     cube([slot_bar.x, slot_bar.y, z_l1 - wall + 0.01]);
   // bordini sotto il piano: smusso a 45° sotto (si stampano senza supporti), a 1 mm dal bordo della cella
-  for (m = [0, 1]) mirror([0, m, 0]) translate([X0 + Rp, 0, 0]) rotate([90, 0, 90]) linear_extrude(L - 2*Rp)
-    polygon([[in_W/2 + 0.01, z_l1 - (in_W/2 - in_W0/2) - 0.6], [in_W/2 + 0.01, z_l1], [in_W0/2, z_l1], [in_W0/2, z_l1 - 0.6]]);
+  difference() {
+    for (m = [0, 1]) mirror([0, m, 0]) translate([X0 + Rp, 0, 0]) rotate([90, 0, 90]) linear_extrude(L - 2*Rp)
+      polygon([[in_W/2 + 0.01, z_l1 - (in_W/2 - in_W0/2) - 0.6], [in_W/2 + 0.01, z_l1], [in_W0/2, z_l1], [in_W0/2, z_l1 - 0.6]]);
+    for (p = scr_xy) hull() for (dx = [-boss_len/2, boss_len/2]) translate([p.x + dx, p.y, split - 0.02]) cylinder(d = boss_d + 0.6, h = 10);
+  }
   for (p = scr_xy) hull() for (dx = [-boss_len/2, boss_len/2]) translate([p.x + dx, p.y, 0]) cylinder(d = boss_d, h = split);  // colonne delle viti nella base (allungate come le torrette)
 }
 
@@ -383,6 +387,11 @@ else if (part == "check_montaggio") render() intersection() {   // il coperchio 
     kcd($sh = true);   // slitta: sta sul piano, la levetta entra dal basso
     translate([0, 0, 0.01]) { deck(); washers(); }
   }
+}
+else if (part == "check_pezzi") render() union() {   // i pezzi stampati non si compenetrano: deve risultare VUOTO
+  intersection() { base(); lid(); }
+  intersection() { base(); translate([0, 0, 0.02]) { deck(); washers(); } }
+  intersection() { lid(); translate([0, 0, 0.02]) { deck(); washers(); } }
 }
 else if (part == "check_fili") render() intersection() {
   wires();
