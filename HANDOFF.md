@@ -208,6 +208,9 @@ Stesse misure esterne.
   (`part="check_fili"`: fili contro componenti e cella, deve essere vuoto).
 - `part="check"` deve dare un oggetto **vuoto**: nessun componente e nessun filo tocca la scatola. Da rifare a ogni modifica
   (usa il calcolo esatto anche con F5: ~10 s; l'anteprima normale mostrerebbe falsi contatti dove cella e USB attraversano le pareti).
+- `part="check_montaggio"` deve dare un oggetto **vuoto**: il coperchio si cala dall'alto senza urtare prese, levetta o piano.
+  Per questo le aperture USB e la fessura della levetta sono aperte verso il bordo del coperchio (come Crimpdeq) e il piano
+  ha un dente sotto ogni presa che chiude la U e la sostiene.
 
 ### Stampa e produzione
 
