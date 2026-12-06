@@ -67,3 +67,20 @@ precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; ante
 | **Integrata in un blocco da sospensione** | MakerWorld 3559102 "Flip-Grip" (blocco con tacche e canali per il cordino) | un solo oggetto per allenamento no-hang | prodotto diverso | idea per dopo |
 | **Scatola commerciale** | contenitori ABS piccoli (tipo Hammond 1551) | niente stampante | non segue la cella, più grande | solo come ripiego |
 | **Guscio morbido in TPU** sopra la scatola | — | assorbe gli urti, grip | più grande, il TPU è difficile da stampare preciso | opzionale |
+
+## 6. Esportare e stampare
+
+In OpenSCAD: in cima al file cambia `part = "...";`, premi **F6** (calcolo completo), poi *File → Export → STL*.
+I pezzi escono già orientati per la stampa.
+
+| `part=` | Pezzo | Orientamento | Supporti |
+|---|---|---|---|
+| `"prova"` | pezzetti di prova (coda, nicchia/finestra interruttore, colonnine) | come escono | come il pezzo vero |
+| `"base"` | fondo con perni, colonnine, viti | fondo sul piatto | no |
+| `"deck"` | piano interno con tasche | piatto sul piatto | no |
+| `"rondelle"` | due rondelle da 0,5 mm | piatte | no (oppure metalliche 6 × 10 × 0,5) |
+| `"lid"` | coperchio | apertura sul piatto | **sì, solo dentro** (ad albero, "solo dal piatto": l'interno è aperto verso il piatto); l'esterno resta pulito |
+
+Impostazioni (come Crimpdeq): strato 0,2 mm; 5 perimetri (pareti piene da 2 mm); 5 strati sopra e sotto; riempimento 20%.
+PLA per le prove, **PETG** per il definitivo; coperchio di colore chiaro (LED). Ordine consigliato: prima `prova`,
+poi controllare sulle schede vere, correggere le quote, rifare i tre controlli, poi il resto.
