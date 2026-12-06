@@ -1,6 +1,6 @@
 // open-crimp — BOZZA per la SECONDA bilancia: cella WH-C06 "BX" (vedi cella-wh-c06-quote.svg).
 // Derivata da open-crimp-slitta.scad: stessi componenti, slitta, filtro, piano e viti; cambia solo il contatto con la cella.
-// DA MISURARE: spessore della resina sopra e sotto (res_top, res_bot): decide l'altezza della scatola.
+// Resina quasi piatta (res_top, res_bot = 0,2): se risulta più spessa, alzare quei due valori.
 // Slitta su una torretta del piano, levetta in una nicchia sul fianco +Y, punta a filo della superficie.
 // Unità mm. X lungo la cella (-X = lato fori Ø6, dove la scatola si aggancia), Y traverso, Z alto.
 // Forma a onda: alta sopra batteria + KCD11, scende morbida verso la coda con le due USB-C.
@@ -33,7 +33,7 @@ hole_d  = 16;  hole_c = 15;          // fori per il cordino: centro dalla punta
 small_d = 6;   small_c = [31, 45/2 - 12.6]; // fori dei perni: dalla punta, dal fianco (25,2 tra i centri)
 side_notch = [25, 27, 6];            // rientranze sui fianchi: centri dalla punta (due estremi), diametro
 slot_c = [52.5, 79.5]; slot = [5, 23]; // tagli: centri dalla punta, larghezza, profondità; il primo da +Y, il secondo da -Y
-res_top = 1.0; res_bot = 0.5;        // resina sopra/sotto: SPESSORE DA MISURARE (stima)
+res_top = 0.2; res_bot = 0.2;        // resina sopra/sotto: "quasi nulla" (misura a occhio)
 res_top_xy = [57, 34, 22]; res_bot_xy = [66, 12, 12]; // centro dalla punta, lungo, largo (stime)
 
 // --- componenti (inserzioni e disegni quotati, vedi HANDOFF "Misure componenti") ---
@@ -164,6 +164,7 @@ module deck() {
     for (p = scr_xy) translate([p.x, p.y, z_l1 - 1]) cylinder(d = boss_d + 1.6, h = deck_t + 2);   // giro attorno alle viti
     for (p = peg_xy)   translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = deck_t + 2);
     translate([cw_hole.x, cw_hole.y, z_l1 - 1]) cylinder(d = cw_hole.z, h = deck_t + 2);
+    translate([-20.5, 12.5 - 1.6, z_l1 - 1]) cube([10, 3.2, 1 + 0.5]);   // scanalatura sotto: ci passa la piattina dei fili della cella
   }
   translate([0, 0, zd - 0.01]) {
     // batteria: battuta +X (varco fili all'angolo -Y) e +Y oltre l'ADS1220; -X e -Y sono le pareti
