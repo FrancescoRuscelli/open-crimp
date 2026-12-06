@@ -113,9 +113,10 @@ function sec(x, o) = let(a = x - (X0 + o), b = (X1 - o) - x)
     H_hi + (H_lo - H_hi)*tw(x) - o - cut(a, r0 - o) - cut(b, r1 - o),
     max(rt_hi + (rt_lo - rt_hi)*tw(x) - o, 0.4) ];
 function arc(cy, cz, r, a0, a1, n) = [for (i = [0:n]) let(a = a0 + (a1 - a0)*i/n) [cy + r*cos(a), cz + r*sin(a)]];
+// spigoli sotto smussati a 45° (si stampano puliti sul piatto), sopra arrotondati
 function ring(w, z0, z1, rt, rb, n = 6) = concat(
-  arc( w/2 - rb, z0 + rb, rb, -90,   0, n), arc( w/2 - rt, z1 - rt, rt,   0,  90, n),
-  arc(-w/2 + rt, z1 - rt, rt,  90, 180, n), arc(-w/2 + rb, z0 + rb, rb, 180, 270, n));
+  [for (i = [0:n]) let(t = i/n) [w/2 - rb + t*rb, z0 + t*rb]], arc( w/2 - rt, z1 - rt, rt,   0,  90, n),
+  arc(-w/2 + rt, z1 - rt, rt,  90, 180, n), [for (i = [0:n]) let(t = i/n) [-w/2 + t*rb, z0 + rb - t*rb]]);
 function xs(x0, x1, R, step = 1, ne = 10) = concat(
   [for (i = [0:ne-1]) x0 + R*(1 - cos(90*i/ne))],
   [for (x = [x0 + R : step : x1 - R]) x],
