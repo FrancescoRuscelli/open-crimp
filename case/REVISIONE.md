@@ -18,6 +18,7 @@ e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
 | 3 | Piastra libera di muoversi in verticale (0,2–0,5 mm) | ticchettio, usura | **rondelle** stampate (o metalliche 6 × 10 × 0,5) attorno ai perni: il piano le preme e stringe la piastra contro le spalle dei perni, solo al lato fisso (come vite + rondella della scocca originale) |
 | 4 | Anelli sotto il piano (prima versione della 3) | piano non stampabile senza supporti | rondelle come pezzo a parte (`part="rondelle"`) |
 | 5 | Finestra del LED sopra il centro della SuperMini | non c'è un LED utile lì: il firmware non usa il LED blu | spostata sopra il **LED rosso di alimentazione** (spia "acceso"); posizione dal disegno dell'inserzione, da verificare |
+| 6 | LED di carica del TP4056 chiusi dentro | mentre carichi non vedi niente | due finestrelle cieche (0,4 mm) sopra i LED di carica; posizione dal disegno dell'inserzione, da verificare |
 
 Già sistemati prima: componenti appesi col biadesivo → piano con tasche e spugne; chiusura a scatto fuori norma → 4 viti;
 precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; antenna vicino all'ADS1220 → spostato a 19,5 mm.
@@ -29,7 +30,7 @@ precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; ante
 | Misure delle schede | vengono dalle inserzioni | calibro, poi aggiornare il file e rifare i tre controlli |
 | Tacche della cella gru | misurate dalla foto | calibro: le colonnine devono passare senza toccare |
 | Spessore reale della batteria | ±0,5 mm, e i pouch si gonfiano | se è 10,5 usare spugna da 1 mm, se 9,5 da 1,5 mm: deve premere un po' |
-| Posizione del LED PWR | dal disegno | allineare `led_xy` |
+| Posizione dei LED (PWR e carica) | dal disegno | allineare `led_xy` e `chg_led_dx` |
 | Tenuta delle viti | PLA si spana facilmente | preforo 1,6 mm (PLA) o 1,7 (PETG); avvitare a mano, fermarsi a testa a filo; viti M2 × 8–10 |
 | Allineamento USB | dipende da piano, PCB, tolleranze | sul pezzo di prova (`part="prova"`) con le schede vere |
 | Piede d'elefante | il primo strato si allarga | compensazione nello slicer, o carteggiare il bordo del coperchio |

@@ -224,6 +224,7 @@ module usb_mark(t) {
   if (t == "bolt") scale(usb_label_size*1.5) polygon([[0.16, 0.5], [-0.24, -0.04], [0.0, -0.04], [-0.16, -0.5], [0.24, 0.06], [0.0, 0.06]]);
   else text(t, size = usb_label_size, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
 }
+chg_led_dx = [9.5, 15];
 module cuts() {
   // cella: stretta al lato fisso (-X), larga al lato libero (+X)
   translate([X0 - 1, -(cell.y + 0.4)/2, z_cell - 0.2]) cube([wall + 2, cell.y + 0.4, cell.z + 0.4]);
@@ -236,6 +237,9 @@ module cuts() {
   translate([kcd_x, in_W/2 - 1, kcd_z]) cube([kcd_cut.x, wall + 2, kcd_cut.y]);
   // LED: foro cieco, chiuso da 0,4 mm di plastica (come Crimpdeq: fuori magnesite e polvere; coperchio chiaro)
   translate([led_xy.x, led_xy.y, H_lo - wall - 1]) cylinder(d = 2.5, h = sec(led_xy.x, 0)[1] - 0.4 - (H_lo - wall - 1));
+  // LED di carica del TP4056 (rosso in carica, l'altro a carica finita): lungo il lato di OUT+, a ~9,5 e ~15 mm dalla USB
+  // (disegno quotato dell'inserzione: DA VERIFICARE). Fori ciechi come la spia.
+  for (dx = chg_led_dx) translate([tp_p.x + tp4056.x - dx, tp_p.y + 2.6, usb_top - 0.5]) cylinder(d = 2.5, h = sec(tp_p.x + tp4056.x - dx, 0)[1] - 0.4 - (usb_top - 0.5));
   // scritta sulla gobba
   translate([(X0 + r0 + x_b)/2, 0, H_hi - 0.4]) linear_extrude(1)
     text(label, size = 4.2, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
