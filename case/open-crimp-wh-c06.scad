@@ -16,7 +16,7 @@
 // part: "all"      scatola chiusa sulla cella
 //       "ghost"    scatola trasparente con piano, componenti, fili e spugne
 //       "section"  sezione (sec_y)
-//       "base" / "deck" / "lid"  pezzi da stampare (base e piano senza supporti; coperchio: apertura sul piatto, supporti dentro)
+//       "base" / "deck" / "lid" / "rondelle"  pezzi da stampare (base e piano senza supporti; coperchio: apertura sul piatto, supporti dentro)
 //       "check"    collisioni di componenti, fili e cella con scatola e piano: deve risultare VUOTO
 //       "check_fili" fili contro componenti e cella: deve risultare VUOTO
 //       "check_montaggio" il coperchio si cala dall'alto senza urtare niente: deve risultare VUOTO
@@ -169,14 +169,6 @@ module deck() {
     translate([cw_hole.x, cw_hole.y, z_l1 - 1]) cylinder(d = cw_hole.z, h = deck_t + 2);
     translate([-20.5, 12.5 - 1.6, z_l1 - 1]) cube([10, 3.2, 1 + 0.5]);   // scanalatura sotto: ci passa la piattina dei fili della cella
   }
-  // anelli sotto il piano attorno ai perni: stringono la piastra contro le spalle, solo al lato fisso
-  for (p = peg_xy) translate([p.x, p.y, split]) difference() {
-    intersection() {   // tagliato a filo della parete di testa
-      cylinder(d = small_d + 3, h = z_l1 - split + 0.01);
-      translate([xi0 + 0.2 - p.x, -10, -1]) cube([20, 20, 10]);
-    }
-    translate([0, 0, -1]) cylinder(d = small_d + 0.4, h = z_l1 - split + 2);
-  }
   translate([0, 0, zd - 0.01]) {
     // batteria: battuta +X (varco fili all'angolo -Y) e +Y oltre l'ADS1220; -X e -Y sono le pareti
     translate([bat_p.x + battery.x + gap, bat_p.y + bat_wire, 0]) cube([rib, battery.y - bat_wire, pocket_h]);
@@ -208,6 +200,16 @@ module deck() {
     translate([in_L/2 - 0.4, 0, z_l1]) cube([wall + 0.1, usb_tooth, deck_t]);
     translate([xi1 + 0.05, 0, zd - 0.01]) cube([wall - 0.35, usb_tooth, b[0].z + b[1].z - zd + 0.01]);
   }
+}
+
+// rondelle stampate (o metalliche 6 x 10 x 0,5): sulla piastra attorno ai perni, il piano le preme e stringe la piastra
+// contro le spalle dei perni, solo al lato fisso (come vite + rondella della scocca originale)
+module washers() for (p = peg_xy) translate([p.x, p.y, split]) difference() {
+  intersection() {   // tagliata a filo della parete di testa
+    cylinder(d = small_d + 3, h = z_l1 - split);
+    translate([xi0 + 0.2 - p.x, -10, -1]) cube([20, 20, 10]);
+  }
+  translate([0, 0, -1]) cylinder(d = small_d + 0.4, h = z_l1 - split + 2);
 }
 
 // ================= coperchio =================
@@ -353,9 +355,10 @@ echo(str("Altezza sulla piastra (min 0,5): piano ", z_l1 - split, ", batteria ",
           ", TP4056 ", tp_p.z - split, ", ADS1220 ", ads_p.z - split, ", slitta ", sw_z - split));
 if (part == "base") base();
 else if (part == "deck") translate([0, 0, -z_l1]) deck();
+else if (part == "rondelle") translate([0, 0, -split]) washers();   // due rondelle, stampate piatte, 0,5 mm
 else if (part == "lid") translate([0, 0, -split]) lid();   // stampa: apertura sul piatto, supporti ad albero dentro
 else if (part == "check") render() intersection() {       // render(): anche con F5 calcolo esatto
-  union() { base(); lid(); translate([0, 0, 0.02]) deck(); }
+  union() { base(); lid(); translate([0, 0, 0.02]) { deck(); washers(); } }
   union() { translate([0, 0, 0.03]) components(); wires(); translate([0, 0, 0.01]) plate(); }
 }
 else if (part == "coupon" || part == "prova") {   // prova di stampa: coda (USB-C, incastro, piano, colonnine nella tacca) e finestra del KCD11
@@ -373,16 +376,16 @@ else if (part == "check_montaggio") render() intersection() {   // il coperchio 
     board(tp_p, tp4056, 1.6, $sh = true);
     board(ads_p, ads1220, 1.2, usb = false, $sh = true);
     kcd($sh = true);   // slitta: sta sul piano, la levetta entra dal basso
-    translate([0, 0, 0.01]) deck();
+    translate([0, 0, 0.01]) { deck(); washers(); }
   }
 }
 else if (part == "check_fili") render() intersection() {
   wires();
   union() { components(); translate([0, 0, 0.01]) plate(); }
 }
-else if (part == "ghost") { plate(); components(); wires(); foams(); color(deck_col) deck(); color(shell_col, 0.25) { base(); lid(); } }
+else if (part == "ghost") { plate(); components(); wires(); foams(); color(deck_col) { deck(); washers(); } color(shell_col, 0.25) { base(); lid(); } }
 else if (part == "section") difference() {
-  union() { plate(); components(); wires(); foams(); color(deck_col) deck(); color(shell_col) { base(); lid(); } }
+  union() { plate(); components(); wires(); foams(); color(deck_col) { deck(); washers(); } color(shell_col) { base(); lid(); } }
   translate([-100, sec_y, -1]) cube([200, 100, 50]);
 }
 else { plate(); color(shell_col) { base(); lid(); } color("#1d1f21") kcd(); }
