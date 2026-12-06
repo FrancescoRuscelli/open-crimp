@@ -1,6 +1,6 @@
 // open-crimp — BOZZA per la SECONDA bilancia: cella WH-C06 "BX" (vedi cella-wh-c06-quote.svg).
 // Derivata da open-crimp-slitta.scad: stessi componenti, slitta, filtro, piano e viti; cambia solo il contatto con la cella.
-// Resina quasi piatta (res_top, res_bot = 0,2): se risulta più spessa, alzare quei due valori.
+// Resina a filo (res_top, res_bot = 0): se risultasse in rilievo, alzare quei due valori.
 // Slitta su una torretta del piano, levetta in una nicchia sul fianco +Y, punta a filo della superficie.
 // Unità mm. X lungo la cella (-X = lato fori Ø6, dove la scatola si aggancia), Y traverso, Z alto.
 // Forma a onda: alta sopra batteria + KCD11, scende morbida verso la coda con le due USB-C.
@@ -33,7 +33,7 @@ hole_d  = 16;  hole_c = 15;          // fori per il cordino: centro dalla punta
 small_d = 6;   small_c = [31, 45/2 - 12.6]; // fori dei perni: dalla punta, dal fianco (25,2 tra i centri)
 side_notch = [25, 27, 6];            // rientranze sui fianchi: centri dalla punta (due estremi), diametro
 slot_c = [52.5, 79.5]; slot = [5, 23]; // tagli: centri dalla punta, larghezza, profondità; il primo da +Y, il secondo da -Y
-res_top = 0.2; res_bot = 0.2;        // resina sopra/sotto: "quasi nulla" (misura a occhio)
+res_top = 0; res_bot = 0;            // resina sopra/sotto: a filo (come sulla cella gru)
 res_top_xy = [57, 34, 22]; res_bot_xy = [66, 12, 12]; // centro dalla punta, lungo, largo (stime)
 
 // --- componenti (inserzioni e disegni quotati, vedi HANDOFF "Misure componenti") ---
@@ -271,10 +271,10 @@ module plate() translate([cx0, 0, z_cell]) {
   }
   color("white") {
     difference() {   // la resina sta sul pieno: non copre i tagli
-      translate([res_top_xy[0], 0, cell.z]) scale([res_top_xy[1]/2, res_top_xy[2]/2, 1]) cylinder(r = 1, h = res_top);
+      translate([res_top_xy[0], 0, cell.z]) scale([res_top_xy[1]/2, res_top_xy[2]/2, 1]) cylinder(r = 1, h = max(res_top, 0.05));   // disegnata anche se a filo
       for (i = [0, 1]) translate([slot_c[i] - slot.x/2, i == 0 ? cell.y/2 - slot.y : -cell.y/2, cell.z - 1]) cube([slot.x, slot.y, res_top + 2]);
     }
-    translate([res_bot_xy[0] - res_bot_xy[1]/2, -res_bot_xy[2]/2, -res_bot]) cube([res_bot_xy[1], res_bot_xy[2], res_bot]);
+    translate([res_bot_xy[0] - res_bot_xy[1]/2, -res_bot_xy[2]/2, -max(res_bot, 0.05)]) cube([res_bot_xy[1], res_bot_xy[2], max(res_bot, 0.05)]);
   }
 }
 module rbox(s, r) hull() for (x = [r, s.x - r], y = [r, s.y - r]) translate([x, y, 0]) cylinder(r = r, h = s.z);
@@ -308,7 +308,7 @@ wire_d = 1.4;
 module wire(p, d = wire_d) for (i = [0:len(p) - 2]) hull() { translate(p[i]) sphere(d = d, $fn = 12); translate(p[i+1]) sphere(d = d, $fn = 12); }
 wires_dz = zd - 7.0;                 // i percorsi sono quelli della cella gru, col piano a 7,0
 module wires() {
-  color("gold") { wire([[-19, 12.5, split + 0.6], [-11, 12.5, split + 0.6]], 1.0);              // cella: piatti sulla piastra, fuori dalla resina
+  color("gold") { wire([[-19, 12.5, split + 0.45], [-11, 12.5, split + 0.45]], 0.8);              // cella: piatti sulla piastra, fuori dalla resina
                   wire([[-11, 11.8, split + 1.3], [-11, 11.5, zd + 1.3], [-12.3, 10.5, zd + 3.4]], 2.5); } // su dal foro fino al filtro
   translate([0, 0, wires_dz]) wires_rest();
 }

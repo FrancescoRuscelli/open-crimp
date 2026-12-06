@@ -268,8 +268,8 @@ scheda WH-C06S V10): **rosso E+, nero E−, bianco S−, blu/verde S+**.
 | Resina | sopra: macchia ~34 mm, spostata verso i fori piccoli; sotto: quadratino ~12 × 12 (posizione da verificare) |
 
 Scatola: `case/open-crimp-wh-c06.scad`, bozza derivata dalla versione slitta: perni nei fori piccoli, **listelli nei tagli**
-(2,6 mm in tagli da 5), piano sopra la resina (quasi piatta: `res_top`, `res_bot` = 0,2), scanalatura sotto il piano per la
-piattina dei fili della cella. 68 × 56 mm, alta 21,1 → 15,6. Semicerchi non usati: al lato fisso doppione dei perni, al lato
+(2,6 mm in tagli da 5), piano sopra la cella (resina a filo: `res_top`, `res_bot` = 0), scanalatura sotto il piano per la
+piattina dei fili della cella. 68 × 56 mm, alta 20,7 → 15,2 (1 mm più della gru: piastra da 4). Semicerchi non usati: al lato fisso doppione dei perni, al lato
 libero fuori dalla scatola (e fissarli bloccherebbe la piastra ai due lati della zona che flette). Controlli vuoti.
 
 Verifica: progetto MakerWorld 1463876 (scatola 58,5 × 94 × 28 che tiene l'elettronica WH-C06). Dal suo STL: perni Ø5,5 nei fori piccoli
