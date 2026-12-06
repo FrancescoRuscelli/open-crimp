@@ -71,7 +71,7 @@ Tasche e nervature da sole non bastano: ogni pezzo va bloccato in tutte e tre le
 - **ADS1220:** su due rialzi del piano (sotto passano i fili della cella fino ai pin), tampone del coperchio con spugna sopra.
 - **KCD11:** si incastra nel suo foro.
 
-La forza di serraggio resta nella plastica e scarica sui perni del lato fisso. Montaggio: base, cella sui perni, piano sulle spine, componenti nelle tasche, saldature, coperchio, 4 viti M2×10 da sotto (avvitare a mano e fermarsi appena la testa è a filo: la plastica si spana).
+La forza di serraggio resta nella plastica e scarica sui perni del lato fisso. Ordine di montaggio e cose da verificare: [case/REVISIONE.md](case/REVISIONE.md) (base, cella sui perni, due rondelle attorno ai perni, piano, componenti, saldature, spugne, coperchio dall'alto, 4 viti M2 a mano).
 
 1. **Saldature rinforzate.** Goccia di colla a caldo o silicone dove il filo esce dalla piazzola, e ansa morbida. Con le vibrazioni si rompono le saldature prima delle schede.
 2. **Spugna morbida** (poliuretano o neoprene morbido), non EVA dura: deve tenere, non schiacciare il pouch.

@@ -1,0 +1,69 @@
+# Revisione della scatola (bilancia gru) e alternative
+
+Riferimento: `case/open-crimp-slitta.scad` (versione con slitta), stesse correzioni anche in `open-crimp.scad` (KCD11)
+e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
+
+| `part=` | Cosa verifica | Deve risultare |
+|---|---|---|
+| `"check"` | scatola, piano e rondelle contro componenti, fili e cella (scatola chiusa) | vuoto |
+| `"check_fili"` | fili contro componenti e cella | vuoto |
+| `"check_montaggio"` | il coperchio si cala dall'alto senza urtare niente | vuoto |
+
+## 1. Problemi trovati e corretti
+
+| # | Problema | Conseguenza | Correzione |
+|---|---|---|---|
+| 1 | Prese USB-C e levetta della slitta entravano nella parete del coperchio, sotto c'era una striscia di parete | **il coperchio non si poteva chiudere** | aperture a U aperte verso il bordo del coperchio (come Crimpdeq); il piano ha un **dente sotto ogni presa** che chiude la U e regge la presa quando infili il cavo; nuovo controllo `check_montaggio` (sulla versione vecchia trova il problema) |
+| 2 | Torrette delle viti Ø3,4 con preforo Ø1,6: 0,9 mm di plastica | la vite autofilettante può spaccarle | torrette allungate lungo la parete (3,4 × 7): 1,8 mm attorno al preforo lungo la parete |
+| 3 | Piastra libera di muoversi in verticale (0,2–0,5 mm) | ticchettio, usura | **rondelle** stampate (o metalliche 6 × 10 × 0,5) attorno ai perni: il piano le preme e stringe la piastra contro le spalle dei perni, solo al lato fisso (come vite + rondella della scocca originale) |
+| 4 | Anelli sotto il piano (prima versione della 3) | piano non stampabile senza supporti | rondelle come pezzo a parte (`part="rondelle"`) |
+| 5 | Finestra del LED sopra il centro della SuperMini | non c'è un LED utile lì: il firmware non usa il LED blu | spostata sopra il **LED rosso di alimentazione** (spia "acceso"); posizione dal disegno dell'inserzione, da verificare |
+
+Già sistemati prima: componenti appesi col biadesivo → piano con tasche e spugne; chiusura a scatto fuori norma → 4 viti;
+precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; antenna vicino all'ADS1220 → spostato a 19,5 mm.
+
+## 2. Da verificare con i pezzi veri (non si risolve a tavolino)
+
+| Cosa | Perché | Come |
+|---|---|---|
+| Misure delle schede | vengono dalle inserzioni | calibro, poi aggiornare il file e rifare i tre controlli |
+| Tacche della cella gru | misurate dalla foto | calibro: le colonnine devono passare senza toccare |
+| Spessore reale della batteria | ±0,5 mm, e i pouch si gonfiano | se è 10,5 usare spugna da 1 mm, se 9,5 da 1,5 mm: deve premere un po' |
+| Posizione del LED PWR | dal disegno | allineare `led_xy` |
+| Tenuta delle viti | PLA si spana facilmente | preforo 1,6 mm (PLA) o 1,7 (PETG); avvitare a mano, fermarsi a testa a filo; viti M2 × 8–10 |
+| Allineamento USB | dipende da piano, PCB, tolleranze | sul pezzo di prova (`part="prova"`) con le schede vere |
+| Piede d'elefante | il primo strato si allarga | compensazione nello slicer, o carteggiare il bordo del coperchio |
+
+## 3. Cose da sapere (non sono difetti della scatola)
+
+- **LED PWR sempre acceso** quando c'è corrente, anche col firmware in sleep: 2–3 mA, la batteria da 700 mAh si scarica in
+  circa 10–14 giorni se lasci l'interruttore acceso. Spegnere sempre; oppure togliere il LED (ma si perde la spia).
+- **Senza MAX17048** il firmware non spegne il dispositivo a batteria scarica: interviene solo la protezione del TP4056
+  (~2,5 V), che fa male alla batteria. Un modulo MAX17048 su GPIO6/7 lo risolve (il firmware lo supporta già).
+- **Corrente di carica** del TP4056: 1 A di serie, troppo; resistenza R_PROG da 3 kΩ → ~0,4 A.
+- **Tasto BOOT** della SuperMini non raggiungibile a scatola chiusa: caricare il firmware prima di chiudere; se serve, 4 viti.
+- **Magnesite**: entra dalle aperture (cella, USB, levetta). Normale; ogni tanto soffiare.
+- **Moschettoni**: la scatola finisce a 2 mm dal foro, va bene per il cordino, non per un moschettone.
+- **Materiale**: PETG per il pezzo definitivo (in auto d'estate il PLA si ammorbidisce: lo dice anche un progetto MakerWorld);
+  coperchio chiaro per vedere il LED attraverso 0,4 mm.
+
+## 4. Ordine di montaggio
+
+1. Base sul tavolo; cella sui perni (fori Ø6), colonnine nelle tacche.
+2. Le due rondelle sulla piastra, attorno ai perni.
+3. Piano sulle spine; componenti nelle tasche (batteria, schede, ADS1220 con filtro sotto, slitta nella torretta).
+4. Saldature e fili (colla o silicone dove escono dalle piazzole, con un'ansa morbida). Fili della cella su dal foro del piano.
+5. Spugne: sopra batteria, ADS1220 e prese USB (adesive dal lato del coperchio).
+6. Coperchio dall'alto: le prese e la levetta entrano nelle aperture a U.
+7. 4 viti M2 da sotto, a mano. Versione KCD11: l'interruttore si infila da fuori a coperchio chiuso (fili passati prima).
+
+## 5. Alternative di scatola (ricerca)
+
+| Approccio | Esempi | Pro | Contro | Per noi |
+|---|---|---|---|---|
+| **Scatola solo al centro**, fori liberi (la nostra) | lennart-goetz/diy_tindeq; MakerWorld 1463876 (WH-C06) | la più piccola; cordino libero | spigoli della piastra scoperti | scelta attuale |
+| **Scatola su tutta la piastra**, fori passanti | Crimpdeq (asola a U attorno all'occhiello); MakerWorld 1057578 "WHC06 Reskin" (piatta, gli anelli attraversano) | protegge tutto, bella in mano, si può fissare alle due estremità con gioco | più lunga e larga; il cordino sfrega sulla plastica | se si vuole più protezione |
+| **Versione sottile**: batteria più sottile | MakerWorld 1765330 "WH-C06 Slim" (batteria sopra la scheda) | da noi l'altezza la fa la batteria: con una **LiPo 602535** (6 × 25 × 35, 500 mAh, ~10 €, es. Amazon B0CRPG2QZH) la scatola passa da ~19,7 a **~15,5 mm** quasi piatta | +3 mm di lunghezza; 500 mAh invece di 700 (6–12 h di uso); il filtro va spostato da sotto l'ADS1220; il KCD11 non ci sta più | **la proposta più interessante**, solo con la slitta |
+| **Integrata in un blocco da sospensione** | MakerWorld 3559102 "Flip-Grip" (blocco con tacche e canali per il cordino) | un solo oggetto per allenamento no-hang | prodotto diverso | idea per dopo |
+| **Scatola commerciale** | contenitori ABS piccoli (tipo Hammond 1551) | niente stampante | non segue la cella, più grande | solo come ripiego |
+| **Guscio morbido in TPU** sopra la scatola | — | assorbe gli urti, grip | più grande, il TPU è difficile da stampare preciso | opzionale |
