@@ -183,6 +183,9 @@ gauge), con le estremità forate che escono fuori.
 
 **Revisione, controlli, ordine di montaggio e alternative: [case/REVISIONE.md](case/REVISIONE.md).**
 
+**Proposta sottile**: `case/open-crimp-sottile.scad` (slitta + LiPo 602535 da 6 mm, 500 mAh): 71 × 56 × 15,7 → 14,2 mm, quasi
+piatta; niente posto per il filtro (se la prova del rumore lo richiede, usare la versione slitta). Vedi REVISIONE.md.
+
 Variante con interruttore a slitta al posto del KCD11: `case/open-crimp-slitta.scad` (SS12D00G3, levetta 3 mm, Amazon.it
 B0BBMQJZQH, o B0CNQ8VPRW variante G3; con levetta da 4 mm basta `sw_lever = [1.5, 4, 2.0]`). Levetta a filo in una nicchia sul
 fianco, spigoli morbidi anche sulla gobba, **filtro d'ingresso su millefori 14 × 10 mm sotto l'ADS1220** (rialzato di 4 mm).
