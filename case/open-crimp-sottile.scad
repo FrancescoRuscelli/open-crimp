@@ -151,8 +151,9 @@ module base_feats() {
     cylinder(d = 4, h = z_l1 - wall + 0.01);
     cylinder(d = 2.5, h = zd - wall - 0.05);
   }
-  for (s = [-1, 1]) translate([X0 + Rp, s > 0 ? in_W0/2 - 0.8 : -in_W/2, split - 0.01])  // bordini sotto il piano
-    cube([L - 2*Rp, in_W/2 - in_W0/2 + 0.8, z_l1 - split + 0.01]);
+  // bordini sotto il piano: smusso a 45° sotto (si stampano senza supporti), a 1 mm dal bordo della cella
+  for (m = [0, 1]) mirror([0, m, 0]) translate([X0 + Rp, 0, 0]) rotate([90, 0, 90]) linear_extrude(L - 2*Rp)
+    polygon([[in_W/2 + 0.01, z_l1 - (in_W/2 - in_W0/2) - 0.6], [in_W/2 + 0.01, z_l1], [in_W0/2, z_l1], [in_W0/2, z_l1 - 0.6]]);
   for (p = scr_xy) hull() for (dx = [-boss_len/2, boss_len/2]) translate([p.x + dx, p.y, 0]) cylinder(d = boss_d, h = split);  // colonne delle viti nella base (allungate come le torrette)
 }
 

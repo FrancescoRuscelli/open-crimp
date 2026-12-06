@@ -19,6 +19,7 @@ e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
 | 4 | Anelli sotto il piano (prima versione della 3) | piano non stampabile senza supporti | rondelle come pezzo a parte (`part="rondelle"`) |
 | 5 | Finestra del LED sopra il centro della SuperMini | non c'è un LED utile lì: il firmware non usa il LED blu | spostata sopra il **LED rosso di alimentazione** (spia "acceso"); posizione dal disegno dell'inserzione, da verificare |
 | 6 | LED di carica del TP4056 chiusi dentro | mentre carichi non vedi niente | due finestrelle cieche (0,4 mm) sopra i LED di carica; posizione dal disegno dell'inserzione, da verificare |
+| 7 | Bordini che reggono il piano: 2,8 mm a sbalzo, spessi 0,5 | in stampa si incurvano | smusso a 45° sotto, dalla parete; restano a 1 mm dal bordo della cella |
 
 Già sistemati prima: componenti appesi col biadesivo → piano con tasche e spugne; chiusura a scatto fuori norma → 4 viti;
 precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; antenna vicino all'ADS1220 → spostato a 19,5 mm.
