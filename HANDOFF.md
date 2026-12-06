@@ -168,7 +168,7 @@ tare.onclick = () => ctrl?.writeValue(Uint8Array.of(0x64));
 | Cella | Scatola | Studi di forma |
 |---|---|---|
 | Bilancia gru Amazon, misurata ([quote](case/cella-quote.svg)) | `case/open-crimp.scad` | `case/mockups-gru.scad` (A/B/C/D), `case/capsula-fume-gru.scad` |
-| WH-C06, da misurare (valori tipo WH-C07) | `case/open-crimp-wh-c06.scad` | `case/mockups.scad` (A/B/C), `case/capsula-fume.scad` |
+| WH-C06 "BX", misurata ([quote](case/cella-wh-c06-quote.svg)) | `case/open-crimp-wh-c06.scad` (bozza dalla versione slitta) | `case/mockups.scad`, `case/capsula-fume.scad` (vecchi, cella stimata) |
 
 **Requisito principale: deve essere il più piccola possibile.** Ogni scelta (posizione dei moduli,
 batteria, interruttore, attacchi) va fatta per ridurre l'ingombro. Riferimento da battere: Crimpdeq V4
@@ -266,6 +266,10 @@ scheda WH-C06S V10): **rosso E+, nero E−, bianco S−, blu/verde S+**.
 | Rientranze | semicerchi Ø6 su **entrambi i fianchi**: 18 e 20 mm misurati **dagli spigoli** (estremi bombati) → centri a 25 e 27 dalla punta; CAD: 79,2 tra i centri. Ci entrano i perni della scocca |
 | Tagli | larghi 5, 22 tra i bordi, bordo esterno a ~49–50 dalla punta → simmetrici, centri a 52,5 e 79,5 mm; da fianchi opposti. profondi **23** (ponte centrale largo 22) |
 | Resina | sopra: macchia ~34 mm, spostata verso i fori piccoli; sotto: quadratino ~12 × 12 (posizione da verificare) |
+
+Scatola: `case/open-crimp-wh-c06.scad`, bozza derivata dalla versione slitta: perni nei fori piccoli, **listelli nei tagli**
+(2,6 mm in tagli da 5), piano sopra la resina. **Da misurare lo spessore della resina** sopra e sotto (`res_top`, `res_bot`,
+ora stimati 1 e 0,5): decide l'altezza (ora 22,2 → 16,7 mm). Controlli vuoti.
 
 Verifica: progetto MakerWorld 1463876 (scatola 58,5 × 94 × 28 che tiene l'elettronica WH-C06). Dal suo STL: perni Ø5,5 nei fori piccoli
 a 25,16 tra i centri, 5,35 verso il centro rispetto alle torrette nelle rientranze (79,15 tra le rientranze); passaggio piastra alto 5,5.
