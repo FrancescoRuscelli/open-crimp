@@ -234,7 +234,9 @@ module tongue(e = 0) for (m = [0, 1]) mirror([0, m, 0]) {
   }
 }
 module stadium(w, h) hull() for (s = [-1, 1]) translate([0, s*(w - h)/2, 0]) rotate([0, 90, 0]) cylinder(d = h, h = 2*wall + 2, center = true);
-led_xy = [sm_p.x + supermini.x/2, sm_p.y + supermini.y/2];
+// LED rosso di alimentazione (PWR) della SuperMini, accanto alla USB-C: fa da spia "acceso" (il firmware non usa il LED blu).
+// Posizione dal disegno dell'inserzione: DA VERIFICARE sulla scheda vera.
+led_xy = [sm_p.x + supermini.x - 5.4, sm_p.y + supermini.y - 3.1];
 module screw_holes() for (p = scr_xy) translate([p.x, p.y, 0]) {
   translate([0, 0, -1]) cylinder(d = screw[2], h = split + 1.01);                       // passante nella base
   translate([0, 0, -0.01]) cylinder(d1 = screw[3] + 0.2, d2 = screw[2], h = (screw[3] + 0.2 - screw[2])/2);  // svasatura
