@@ -80,6 +80,6 @@ rows=[('R1, R2','1 kΩ','resistenza, qualsiasi'),('R3','10 Ω','resistenza, qual
 for i,(a,b,cc) in enumerate(rows):
     y=by+45+i*36; d.text((bx,y),a,font=f(21,True),fill=CY); d.text((bx+130,y),b,font=f(21),fill=INK); d.text((bx+420,y),cc,font=f(21),fill=DIM)
 d.text((50,1050),'CON IL FILTRO IL CABLAGGIO CAMBIA',font=f(26,True),fill='#ffd27f')
-d.multiline_text((50,1092),'S+, S−, E+ della cella vanno al filtro, non all’ADS1220.  E− resta su AIN3, con il ponte AIN3 → REFN0.\n'
- 'NON montare il ponte VCC → REFP0: REFP0 riceve il filo dal filtro (piazzola E+). Così i 10 Ω non vengono scavalcati.',font=f(22),fill=INK,spacing=8)
+d.multiline_text((50,1092),'S+, S−, E+ della cella vanno al filtro, non all’ADS1220.  E− resta su AIN3, con il ponticello REFN0 – AIN3.\n'
+ 'NON montare il ponticello AVDD → REFP0: REFP0 riceve il filo dal filtro (piazzola E+). Così i 10 Ω non vengono scavalcati.',font=f(22),fill=INK,spacing=8)
 import os; im.save(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','filtro-blueprint.png'),optimize=True)

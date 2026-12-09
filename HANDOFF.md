@@ -1,6 +1,6 @@
 # open-crimp — handoff
 
-Per iniziare: [guida breve illustrata](GUIDA.md).
+Per iniziare: [guida breve illustrata](GUIDA.md). Montaggio passo per passo con controlli: [MONTAGGIO.md](MONTAGGIO.md).
 
 Dinamometro Bluetooth per arrampicata, fai-da-te, basato su [Crimpdeq](https://book.crimpdeq.com)
 (open source, compatibile Tindeq Progressor / Frez). Obiettivo: oggetto **il più piccolo possibile**, **alta frequenza**
@@ -64,9 +64,11 @@ MAX17048 (non presente) su GPIO6/7, alert GPIO10.
 
 Colori non garantiti: verificare col multimetro.
 
-### Alimentazione — ipotesi non validata, non cablare
+### Alimentazione (dopo la prova al banco: [MONTAGGIO.md](MONTAGGIO.md) fase C, [schema](case/cablaggio-alimentazione.png))
 
-Prima prova solo da USB, senza batteria. Verifiche necessarie nella [guida](GUIDA.md).
+- SuperMini: il pin 5V è la VBUS della presa USB (nessun diodo in mezzo) → **diodo 1N5819 obbligatorio**.
+- LiPo B0DPRWP48D: carica massima 1C = 0,7 A (inserzione). TP4056 di serie 1 A (R3 = 1,2 kΩ) → **R3 da 3,3 kΩ** (~0,36 A).
+- Carico su OUT+/OUT− (dopo la protezione), mai su B+/B−.
 
 ```
 LiPo + / − → TP4056 B+ / B−
@@ -243,7 +245,7 @@ La Crimpdeq V4 documenta che **la trasmissione BLE entra negli ingressi dell'ADS
 - **Filtro da replicare sui pin del modulo** (come V4; i moduli CJMCU di solito non ce l'hanno):
   S+ → 1 kΩ → AIN0, S− → 1 kΩ → AIN1; 10 nF C0G tra AIN0 e AIN1; su AIN0 e su AIN1 verso GND 1 nF C0G + 22 pF C0G
   (il 22 pF lavora a 2,4 GHz). Eccitazione: 3V3 → 10 Ω → E+/REFP0, con 1 µF verso GND. C0G e non X7R (piezoelettrici).
-- Con il filtro: S+, S−, E+ della cella al filtro; **niente ponte VCC→REFP0** (REFP0 prende il filo dalla piazzola E+ del filtro, dopo i 10 Ω); E− resta su AIN3 con ponte AIN3→REFN0.
+- Con il filtro: S+, S−, E+ della cella al filtro; **niente ponticello AVDD–REFP0** (REFP0 prende il filo dalla piazzola E+ del filtro, dopo i 10 Ω); E− resta su AIN3 con ponte AIN3→REFN0.
 - Prova: rumore a vuoto con app connessa (BLE attivo) contro solo USB. Se è uguale, il filtro si può lasciare per dopo.
 
 ### Misure componenti

@@ -1,5 +1,7 @@
 # Open-crimp · prima costruzione
 
+**Guida completa, passo per passo, con controlli: [MONTAGGIO.md](MONTAGGIO.md).** Questa pagina resta come panoramica illustrata.
+
 **Obiettivo della prima prova:** vedere sul telefono una misura che cambia quando applichi un piccolo peso noto. Per ora bastano la cella della bilancia Amazon, le due schedine e un cavo USB dati. Lascia intatta la WH-C06 che usi con Frez.
 
 **Foglio unico:** [scarica il PDF per la stampa A4 orizzontale](case/foglio-cablaggio.pdf). Le linee collegano le sigle, non le posizioni fisiche dei fori. Le fonti delle fotografie sono nella tabella sotto.
@@ -81,4 +83,4 @@ La forza di serraggio resta nella plastica e scarica sui perni del lato fisso. O
 
 ![Idea opzionale: finestra fumé con LED spento e acceso](case/capsula-fume.png)
 
-**Batteria per ultima.** Non seguire ancora il cablaggio LiPo dell’handoff: il TP4056 è un caricatore, non un regolatore a 5 V. Prima verifica la corrente di carica ammessa dalla tua cella (non presumere che accetti 1 A), la regolazione della SuperMini sull’intero intervallo della LiPo e l’isolamento fra USB e batteria. Fino a quella verifica continua via USB soltanto. Finestra, LED e schermo possono aspettare.
+**Batteria per ultima.** Batteria, caricatore, interruttore e diodo si montano dopo la prova al banco: [MONTAGGIO.md, fase C](MONTAGGIO.md#c--batteria-caricatore-interruttore-diodo). Prima di collegare la LiPo va cambiata la resistenza R3 del TP4056 (carica a 1 A, la batteria accetta 0,7 A) e serve il diodo 1N5819.
