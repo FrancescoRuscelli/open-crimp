@@ -157,14 +157,16 @@ module base_feats() {
   // bordini sotto il piano: smusso a 45° sotto (si stampano senza supporti), a 1 mm dal bordo della cella
   difference() {
     for (m = [0, 1]) mirror([0, m, 0]) translate([X0 + Rp, 0, 0]) rotate([90, 0, 90]) linear_extrude(L - 2*Rp)
-      polygon([[in_W/2 + 0.01, z_l1 - (in_W/2 - in_W0/2) - 0.6], [in_W/2 + 0.01, z_l1], [in_W0/2, z_l1], [in_W0/2, z_l1 - 0.6]]);
+      polygon([[in_W/2 + 0.01, z_l1 - (in_W/2 - in_W0/2) - 0.6], [in_W/2 + 0.01, split], [in_W/2 - 0.1, split], [in_W/2 - 0.1, z_l1], [in_W0/2, z_l1], [in_W0/2, z_l1 - 0.6]]);   // sopra la base resta 0,1 dalla parete del coperchio
     for (p = scr_xy) hull() for (dx = [-boss_len/2, boss_len/2]) translate([p.x + dx, p.y, split - 0.02]) cylinder(d = boss_d + 0.6, h = 10);
   }
   for (p = scr_xy) hull() for (dx = [-boss_len/2, boss_len/2]) translate([p.x + dx, p.y, 0]) cylinder(d = boss_d, h = split);  // colonne delle viti nella base (allungate come le torrette)
 }
 
 // ================= piano (pezzo a parte, stampato piatto) =================
-cw_hole = [-11, 11.5, 6];   // foro per i fili della cella: corrono piatti sulla piastra fuori dalla resina fino a qui
+cw_hole = [-11, 11.5, 6];
+cw_exit = [-17, -11.5];   // dove i fili lasciano la resina (stima dalla foto, lato -Y verso i fori piccoli)
+cw_cross_x = -14;         // dove attraversano sotto il piano (prima del primo taglio, che inizia a x = -9)   // foro per i fili della cella: corrono piatti sulla piastra fuori dalla resina fino a qui
 usb_tooth = usbc.y;                  // larghezza del dente (la U è larga usbc.y + 0,5)
 module deck() {
   difference() {
@@ -173,7 +175,11 @@ module deck() {
     for (p = scr_xy) hull() for (dx = [-boss_len/2, boss_len/2]) translate([p.x + dx, p.y, z_l1 - 1]) cylinder(d = boss_d + 1.6, h = deck_t + 2);   // giro attorno alle viti
     for (p = peg_xy)   translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = deck_t + 2);
     translate([cw_hole.x, cw_hole.y, z_l1 - 1]) cylinder(d = cw_hole.z, h = deck_t + 2);
-    translate([-20.5, 12.5 - 1.6, z_l1 - 1]) cube([10, 3.2, 1 + 0.5]);   // scanalatura sotto: ci passa la piattina dei fili della cella
+    // scanalatura sotto il piano per la piattina dei fili della cella: escono dalla resina sul lato -Y (foto della WH-C06 aperta),
+    // attraversano sotto il piano prima del primo taglio e salgono dal foro accanto all'ADS1220 (lato +Y)
+    translate([cw_exit.x - 1.5, cw_exit.y - 1.6, z_l1 - 1]) cube([cw_cross_x - cw_exit.x + 3.1, 3.2, 1.5]);
+    translate([cw_cross_x - 1.6, cw_exit.y - 1.6, z_l1 - 1]) cube([3.2, 12.5 + 1.6 - cw_exit.y + 1.6, 1.5]);
+    translate([cw_cross_x - 1.6, 12.5 - 1.6, z_l1 - 1]) cube([cw_hole.x - cw_cross_x + 1.6, 3.2, 1.5]);
   }
   translate([0, 0, zd - 0.01]) {
     // batteria: battuta +X (varco fili all'angolo -Y) e +Y oltre l'ADS1220; -X e -Y sono le pareti
@@ -235,7 +241,8 @@ module lid_feats() {
 // incastro sui fianchi dritti: linguetta della base dentro il coperchio, con cordolo a scatto
 tg = [0.8, 2.2]; fit = 0.3;          // bordino di centraggio (come Crimpdeq): niente scatto, tengono le viti
 tg_x = X1 - Rp - 3 - boss_d/2 - 1.5; // si ferma prima delle torrette
-module tongue(e = 0) for (m = [0, 1]) mirror([0, m, 0]) {
+module tongue(e = 0) difference() { tongue_full(e); translate([sw_xc, 0, 0]) cube([niche.x + 2, 2*W, 40], center = true); }   // niente bordino sotto la nicchia
+module tongue_full(e = 0) for (m = [0, 1]) mirror([0, m, 0]) {
   hull() {   // smusso in cima sul lato esterno: invito per il coperchio
     translate([-tg_x, in_W/2 - e, split - 0.01]) cube([2*tg_x, tg.x + 2*e, tg.y - 0.4 + e + 0.01]);
     translate([-tg_x, in_W/2 - e, split - 0.01]) cube([2*tg_x, tg.x - 0.4 + 2*e, tg.y + e + 0.01]);
@@ -256,6 +263,7 @@ module usb_mark(t) {
   else text(t, size = usb_label_size, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
 }
 chg_led_dx = [9.5, 15];
+function top_min(x, r) = min([for (d = [-r : r/4 : r]) sec(x + d, 0)[1]]);   // quota più bassa del sopra tra x-r e x+r
 module cuts() {
   // cella: stretta al lato fisso (-X), larga al lato libero (+X)
   translate([X0 - 1, -(cell.y + 0.4)/2, z_cell - 0.2]) cube([wall + 2, cell.y + 0.4, cell.z + 0.4]);
@@ -269,10 +277,10 @@ module cuts() {
   translate([sw_xc, W/2 - niche.z, sw_lz]) rotate([-90, 0, 0]) linear_extrude(niche.z + 2)
     hull() for (s = [-1, 1]) translate([s*(niche.x - niche.y)/2, 0]) circle(d = niche.y);
   // LED: foro cieco, chiuso da 0,4 mm di plastica (come Crimpdeq: fuori magnesite e polvere; coperchio chiaro)
-  translate([led_xy.x, led_xy.y, H_lo - wall - 1]) cylinder(d = 2.5, h = sec(led_xy.x, 0)[1] - 0.4 - (H_lo - wall - 1));
+  translate([led_xy.x, led_xy.y, H_lo - wall - 1]) cylinder(d = 2.5, h = top_min(led_xy.x, 1.25) - 0.4 - (H_lo - wall - 1));
   // LED di carica del TP4056 (rosso in carica, l'altro a carica finita): lungo il lato di OUT+, a ~9,5 e ~15 mm dalla USB
   // (disegno quotato dell'inserzione: DA VERIFICARE). Fori ciechi come la spia.
-  for (dx = chg_led_dx) translate([tp_p.x + tp4056.x - dx, tp_p.y + 2.6, usb_top - 0.5]) cylinder(d = 2.5, h = sec(tp_p.x + tp4056.x - dx, 0)[1] - 0.4 - (usb_top - 0.5));
+  for (dx = chg_led_dx) translate([tp_p.x + tp4056.x - dx, tp_p.y + 2.6, usb_top - 0.5]) cylinder(d = 2.5, h = top_min(tp_p.x + tp4056.x - dx, 1.25) - 0.4 - (usb_top - 0.5));
   // scritta sulla gobba
   translate([(X0 + r0 + x_b)/2, 0, H_hi - 0.4]) linear_extrude(1)
     text(label, size = 4.2, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
@@ -283,7 +291,12 @@ module cuts() {
 }
 module shell() difference() { sweep(0, 0, rb); sweep(wall, wall, 0.5); }
 module below() translate([-100, -100, -1]) cube([200, 200, split + 1]);
-module base() difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); } cuts(); screw_holes(); }
+// attorno alle viti lo spigolo sotto resta vivo (niente smusso): la sede della testa svasata è completa
+module screw_pads() for (p = scr_xy) intersection() {
+  translate([p.x - boss_len/2 - 4, p.y > 0 ? p.y - 4 : -W/2 - 1, 0]) cube([boss_len + 8, W/2 - abs(p.y) + 5, rb + 0.2]);
+  translate([0, 0, 0]) linear_extrude(rb + 0.2) offset(r = Rp) square([L - 2*Rp, W - 2*Rp], center = true);
+}
+module base() difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); screw_pads(); } cuts(); screw_holes(); }
 module lid_only_cuts()   // la levetta entra dal basso mentre il coperchio scende
   translate([sw_xc - (sw_lever[2] + sw_lever.x + 0.4)/2, in_W/2 - 0.5, split - 1]) cube([sw_lever[2] + sw_lever.x + 0.4, wall + 2, sw_lz - split + 1]);
 module lid()  difference() { union() { shell(); lid_feats(); } below(); tongue(fit); cuts(); screw_holes(); lid_only_cuts(); }
@@ -344,7 +357,7 @@ wire_d = 1.4;
 module wire(p, d = wire_d) for (i = [0:len(p) - 2]) hull() { translate(p[i]) sphere(d = d, $fn = 12); translate(p[i+1]) sphere(d = d, $fn = 12); }
 wires_dz = zd - 7.0;                 // i percorsi sono quelli della cella gru, col piano a 7,0
 module wires() {
-  color("gold") { wire([[-19, 12.5, split + 0.45], [-11, 12.5, split + 0.45]], 0.8);              // cella: piatti sulla piastra, fuori dalla resina
+  color("gold") { wire([[cw_exit.x, cw_exit.y, split + 0.45], [cw_cross_x, cw_exit.y, split + 0.45], [cw_cross_x, 12.5, split + 0.45], [cw_hole.x, 12.5, split + 0.45]], 0.8); // piattina sotto il piano
                   wire([[-11, 11.8, split + 1.3], [-11, 11.5, zd + 1.3], [-12.3, 10.5, zd + 3.4]], 2.5); } // su dal foro fino al filtro
   translate([0, 0, wires_dz]) wires_rest();
 }

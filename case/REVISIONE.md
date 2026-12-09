@@ -23,6 +23,10 @@ e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
 | 7 | Bordini che reggono il piano: 2,8 mm a sbalzo, spessi 0,5 | in stampa si incurvano | smusso a 45° sotto, dalla parete; restano a 1 mm dal bordo della cella |
 | 8 | Bordini della base sopra i fori delle viti, nello stesso spazio delle torrette del coperchio | **la vite non passava e base e coperchio si compenetravano** | bordini interrotti attorno alle viti; nuovo controllo `check_pezzi` (sulla versione precedente trova le 4 compenetrazioni) |
 | 9 | Spigoli inferiori arrotondati | i primi strati del raccordo sono a sbalzo vicino al piatto | smusso a 45° sotto (l'analisi automatica degli sbalzi sulla base ora dà zero) |
+| 10 | Finestrelle dei LED sulla discesa dell'onda: fondo piatto, superficie inclinata | a x = 17 restavano **0,04 mm** invece di 0,4: si sarebbe bucato | profondità calcolata sul punto più basso sopra il foro |
+| 11 | Nicchia della slitta e scanalatura del bordino sovrapposte di 0,1 mm | fessurina che attraversa la parete sotto la levetta | bordino di centraggio interrotto sotto la nicchia |
+| 12 | Svasatura della vite (Ø4,2) oltre lo smusso dello spigolo inferiore | sede della testa incompleta per 1,2 mm | attorno alle viti spigolo vivo, senza smusso (si stampa bene) |
+| 13 | WH-C06: i fili della cella escono sul lato −Y (foto), l'ADS1220 è sul +Y | i fili non arrivavano | scanalatura sotto il piano che attraversa prima del primo taglio fino al foro accanto all'ADS1220 |
 
 Già sistemati prima: componenti appesi col biadesivo → piano con tasche e spugne; chiusura a scatto fuori norma → 4 viti;
 precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; antenna vicino all'ADS1220 → spostato a 19,5 mm.
@@ -45,6 +49,9 @@ precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; ante
   circa 10–14 giorni se lasci l'interruttore acceso. Spegnere sempre; oppure togliere il LED (ma si perde la spia).
 - **Senza MAX17048** il firmware non spegne il dispositivo a batteria scarica: interviene solo la protezione del TP4056
   (~2,5 V), che fa male alla batteria. Un modulo MAX17048 su GPIO6/7 lo risolve (il firmware lo supporta già).
+- **Si carica solo dalla presa col fulmine** (TP4056). La presa DATA alimenta la SuperMini ma non carica la batteria.
+- **Capacità usata**: batteria → diodo (~0,3 V) → regolatore della SuperMini. Sotto circa 3,5 V di batteria la tensione per
+  l'ESP32 scende sotto ~3,0 V e si spegne: resta inutilizzato circa il 20–30% della carica. Normale per questo schema.
 - **Corrente di carica** del TP4056: 1 A di serie, troppo; resistenza R_PROG da 3 kΩ → ~0,4 A.
 - **Tasto BOOT** della SuperMini non raggiungibile a scatola chiusa: caricare il firmware prima di chiudere; se serve, 4 viti.
 - **Magnesite**: entra dalle aperture (cella, USB, levetta). Normale; ogni tanto soffiare.

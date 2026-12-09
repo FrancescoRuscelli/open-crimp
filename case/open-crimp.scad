@@ -144,7 +144,7 @@ module base_feats() {
   // bordini sotto il piano: smusso a 45° sotto (si stampano senza supporti), a 1 mm dal bordo della cella
   difference() {
     for (m = [0, 1]) mirror([0, m, 0]) translate([X0 + Rp, 0, 0]) rotate([90, 0, 90]) linear_extrude(L - 2*Rp)
-      polygon([[in_W/2 + 0.01, z_l1 - (in_W/2 - in_W0/2) - 0.6], [in_W/2 + 0.01, z_l1], [in_W0/2, z_l1], [in_W0/2, z_l1 - 0.6]]);
+      polygon([[in_W/2 + 0.01, z_l1 - (in_W/2 - in_W0/2) - 0.6], [in_W/2 + 0.01, split], [in_W/2 - 0.1, split], [in_W/2 - 0.1, z_l1], [in_W0/2, z_l1], [in_W0/2, z_l1 - 0.6]]);   // sopra la base resta 0,1 dalla parete del coperchio
     for (p = scr_xy) hull() for (dx = [-boss_len/2, boss_len/2]) translate([p.x + dx, p.y, split - 0.02]) cylinder(d = boss_d + 0.6, h = 10);
   }
   for (p = scr_xy) hull() for (dx = [-boss_len/2, boss_len/2]) translate([p.x + dx, p.y, 0]) cylinder(d = boss_d, h = split);  // colonne delle viti nella base (allungate come le torrette)
@@ -231,6 +231,7 @@ module usb_mark(t) {
   else text(t, size = usb_label_size, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
 }
 chg_led_dx = [9.5, 15];
+function top_min(x, r) = min([for (d = [-r : r/4 : r]) sec(x + d, 0)[1]]);   // quota più bassa del sopra tra x-r e x+r
 module cuts() {
   // cella: stretta al lato fisso (-X), larga al lato libero (+X)
   translate([X0 - 1, -(cell.y + 0.4)/2, z_cell - 0.2]) cube([wall + 2, cell.y + 0.4, cell.z + 0.4]);
@@ -242,10 +243,10 @@ module cuts() {
   // KCD11 sul fianco +Y della gobba
   translate([kcd_x, in_W/2 - 1, kcd_z]) cube([kcd_cut.x, wall + 2, kcd_cut.y]);
   // LED: foro cieco, chiuso da 0,4 mm di plastica (come Crimpdeq: fuori magnesite e polvere; coperchio chiaro)
-  translate([led_xy.x, led_xy.y, H_lo - wall - 1]) cylinder(d = 2.5, h = sec(led_xy.x, 0)[1] - 0.4 - (H_lo - wall - 1));
+  translate([led_xy.x, led_xy.y, H_lo - wall - 1]) cylinder(d = 2.5, h = top_min(led_xy.x, 1.25) - 0.4 - (H_lo - wall - 1));
   // LED di carica del TP4056 (rosso in carica, l'altro a carica finita): lungo il lato di OUT+, a ~9,5 e ~15 mm dalla USB
   // (disegno quotato dell'inserzione: DA VERIFICARE). Fori ciechi come la spia.
-  for (dx = chg_led_dx) translate([tp_p.x + tp4056.x - dx, tp_p.y + 2.6, usb_top - 0.5]) cylinder(d = 2.5, h = sec(tp_p.x + tp4056.x - dx, 0)[1] - 0.4 - (usb_top - 0.5));
+  for (dx = chg_led_dx) translate([tp_p.x + tp4056.x - dx, tp_p.y + 2.6, usb_top - 0.5]) cylinder(d = 2.5, h = top_min(tp_p.x + tp4056.x - dx, 1.25) - 0.4 - (usb_top - 0.5));
   // scritta sulla gobba
   translate([(X0 + r0 + x_b)/2, 0, H_hi - 0.4]) linear_extrude(1)
     text(label, size = 4.2, font = "Liberation Sans:style=Bold", halign = "center", valign = "center");
@@ -256,7 +257,12 @@ module cuts() {
 }
 module shell() difference() { sweep(0, 0, rb); sweep(wall, wall, 0.5); }
 module below() translate([-100, -100, -1]) cube([200, 200, split + 1]);
-module base() difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); } cuts(); screw_holes(); }
+// attorno alle viti lo spigolo sotto resta vivo (niente smusso): la sede della testa svasata è completa
+module screw_pads() for (p = scr_xy) intersection() {
+  translate([p.x - boss_len/2 - 4, p.y > 0 ? p.y - 4 : -W/2 - 1, 0]) cube([boss_len + 8, W/2 - abs(p.y) + 5, rb + 0.2]);
+  translate([0, 0, 0]) linear_extrude(rb + 0.2) offset(r = Rp) square([L - 2*Rp, W - 2*Rp], center = true);
+}
+module base() difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); screw_pads(); } cuts(); screw_holes(); }
 module lid()  difference() { union() { shell(); lid_feats(); } below(); tongue(fit); cuts(); screw_holes(); }
 
 // ================= cella e componenti =================
