@@ -30,7 +30,7 @@ Dinamometro Bluetooth per arrampicata, fai-da-te, basato su [Crimpdeq](https://b
 | Viti M2×10 autofilettanti a testa svasata ×4 (per plastica) | qualsiasi | **da comprare** |
 | Spugna morbida adesiva 1 mm (poliuretano/neoprene morbido) | qualsiasi | **da comprare** |
 | Diodo Schottky 1N5817/1N5819 | es. [Amazon B089P1TKNV](https://www.amazon.it/dp/B089P1TKNV) | **da comprare** |
-| Filtro ingresso ADC come la V4: 2× 1 kΩ, 1× 10 Ω, condensatori **C0G/NP0** 1× 10 nF, 2× 1 nF, 2× 22 pF, più 1× 1 µF | qualsiasi assortimento | consigliato, vedi "Disturbi radio" |
+| Filtro ingresso ADC come la V4, **SMD 1206**: 2× 1 kΩ, 1× 10 Ω, **C0G/NP0** 1× 10 nF, 2× 1 nF, 2× 22 pF, più 1× 1 µF (X7R/X5R ≥10 V); millefori 5×5 fori | qualsiasi assortimento 1206 (verificare C0G) | dopo la prova del rumore; disegno [case/filtro-blueprint.png](case/filtro-blueprint.png) |
 | LED WS2812B su PCB 10 mm (opzionale) | es. [Amazon B0DRJMGT9C](https://www.amazon.it/dp/B0DRJMGT9C) o AliExpress | opzionale |
 | Filo silicone 24–26 AWG, guaina | — | se mancano |
 
@@ -188,7 +188,7 @@ piatta; niente posto per il filtro (se la prova del rumore lo richiede, usare la
 
 Variante con interruttore a slitta al posto del KCD11: `case/open-crimp-slitta.scad` (SS12D00G3, levetta 3 mm, Amazon.it
 B0BBMQJZQH, o B0CNQ8VPRW variante G3; con levetta da 4 mm basta `sw_lever = [1.5, 4, 2.0]`). Levetta a filo in una nicchia sul
-fianco, spigoli morbidi anche sulla gobba, **filtro d'ingresso su millefori 14 × 10 mm sotto l'ADS1220** (rialzato di 4 mm).
+fianco, spigoli morbidi anche sulla gobba, **filtro d'ingresso su millefori 5×5 fori (12,7 × 12,7 mm), SMD 1206, sotto l'ADS1220** (rialzato: 7 mm liberi, filtro ~4,6). Disposizione piazzola per piazzola: [case/filtro-blueprint.png](case/filtro-blueprint.png), sorgente `case/filtro/` (`python3 layout.py` controlla nodi e piazzole).
 Stesse misure esterne.
 
 ![Scatola a onda sulla cella](case/open-crimp.png) ![Disposizione interna](case/open-crimp-dentro.png)
@@ -243,6 +243,7 @@ La Crimpdeq V4 documenta che **la trasmissione BLE entra negli ingressi dell'ADS
 - **Filtro da replicare sui pin del modulo** (come V4; i moduli CJMCU di solito non ce l'hanno):
   S+ → 1 kΩ → AIN0, S− → 1 kΩ → AIN1; 10 nF C0G tra AIN0 e AIN1; su AIN0 e su AIN1 verso GND 1 nF C0G + 22 pF C0G
   (il 22 pF lavora a 2,4 GHz). Eccitazione: 3V3 → 10 Ω → E+/REFP0, con 1 µF verso GND. C0G e non X7R (piezoelettrici).
+- Con il filtro: S+, S−, E+ della cella al filtro; **niente ponte VCC→REFP0** (REFP0 prende il filo dalla piazzola E+ del filtro, dopo i 10 Ω); E− resta su AIN3 con ponte AIN3→REFN0.
 - Prova: rumore a vuoto con app connessa (BLE attivo) contro solo USB. Se è uguale, il filtro si può lasciare per dopo.
 
 ### Misure componenti

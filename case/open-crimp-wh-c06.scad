@@ -71,7 +71,7 @@ foam = 1.0; foam_c = 0.3;            // spugna sopra batteria e ADS1220, schiacc
 // i 0,1 mm di precarico della Crimpdeq (coperchio stampato capovolto) qui non sarebbero affidabili.
 ads_so = 7.0;                        // ADS1220 rialzato: sotto ci sta la basetta del filtro d'ingresso
 // filtro d'ingresso come la Crimpdeq V4, su millefori sotto l'ADS1220: 2x 1 kΩ, 10 nF + 2x 1 nF + 2x 22 pF C0G, 10 Ω + 1 µF
-filt = [14, 10, 1.6]; filt_feet = 1.0; filt_comp = 4.0;   // basetta, piedini, componenti sopra (sdraiati)
+filt = [12.7, 12.7, 1.6]; filt_feet = 1.0; filt_comp = 4.0;   // millefori 5x5 fori, piedini, componenti SMD 1206 (vedi filtro-blueprint.png)
 sm_boss = 0.2;                       // rialzo sotto la SuperMini: le due prese USB-C alla stessa quota
 
 // --- posizioni componenti ---
@@ -80,7 +80,7 @@ bat_p = [xi0 + clear, -in_W0/2 + 0.3, zd];
 // La Crimpdeq V4 documenta che il BLE disturba gli ingressi dell'ADC.
 ads_x = xi0 + 2;                                  // fuori dallo spigolo tondo della pianta
 ads_p = [ads_x, in_W0/2 - ads1220.y - 0.3, zd + ads_so];
-filt_p = [ads_x + 2, ads_p.y + 1.0, zd + filt_feet];  // sotto l'ADS1220, lato cella, accanto al foro dei fili
+filt_p = [ads_x + 3, ads_p.y + 1.0, zd + filt_feet];  // sotto l'ADS1220, lato cella, accanto al foro dei fili
 kcd_x = ads_x + ads1220.x + 0.35;                 // inizio della zona libera dopo l'ADS1220 (nome storico)
 sw_xc = -0.5;                                     // centro della slitta, tra ADS1220 e SuperMini
 sw_face = W/2 - sw_lever.y;                       // faccia della slitta (lato levetta): la punta finisce a filo

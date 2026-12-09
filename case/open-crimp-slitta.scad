@@ -67,7 +67,7 @@ foam = 1.0; foam_c = 0.3;            // spugna sopra batteria e ADS1220, schiacc
 // i 0,1 mm di precarico della Crimpdeq (coperchio stampato capovolto) qui non sarebbero affidabili.
 ads_so = 7.0;                        // ADS1220 rialzato: sotto ci sta la basetta del filtro d'ingresso
 // filtro d'ingresso come la Crimpdeq V4, su millefori sotto l'ADS1220: 2x 1 kΩ, 10 nF + 2x 1 nF + 2x 22 pF C0G, 10 Ω + 1 µF
-filt = [14, 10, 1.6]; filt_feet = 1.0; filt_comp = 4.0;   // basetta, piedini, componenti sopra (sdraiati)
+filt = [12.7, 12.7, 1.6]; filt_feet = 1.0; filt_comp = 4.0;   // millefori 5x5 fori, piedini, componenti SMD 1206 (vedi filtro-blueprint.png)
 sm_boss = 0.2;                       // rialzo sotto la SuperMini: le due prese USB-C alla stessa quota
 
 // --- posizioni componenti ---
