@@ -16,7 +16,7 @@ e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
 |---|---|---|---|
 | 1 | Prese USB-C e levetta della slitta entravano nella parete del coperchio, sotto c'era una striscia di parete | **il coperchio non si poteva chiudere** | aperture a U aperte verso il bordo del coperchio (come Crimpdeq); il piano ha un **dente sotto ogni presa** che chiude la U e regge la presa quando infili il cavo; nuovo controllo `check_montaggio` (sulla versione vecchia trova il problema) |
 | 2 | Torrette delle viti Ø3,4 con preforo Ø1,6: 0,9 mm di plastica; colonne nella base con 0,5 mm attorno al foro passante | la vite autofilettante può spaccarle | torrette e colonne allungate lungo la parete (3,4 × 7): 1,8 mm attorno al foro lungo la parete |
-| 3 | Piastra libera di muoversi in verticale (0,2–0,5 mm) | ticchettio, usura | **rondelle** stampate (o metalliche 6 × 10 × 0,5) attorno ai perni: il piano le preme e stringe la piastra contro le spalle dei perni, solo al lato fisso (come vite + rondella della scocca originale) |
+| 3 | Piastra libera di muoversi in verticale (0,2–0,5 mm) | ticchettio, usura | **rondelle** stampate (Ø9, tagliate a filo parete: una metallica da 10 mm non entra) attorno ai perni: il piano le preme e stringe la piastra contro le spalle dei perni, solo al lato fisso (come vite + rondella della scocca originale) |
 | 4 | Anelli sotto il piano (prima versione della 3) | piano non stampabile senza supporti | rondelle come pezzo a parte (`part="rondelle"`) |
 | 5 | Finestra del LED sopra il centro della SuperMini | non c'è un LED utile lì: il firmware non usa il LED blu | spostata sopra il **LED rosso di alimentazione** (spia "acceso"); posizione dal disegno dell'inserzione, da verificare |
 | 6 | LED di carica del TP4056 chiusi dentro | mentre carichi non vedi niente | due finestrelle cieche (0,4 mm) sopra i LED di carica; posizione dal disegno dell'inserzione, da verificare |
@@ -27,6 +27,9 @@ e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
 | 11 | Nicchia della slitta e scanalatura del bordino sovrapposte di 0,1 mm | fessurina che attraversa la parete sotto la levetta | bordino di centraggio interrotto sotto la nicchia |
 | 12 | Svasatura della vite (Ø4,2) oltre lo smusso dello spigolo inferiore | sede della testa incompleta per 1,2 mm | attorno alle viti spigolo vivo, senza smusso (si stampa bene) |
 | 13 | WH-C06: i fili della cella escono sul lato −Y (foto), l'ADS1220 è sul +Y | i fili non arrivavano | scanalatura sotto il piano che attraversa prima del primo taglio fino al foro accanto all'ADS1220 |
+| 14 | Commento «rondelle metalliche 6 × 10 × 0,5» | da 10 mm toccano la parete di testa (spazio fino a 9) | tolto; rondelle solo stampate |
+| 15 | Rondelle da 0,5 con strati da 0,2 | lo slicer le fa da 0,4 o 0,6: piastra che balla o piano sollevato | stampa delle rondelle con strati da 0,1 (§6) |
+| 16 | Avviso `$sh` sconosciuto aprendo i file | solo rumore nella console | `$sh = false` di default |
 
 Già sistemati prima: componenti appesi col biadesivo → piano con tasche e spugne; chiusura a scatto fuori norma → 4 viti;
 precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; antenna vicino all'ADS1220 → spostato a 19,5 mm.
@@ -62,7 +65,7 @@ precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; ante
 ## 4. Ordine di montaggio
 
 1. Base sul tavolo; cella sui perni (fori Ø6), colonnine nelle tacche.
-2. Le due rondelle sulla piastra, attorno ai perni.
+2. Le due rondelle sulla piastra, attorno ai perni. A coperchio chiuso la piastra non deve muoversi in verticale: se si muove, aggiungi un giro di nastro sopra ogni rondella.
 3. Piano sulle spine; componenti nelle tasche (batteria, schede, ADS1220 con filtro sotto, slitta nella torretta).
 4. Saldature e fili (colla o silicone dove escono dalle piazzole, con un'ansa morbida). Fili della cella su dal foro del piano.
 5. Spugne: sopra batteria, ADS1220 e prese USB (adesive dal lato del coperchio).
@@ -90,7 +93,7 @@ I pezzi escono già orientati per la stampa.
 | `"prova"` | pezzetti di prova (coda, nicchia/finestra interruttore, colonnine) | come escono | come il pezzo vero |
 | `"base"` | fondo con perni, colonnine, viti | fondo sul piatto | no |
 | `"deck"` | piano interno con tasche | piatto sul piatto | no |
-| `"rondelle"` | due rondelle da 0,5 mm | piatte | no (oppure metalliche 6 × 10 × 0,5) |
+| `"rondelle"` | due rondelle da 0,5 mm | piatte, **strati da 0,1** (con 0,2 lo slicer le fa da 0,4 o 0,6) | no |
 | `"lid"` | coperchio | apertura sul piatto | **sì, solo dentro** (ad albero, "solo dal piatto": l'interno è aperto verso il piatto); l'esterno resta pulito |
 
 Impostazioni (come Crimpdeq): strato 0,2 mm; 5 perimetri (pareti piene da 2 mm); 5 strati sopra e sotto; riempimento 20%.

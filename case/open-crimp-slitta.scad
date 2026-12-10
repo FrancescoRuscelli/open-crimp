@@ -205,7 +205,7 @@ module deck() {
   }
 }
 
-// rondelle stampate (o metalliche 6 x 10 x 0,5): sulla piastra attorno ai perni, il piano le preme e stringe la piastra
+// rondelle stampate (strati da 0,1: con 0,2 verrebbero 0,4 o 0,6; una metallica da 10 mm non entra, tocca la parete): sulla piastra attorno ai perni, il piano le preme e stringe la piastra
 // contro le spalle dei perni, solo al lato fisso (come vite + rondella della scocca originale)
 module washers() for (p = peg_xy) translate([p.x, p.y, split]) difference() {
   intersection() {   // tagliata a filo della parete di testa
@@ -303,6 +303,7 @@ module plate() translate([cx0, 0, z_cell]) {
   color("white") for (z = [-0.2, cell.z]) translate([cell.x/2, 0, z]) linear_extrude(0.2) scale([gauge.x/2, gauge.y/2]) circle(1);
 }
 module shadow() hull() { children(); translate([0, 0, -30]) children(); }   // pezzo + la sua ombra verso il basso
+$sh = false;                                                                      // vero solo dentro check_montaggio
 module shd() if ($sh) shadow() children(); else children();                  // ombra solo nel controllo di montaggio
 module rbox(s, r) hull() for (x = [r, s.x - r], y = [r, s.y - r]) translate([x, y, 0]) cylinder(r = r, h = s.z);
 module board(p, pcb, comp, usb = true) translate(p) {
