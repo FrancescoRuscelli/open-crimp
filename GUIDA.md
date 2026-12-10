@@ -69,11 +69,11 @@ Tasche e nervature da sole non bastano: ogni pezzo va bloccato in tutte e tre le
 
 - **Piano:** un vassoio stampato da 1 mm sta 0,5 mm sopra la cella. Appoggia su perni della base che passano dai fori Ø6 e dalle tacche senza toccare la piastra, e su due bordini lungo le pareti.
 - **Batteria:** in una tasca del piano; il coperchio la stringe con uno strato di **spugna morbida da 1 mm** (schiacciata di 0,3) su tutta la faccia superiore. I fili escono dall'angolo -Y verso il TP4056.
-- **SuperMini e TP4056:** appoggiati sul piano; la USB-C entra nella sua apertura, spugna tra presa e soffitto, una battuta dietro il PCB regge la spinta del cavo.
-- **ADS1220:** su due rialzi del piano (sotto passano i fili della cella fino ai pin), tampone del coperchio con spugna sopra.
+- **SuperMini e TP4056:** sul piano, con battuta contro la spinta del cavo e fermi laterali dietro le prese. Tamponi morbidi sopra le prese e sul retro dei PCB limitano il sollevamento. Prova il montaggio a secco sul coupon.
+- **ADS1220:** appoggi su entrambi i lati, spazio sotto per i fili e tamponi allineati sopra gli appoggi.
 - **KCD11:** si incastra nel suo foro.
 
-La forza di serraggio resta nella plastica e scarica sui perni del lato fisso. Ordine di montaggio e cose da verificare: [case/REVISIONE.md](case/REVISIONE.md) (base, cella sui perni, due rondelle attorno ai perni, piano, componenti, saldature, spugne, coperchio dall'alto, 4 viti M2 a mano).
+I perni tengono la **scatola** sul lato fisso; la forza misurata passa da un attacco metallico all’altro. Fra cella e piano c’è una piastrina stampata con due fori, solo sul lato fisso. Ordine di montaggio e prove: [MONTAGGIO.md](MONTAGGIO.md#d--nella-scatola).
 
 1. **Saldature rinforzate.** Goccia di colla a caldo o silicone dove il filo esce dalla piazzola, e ansa morbida. Con le vibrazioni si rompono le saldature prima delle schede.
 2. **Spugna morbida** (poliuretano o neoprene morbido), non EVA dura: deve tenere, non schiacciare il pouch.

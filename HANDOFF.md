@@ -207,10 +207,10 @@ Stesse misure esterne.
   la zona che flette resta libera.
 - Pezzi stampati: **base** (fondo + perni + bordino di centraggio), **coperchio** chiuso da **4 viti M2×10 autofilettanti a testa
   svasata** da sotto (come Crimpdeq; torrette allungate accanto alla cella), **piano** da 1 mm sopra la cella (su perni nei fori Ø6 e
-  colonnine nelle tacche, che non toccano la piastra) e **due rondelle** da 0,5 mm attorno ai perni, che il piano preme per stringere
-  la piastra al lato fisso. Aperture USB e levetta a U, aperte verso il bordo del coperchio (montaggio dall'alto).
-  Componenti nelle tasche del piano, stretti dal coperchio con spugna da 1 mm (batteria, ADS1220 e prese USB-C: il soffitto
-  è stampato sui supporti, un precarico rigido di 0,1 mm non sarebbe affidabile).
+  colonnine nelle tacche, che non toccano la piastra) e **una piastrina a due fori** da 0,5 mm nominali (`part="rondelle"`),
+  fra cella e piano, solo sul lato fisso. La giunzione del guscio è alla quota del piano. Le aperture USB e della levetta
+  sono a U per montare il coperchio dall’alto. SuperMini e TP4056 hanno fermi laterali dietro le prese e tamponi superiori.
+  Schede e batteria vanno provate con la spugna effettiva: il coperchio deve chiudersi senza forzare.
   Nessun adesivo, nessun contatto con la cella: altezze sulla piastra in ECHO.
   Stampa: base sul fondo e piano piatto, senza supporti; coperchio con l'apertura sul piatto e supporti ad albero dentro.
 - **Fili** modellati come tubi (26 AWG 1,4 mm; fasci 2,5–3 mm) lungo i percorsi: cella → ADS1220 da sotto; ADS1220 → SuperMini

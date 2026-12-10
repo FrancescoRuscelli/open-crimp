@@ -16,6 +16,13 @@ sospetti (finestrelle dei LED, nicchia della levetta, sedi delle viti, bordo sot
 finestrella da 0,04 mm e la fessura da 0,1 mm (righe 10 e 11). Da fare prima della stampa definitiva, su tutte le versioni:
 segnalare ogni punto sotto ~0,8 mm (due perimetri), escluse le pelli volute da 0,4 sopra i LED.
 
+## Revisione del fissaggio
+
+- Su tutte e quattro le varianti, SuperMini e TP4056 hanno ora fermi laterali dietro le prese e tamponi superiori. Il `coupon` include anche questi fermi: va provato con schede e cavi veri.
+- ADS1220: appoggi sui due lati e tamponi sopra gli appoggi, per non far leva sulla scheda. Varianti a slitta: battute aggiunte sul corpo dell’interruttore e alle estremità della basetta filtro dove presente.
+- La giunzione del guscio è stata alzata al piano interno per eliminare il tratto di parete sospeso sopra le fessure della cella. `part="rondelle"` ora esporta **una piastrina a due fori**, non due anelli separati.
+- `python3 case/check_vincoli.py case/open-crimp.scad` (OpenSCAD, NumPy e manifold3d) stima il gioco con traslazioni e rotazioni campionate. Non modella le clip elastiche del KCD11 né la flessione della piastra: la tenuta dell’interruttore, la rigidità del piano, il percorso dei fili WH-C06 e l’assenza di contatto sotto carico restano prove fisiche. Verificare anche la profondità di presa delle viti dopo l’aumento della quota di giunzione.
+
 ## 1. Problemi trovati e corretti
 
 | # | Problema | Conseguenza | Correzione |
@@ -46,7 +53,7 @@ precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; ante
 |---|---|---|
 | Misure delle schede | vengono dalle inserzioni | calibro, poi aggiornare il file e rifare i tre controlli |
 | Tacche della cella gru | misurate dalla foto | calibro: le colonnine devono passare senza toccare |
-| Spessore reale della batteria | ±0,5 mm, e i pouch si gonfiano | se è 10,5 usare spugna da 1 mm, se 9,5 da 1,5 mm: deve premere un po' |
+| Spessore reale della batteria | varia fra pezzi e fornitori | misura tasca e batteria; scegli spugna morbida senza forzare la chiusura né comprimere la LiPo |
 | Posizione dei LED (PWR e carica) | dal disegno | allineare `led_xy` e `chg_led_dx` |
 | WH-C06: punto in cui i fili lasciano la resina | stimato dalla foto (~42 mm dalla punta, lato −Y) | spostare `cw_exit` e `cw_cross_x`; i fili devono stare nella scanalatura del piano |
 | Tenuta delle viti | PLA si spana facilmente | preforo 1,6 mm (PLA) o 1,7 (PETG); avvitare a mano, fermarsi a testa a filo; viti M2 × 8–10 |
@@ -94,7 +101,7 @@ I pezzi escono già orientati per la stampa.
 | `"prova"` | pezzetti di prova (coda, nicchia/finestra interruttore, colonnine) | come escono | come il pezzo vero |
 | `"base"` | fondo con perni, colonnine, viti | fondo sul piatto | no |
 | `"deck"` | piano interno con tasche | piatto sul piatto | no |
-| `"rondelle"` | due rondelle da 0,5 mm | piatte, **strati da 0,1** (con 0,2 lo slicer le fa da 0,4 o 0,6) | no |
+| `"rondelle"` | una piastrina a due fori, spessa 0,5 mm nominali | piatta, **strati da 0,1**; verifica lo spessore nello slicer | no |
 | `"lid"` | coperchio | apertura sul piatto | **sì, solo dentro** (ad albero, "solo dal piatto": l'interno è aperto verso il piatto); l'esterno resta pulito |
 
 Impostazioni (come Crimpdeq): strato 0,2 mm; 5 perimetri (pareti piene da 2 mm); 5 strati sopra e sotto; riempimento 20%.

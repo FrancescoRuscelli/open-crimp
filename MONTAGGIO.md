@@ -38,7 +38,7 @@ In `case/open-crimp.scad` cambia `part = "...";`, premi F6, esporta STL (dettagl
 
 1. `prova`: pezzetto di prova (coda con le due USB-C e finestra del KCD11). PLA va bene.
 2. `deck`: il **piano**. Stampalo presto: ci appoggi le schede e tagli i fili alla lunghezza giusta.
-3. `base`, `rondelle`, `lid` (coperchio). PETG per il definitivo. Le **rondelle con strati da 0,1 mm**: sono spesse 0,5 e con strati
+3. `base`, `rondelle` (una piastrina con due fori), `lid` (coperchio). PETG per il definitivo. Stampa la **piastrina con strati da 0,1 mm**: è spessa 0,5 mm e con strati
    da 0,2 lo slicer le farebbe da 0,4 o 0,6.
 
 ✓ Sul pezzo di prova entrano USB-C delle schede vere e KCD11, senza forzare.
@@ -202,21 +202,20 @@ Da qui in poi:
 
 1. **Base** sul tavolo. **Cella** sui perni: i perni nei fori Ø6, le colonnine nelle tacche. La cella non deve toccare
    nient'altro.
-2. Le due **rondelle** sulla piastra, attorno ai perni. ✓ A scatola chiusa la piastra non si muove in verticale; se si muove,
-   un giro di nastro sopra ogni rondella.
+2. La **piastrina a due fori** (`rondelle`) sopra la cella, attorno ai perni del solo lato fisso. ✓ A scatola chiusa non deve ticchettare né richiedere forza per chiudere. Se ha gioco o forza, misura gli spessori e correggi la piastrina; non compensare stringendo di più le viti.
 3. **Piano** sulle spine. I fili della cella salgono dal foro del piano fino all'ADS1220.
-4. **Componenti nelle tasche:** batteria nella tasca grande; ADS1220 sui due rialzi, sopra il foro dei fili; SuperMini e TP4056
-   in coda, le prese USB-C appoggiate sul dente del piano.
+4. **Componenti nelle tasche:** batteria nella tasca grande, ADS1220 sui rialzi con il foro libero per i fili, SuperMini e TP4056
+   in coda con le prese sui denti del piano. Dietro le prese, i fermi laterali del piano devono prendere il bordo dei PCB senza toccare fili e saldature. Prova prima sul coupon.
 5. **Fili:** ognuno con un'ansa morbida, nessuno teso. Il fascio verso la SuperMini nel corridoio centrale, il filo di GPIO5
    lungo il fianco. Niente fili sopra batteria e ADS1220, dove preme la spugna. Quando tutto funziona: una goccia di colla a
    caldo o silicone dove ogni filo esce dalla sua piazzola.
-6. **Spugna** da 1 mm sul lato del coperchio sopra batteria, ADS1220 e prese USB-C.
+6. **Spugna morbida** da 1 mm come punto di partenza: sopra batteria, ADS1220, prese USB-C e nei due nuovi tamponi sopra la parte posteriore di SuperMini e TP4056. Sul pezzo reale verifica il punto di contatto, senza schiacciare componenti sporgenti, fili o LiPo.
 7. **Coperchio** calato dall'alto: le prese entrano nelle aperture a U. Passa i fili del KCD11 prima di chiuderlo.
 8. **4 viti M2** da sotto, a mano. Fermati appena la testa è a filo: nella plastica il filetto si spana subito.
 9. **KCD11** dall'esterno, fino allo scatto.
 
-✓ Scuoti forte la scatola vicino all'orecchio: non si muove niente.
-✓ Infili e sfili entrambi i cavi USB-C: le schede non rientrano.
+✓ Prima senza batteria: chiudi, scuoti a mano e inserisci/sfila entrambi i cavi USB-C. Nessun ticchettio e nessuna scheda che scorre o ruota; il KCD11 non si sfila tirandolo leggermente.
+✓ Con un piccolo carico noto, confronta lettura e ritorno a zero prima e dopo aver chiuso il coperchio, senza ritarare tra i due test. Una lieve pressione sulla scocca a riposo non deve spostare la lettura oltre il suo rumore normale. Se cambia, controlla il contatto fra plastica, fili e zona che flette. La trazione deve passare fra i due attacchi metallici, non attraverso la scatola o i perni.
 ✓ Interruttore acceso: si vede il LED attraverso il coperchio; l'app misura come in B5.
 
 ---
