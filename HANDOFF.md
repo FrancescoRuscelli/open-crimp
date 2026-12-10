@@ -233,7 +233,7 @@ Da Crimpdeq (`crimpdeq-case`) e dalle guide FDM di Protolabs Network:
 - **Materiale:** PETG (o ASA) per il pezzo definitivo: il PLA si ammorbidisce verso 55–60 °C (auto al sole) ed è fragile
   negli incastri a scatto. Coperchio in colore **chiaro**: il LED si vede attraverso 0,4 mm di plastica.
 - **Corrente di carica:** il TP4056 esce a 1 A (R_PROG 1,2 kΩ), troppo per una 700 mAh in una scatola chiusa
-  (~1,3 W di calore nel caricatore lineare). Con R_PROG 3 kΩ si scende a ~0,4 A. Da fare prima di chiudere.
+  (~1,3 W di calore nel caricatore lineare). Con R3 (R_PROG) da 3,3 kΩ si scende a ~0,36 A. Da fare prima di chiudere.
 
 ### Disturbi radio sull'ADC
 

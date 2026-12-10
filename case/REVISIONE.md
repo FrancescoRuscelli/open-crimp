@@ -42,6 +42,7 @@ precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; ante
 | Tacche della cella gru | misurate dalla foto | calibro: le colonnine devono passare senza toccare |
 | Spessore reale della batteria | ±0,5 mm, e i pouch si gonfiano | se è 10,5 usare spugna da 1 mm, se 9,5 da 1,5 mm: deve premere un po' |
 | Posizione dei LED (PWR e carica) | dal disegno | allineare `led_xy` e `chg_led_dx` |
+| WH-C06: punto in cui i fili lasciano la resina | stimato dalla foto (~42 mm dalla punta, lato −Y) | spostare `cw_exit` e `cw_cross_x`; i fili devono stare nella scanalatura del piano |
 | Tenuta delle viti | PLA si spana facilmente | preforo 1,6 mm (PLA) o 1,7 (PETG); avvitare a mano, fermarsi a testa a filo; viti M2 × 8–10 |
 | Allineamento USB | dipende da piano, PCB, tolleranze | sul pezzo di prova (`part="prova"`) con le schede vere |
 | Piede d'elefante | il primo strato si allarga | compensazione nello slicer, o carteggiare il bordo del coperchio |
@@ -55,7 +56,7 @@ precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; ante
 - **Si carica solo dalla presa col fulmine** (TP4056). La presa DATA alimenta la SuperMini ma non carica la batteria.
 - **Capacità usata**: batteria → diodo (~0,3 V) → regolatore della SuperMini. Sotto circa 3,5 V di batteria la tensione per
   l'ESP32 scende sotto ~3,0 V e si spegne: resta inutilizzato circa il 20–30% della carica. Normale per questo schema.
-- **Corrente di carica** del TP4056: 1 A di serie, troppo; resistenza R_PROG da 3 kΩ → ~0,4 A.
+- **Corrente di carica** del TP4056: 1 A di serie, troppo; resistenza R3 (R_PROG) da 3,3 kΩ → ~0,36 A (passi in [MONTAGGIO.md](../MONTAGGIO.md) fase C).
 - **Tasto BOOT** della SuperMini non raggiungibile a scatola chiusa: caricare il firmware prima di chiudere; se serve, 4 viti.
 - **Magnesite**: entra dalle aperture (cella, USB, levetta). Normale; ogni tanto soffiare.
 - **Moschettoni**: la scatola finisce a 2 mm dal foro, va bene per il cordino, non per un moschettone.
@@ -64,13 +65,7 @@ precarico rigido sulle USB su un soffitto stampato sui supporti → spugna; ante
 
 ## 4. Ordine di montaggio
 
-1. Base sul tavolo; cella sui perni (fori Ø6), colonnine nelle tacche.
-2. Le due rondelle sulla piastra, attorno ai perni. A coperchio chiuso la piastra non deve muoversi in verticale: se si muove, aggiungi un giro di nastro sopra ogni rondella.
-3. Piano sulle spine; componenti nelle tasche (batteria, schede, ADS1220 con filtro sotto, slitta nella torretta).
-4. Saldature e fili (colla o silicone dove escono dalle piazzole, con un'ansa morbida). Fili della cella su dal foro del piano.
-5. Spugne: sopra batteria, ADS1220 e prese USB (adesive dal lato del coperchio).
-6. Coperchio dall'alto: le prese e la levetta entrano nelle aperture a U.
-7. 4 viti M2 da sotto, a mano. Versione KCD11: l'interruttore si infila da fuori a coperchio chiuso (fili passati prima).
+Passo per passo, con i controlli: [MONTAGGIO.md](../MONTAGGIO.md) fase D.
 
 ## 5. Alternative di scatola (ricerca)
 

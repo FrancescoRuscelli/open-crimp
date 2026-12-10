@@ -38,7 +38,8 @@ In `case/open-crimp.scad` cambia `part = "...";`, premi F6, esporta STL (dettagl
 
 1. `prova`: pezzetto di prova (coda con le due USB-C e finestra del KCD11). PLA va bene.
 2. `deck`: il **piano**. Stampalo presto: ci appoggi le schede e tagli i fili alla lunghezza giusta.
-3. `base`, `rondelle`, `lid` (coperchio). PETG per il definitivo.
+3. `base`, `rondelle`, `lid` (coperchio). PETG per il definitivo. Le **rondelle con strati da 0,1 mm**: sono spesse 0,5 e con strati
+   da 0,2 lo slicer le farebbe da 0,4 o 0,6.
 
 ✓ Sul pezzo di prova entrano USB-C delle schede vere e KCD11, senza forzare.
 
@@ -201,7 +202,8 @@ Da qui in poi:
 
 1. **Base** sul tavolo. **Cella** sui perni: i perni nei fori Ø6, le colonnine nelle tacche. La cella non deve toccare
    nient'altro.
-2. Le due **rondelle** sulla piastra, attorno ai perni.
+2. Le due **rondelle** sulla piastra, attorno ai perni. ✓ A scatola chiusa la piastra non si muove in verticale; se si muove,
+   un giro di nastro sopra ogni rondella.
 3. **Piano** sulle spine. I fili della cella salgono dal foro del piano fino all'ADS1220.
 4. **Componenti nelle tasche:** batteria nella tasca grande; ADS1220 sui due rialzi, sopra il foro dei fili; SuperMini e TP4056
    in coda, le prese USB-C appoggiate sul dente del piano.
