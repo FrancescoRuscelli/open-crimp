@@ -10,6 +10,12 @@ e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
 | `"check_montaggio"` | il coperchio si cala dall'alto senza urtare niente | vuoto |
 | `"check_pezzi"` | base, piano, rondelle e coperchio non si compenetrano (e la vite passa) | vuoto |
 
+**Manca ancora: un'analisi automatica degli spessori minimi** di base, piano e coperchio. I controlli qui sopra trovano
+solo compenetrazioni; non vedono pareti troppo sottili. Finora gli spessori sono stati controllati a mano solo nei punti
+sospetti (finestrelle dei LED, nicchia della levetta, sedi delle viti, bordo sotto il KCD11): proprio così sono usciti la
+finestrella da 0,04 mm e la fessura da 0,1 mm (righe 10 e 11). Da fare prima della stampa definitiva, su tutte le versioni:
+segnalare ogni punto sotto ~0,8 mm (due perimetri), escluse le pelli volute da 0,4 sopra i LED.
+
 ## 1. Problemi trovati e corretti
 
 | # | Problema | Conseguenza | Correzione |

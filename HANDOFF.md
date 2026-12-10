@@ -165,6 +165,8 @@ tare.onclick = () => ctrl?.writeValue(Uint8Array.of(0x64));
 
 ## Scatola — prossimo passo
 
+**Da fare prima della stampa definitiva:** analisi automatica degli spessori minimi dei pezzi (vedi [case/REVISIONE.md](case/REVISIONE.md)).
+
 **Due dispositivi, due celle diverse** (la WH-C06 probabilmente ha un altro sensore):
 
 | Cella | Scatola | Studi di forma |
