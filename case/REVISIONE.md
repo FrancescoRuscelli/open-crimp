@@ -10,11 +10,38 @@ e `open-crimp-wh-c06.scad`. Controlli automatici in ogni file:
 | `"check_montaggio"` | il coperchio si cala dall'alto senza urtare niente | vuoto |
 | `"check_pezzi"` | base, piano, rondelle e coperchio non si compenetrano (e la vite passa) | vuoto |
 
-**Manca ancora: un'analisi automatica degli spessori minimi** di base, piano e coperchio. I controlli qui sopra trovano
-solo compenetrazioni; non vedono pareti troppo sottili. Finora gli spessori sono stati controllati a mano solo nei punti
-sospetti (finestrelle dei LED, nicchia della levetta, sedi delle viti, bordo sotto il KCD11): proprio così sono usciti la
-finestrella da 0,04 mm e la fessura da 0,1 mm (righe 10 e 11). Da fare prima della stampa definitiva, su tutte le versioni:
-segnalare ogni punto sotto ~0,8 mm (due perimetri), escluse le pelli volute da 0,4 sopra i LED.
+## Verifica di stampa (spessori e slicer)
+
+**Spessori:** `python3 case/check_spessori.py <pezzo>.stl` taglia ogni pezzo a fette lungo Z, X e Y e segnala pareti sotto
+~0,76 mm (meno di due passate da 0,4) e pelli sotto 0,6 mm (meno di tre strati). Corretti: battute alte dell'ADS1220 portate
+a 1,2 mm; colonne delle viti nella base aperte a C verso la cella (restavano 0,5 mm attorno al foro passante); piastrina delle
+rondelle aperta a U verso la parete (restavano 0,6 mm); nicchia della slitta aperta fino al bordo del coperchio (restava una
+striscia di 0,45 mm). Segnalazioni rimaste, tutte volute o innocue:
+
+| Dove | Cosa | Perché va bene |
+|---|---|---|
+| coperchio, sopra i LED | pelle 0,4 mm | è la finestrella: la luce passa |
+| coperchio, scritte "open-crimp" e "DATA" | tratti sottili tra le lettere | estetica, incise 0,4 mm |
+| base, cima del bordino di centraggio | 0,4 mm sullo smusso d'invito | l'invito per il coperchio |
+| base, attorno alla testa svasata (4 viti) | primo strato largo ~0,5 mm verso l'esterno | la testa sta a filo: avvitare a mano e fermarsi a filo |
+| piano, sotto la SuperMini | rialzo da 0,2 mm (uno strato) | porta le due prese alla stessa quota |
+| piastrina delle rondelle | spessa 0,5 mm | voluto: strati da 0,1 |
+| WH-C06: piano sopra la scanalatura della piattina | 0,5 mm su 3,2 mm di luce | ponte corto, stampabile; verificare lo spessore della piattina vera |
+
+**Slicer:** PrusaSlicer 2.8.1 da riga di comando, impostazioni in `case/stampa/prusaslicer-petg.ini` (strato 0,2, 5 perimetri,
+5 strati sopra/sotto, 20% gyroid, PETG). Corretti: il piano chiedeva supporti dove rialzi e battute passavano sopra i fori delle
+spine e del passaggio dei fili (ora i fori attraversano tutto), sotto la torretta della slitta (sporgeva 0,3 mm dal bordo) e sotto
+il dentino +Y dell'ADS1220 (sporgeva 0,4). Risultato:
+
+| Pezzo | Supporti | Tempo | PETG |
+|---|---|---|---|
+| base | nessuno | ~1 h 40 | ~12,5 g |
+| piano | nessuno (WH-C06: un ponte di 3 mm sulla scanalatura, lo slicer lo stampa anche senza) | ~40–47 min | ~5 g |
+| coperchio | sì, solo dal piatto, organici, dentro | ~2 h – 2 h 20 | ~17–20 g |
+| piastrina rondelle | nessuno, strati da 0,1: esce 0,5 mm (5 strati) | <1 min | <0,1 g |
+
+Stime per una stampante generica: tempi e grammi cambiano con la macchina. La verifica dice che i pezzi si stampano; non dice
+se i giochi da 0,2 mm tornano sulla tua stampante: per quello c'è il pezzo di prova.
 
 ## Revisione del fissaggio
 

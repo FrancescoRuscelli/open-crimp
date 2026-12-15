@@ -66,7 +66,7 @@ foam = 1.0; foam_c = 0.3;            // 0,7 mm a montaggio nominale; verificare 
 // prese USB-C: anche qui spugna. Il soffitto del coperchio è stampato sui supporti (errore 0,2-0,3):
 // i 0,1 mm di precarico della Crimpdeq (coperchio stampato capovolto) qui non sarebbero affidabili.
 ads_so = 3.0;                        // ADS1220 rialzato: sotto passano i fili della cella fino ai pin
-rib_t = ads_so > 4 ? 1.2 : rib;      // battute dell'ADS1220: se alte (ADS rialzato sul filtro) più spesse
+rib_t = 1.2;                         // battute dell'ADS1220: alte 5-9 mm, a 0,8 oscillano in stampa
 sm_boss = 0.2;                       // rialzo sotto la SuperMini: le due prese USB-C alla stessa quota
 
 // --- posizioni componenti ---
@@ -157,7 +157,14 @@ module base_feats() {
 // ================= piano (pezzo a parte, stampato piatto) =================
 cw_hole = [-10.5, 7.5, 7];   // foro per i fili della cella (escono dall'ovale qui sotto)
 usb_tooth = usbc.y;                  // larghezza del dente (la U è larga usbc.y + 0,5)
-module deck() {
+// i fori delle spine attraversano anche rialzi e battute: prima alcuni ci passavano sopra (ponte su un foro, supporti)
+module deck() difference() {
+  deck_raw();
+  translate([cw_hole.x, cw_hole.y, z_l1 - 1]) cylinder(d = cw_hole.z, h = 30);   // foro dei fili della cella libero fino in cima
+  for (p = peg_xy)   translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = 30);
+  for (p = notch_xy) translate([p.x, p.y, z_l1 - 1]) cylinder(d = 2.8, h = 30);
+}
+module deck_raw() {
   difference() {
     translate([0, 0, z_l1]) linear_extrude(deck_t)
       offset(r = Rp - wall - 0.3) square([in_L - 2*(Rp - wall), in_W0 + 2 - 2*(Rp - wall)], center = true);
@@ -176,7 +183,7 @@ module deck() {
     translate([ads_x - gap - rib_t, ads_p.y, 0]) cube([rib_t, ads1220.y - 1, ads_so + ads1220.z + 0.5]);
     // dentini al posto delle pareti (che ora sono più in là): batteria lato -Y, ADS1220 lato +Y
     for (x = [bat_p.x + 11.5, bat_p.x + 24]) translate([x, bat_p.y - gap - rib, 0]) cube([4, rib, pocket_h]);
-    translate([ads_x + 10, ads_p.y + ads1220.y + gap, 0]) cube([6, rib_t, ads_so + ads1220.z + 0.5]);
+    translate([ads_x + 10, ads_p.y + ads1220.y + gap, 0]) cube([6, rib, ads_so + ads1220.z + 0.5]);
     // SuperMini: rialzo e battuta contro la spinta del cavo USB; TP4056: battuta
     translate([sm_p.x, sm_p.y, 0]) cube([supermini.x, supermini.y, sm_boss + 0.01]);
     translate([sm_p.x - gap - rib, sm_p.y, 0]) cube([rib, supermini.y, pocket_h]);
@@ -199,7 +206,7 @@ module deck() {
 module washers() translate([0, 0, plate_top]) difference() {   // rondella doppia: una piastrina con due fori
   intersection() {   // tagliata a filo della parete di testa (prima due anelli larghi 0,6 mm in quel punto)
     hull() for (p = peg_xy) translate([p.x, p.y, 0]) cylinder(d = small_d + 3, h = z_l1 - plate_top);
-    translate([xi0 + 0.2, -50, -1]) cube([100, 100, 10]);
+    translate([peg_xy[0].x - small_d/2 + 1, -50, -1]) cube([100, 100, 10]);   // aperta a U verso la parete: prima restavano 0,6 mm
   }
   for (p = peg_xy) translate([p.x, p.y, -1]) cylinder(d = small_d + 0.4, h = z_l1 - plate_top + 2);
 }
@@ -282,7 +289,10 @@ module screw_pads() for (p = scr_xy) intersection() {
   translate([p.x - boss_len/2 - 4, p.y > 0 ? p.y - 4 : -W/2 - 1, 0]) cube([boss_len + 8, W/2 - abs(p.y) + 5, rb + 0.2]);
   translate([0, 0, 0]) linear_extrude(rb + 0.2) offset(r = Rp) square([L - 2*Rp, W - 2*Rp], center = true);
 }
-module base() difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); screw_pads(); } cuts(); screw_holes(); }
+// colonne delle viti nella base: verso la cella restavano 0,5 mm attorno al foro passante (in stampa una passata sola).
+// Aperte a C da quel lato, sopra la sede della testa: la vite passa soltanto, la chiusura la fa la torretta del coperchio.
+module screw_slots() for (p = scr_xy) translate([p.x - screw[2]/2, p.y > 0 ? p.y - boss_d : p.y, 1.6]) cube([screw[2], boss_d, split]);
+module base() difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); screw_pads(); } cuts(); screw_holes(); screw_slots(); }
 module lid()  difference() { union() { shell(); lid_feats(); } below(); tongue(fit); cuts(); screw_holes(); }
 
 // ================= cella e componenti =================

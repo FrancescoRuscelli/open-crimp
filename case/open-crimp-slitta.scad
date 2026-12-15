@@ -69,7 +69,7 @@ foam = 1.0; foam_c = 0.3;            // 0,7 mm a montaggio nominale; verificare 
 // prese USB-C: anche qui spugna. Il soffitto del coperchio è stampato sui supporti (errore 0,2-0,3):
 // i 0,1 mm di precarico della Crimpdeq (coperchio stampato capovolto) qui non sarebbero affidabili.
 ads_so = 7.0;                        // ADS1220 rialzato: sotto ci sta la basetta del filtro d'ingresso
-rib_t = ads_so > 4 ? 1.2 : rib;      // battute dell'ADS1220: se alte (ADS rialzato sul filtro) più spesse
+rib_t = 1.2;                         // battute dell'ADS1220: alte 5-9 mm, a 0,8 oscillano in stampa
 // filtro d'ingresso come la Crimpdeq V4, su millefori sotto l'ADS1220: 2x 1 kΩ, 10 nF + 2x 1 nF + 2x 22 pF C0G, 10 Ω + 1 µF
 filt = [12.7, 12.7, 1.6]; filt_feet = 1.0; filt_comp = 4.0;   // millefori 5x5 fori, piedini, componenti SMD 1206 (vedi filtro-blueprint.png)
 sm_boss = 0.2;                       // rialzo sotto la SuperMini: le due prese USB-C alla stessa quota
@@ -168,7 +168,16 @@ module base_feats() {
 // ================= piano (pezzo a parte, stampato piatto) =================
 cw_hole = [-10.5, 7.5, 7];   // foro per i fili della cella (escono dall'ovale qui sotto)
 usb_tooth = usbc.y;                  // larghezza del dente (la U è larga usbc.y + 0,5)
-module deck() {
+// i fori delle spine attraversano anche rialzi e battute: prima alcuni ci passavano sopra (ponte su un foro, supporti)
+module deck() difference() {
+  deck_raw();
+  translate([cw_hole.x, cw_hole.y, z_l1 - 1]) cylinder(d = cw_hole.z, h = 30);   // foro dei fili della cella libero fino in cima
+  for (p = peg_xy)   translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = 30);
+  for (p = notch_xy) translate([p.x, p.y, z_l1 - 1]) cylinder(d = 2.8, h = 30);
+}
+module deck_raw() {
+  // sotto la torretta della slitta il piano arriva fino alla sua faccia (prima la torretta sporgeva 0,3 mm nel vuoto)
+  translate([sw_xc - (sw_body.x + 2.3)/2, sw_face - 2, z_l1]) cube([sw_body.x + 2.3, 2, deck_t]);
   difference() {
     translate([0, 0, z_l1]) linear_extrude(deck_t)
       offset(r = Rp - wall - 0.3) square([in_L - 2*(Rp - wall), in_W0 + 2 - 2*(Rp - wall)], center = true);
@@ -187,11 +196,11 @@ module deck() {
     // filtro: piedini agli angoli e due guide sui lati lunghi
     for (x = [0, filt.x - 1.5], y = [0, filt.y - 1.5]) translate([filt_p.x + x, filt_p.y + y, 0]) cube([1.5, 1.5, filt_feet + 0.01]);
     for (y = [-gap - rib, filt.y + gap]) translate([filt_p.x + 2, filt_p.y + y, 0]) cube([filt.x - 4, rib, filt_feet + filt.z + 0.5]);
-    for (x = [-gap - rib, filt.x + gap]) translate([filt_p.x + x, filt_p.y + filt.y/2 - 1, 0]) cube([rib, 2, filt_feet + 0.6*filt.z]);   // fermi in X, bassi: i fili passano sopra
+    for (x = [-gap - rib, filt.x + gap]) translate([filt_p.x + x, filt_p.y + 1, 0]) cube([rib, 2, filt_feet + 0.6*filt.z]);   // fermi in X, bassi, lontani dal foro dei fili
     translate([ads_x - gap - rib_t, ads_p.y, 0]) cube([rib_t, ads1220.y - 1, ads_so + ads1220.z + 0.5]);
     // dentini al posto delle pareti (che ora sono più in là): batteria lato -Y, ADS1220 lato +Y
     for (x = [bat_p.x + 11.5, bat_p.x + 24]) translate([x, bat_p.y - gap - rib, 0]) cube([4, rib, pocket_h]);
-    translate([ads_x + 10, ads_p.y + ads1220.y + gap, 0]) cube([6, rib_t, ads_so + ads1220.z + 0.5]);
+    translate([ads_x + 10, ads_p.y + ads1220.y + gap, 0]) cube([6, rib, ads_so + ads1220.z + 0.5]);
     // ADS1220: battuta +X (prima la faceva il KCD11), sopra il foro dei fili
     translate([ads_x + ads1220.x + gap, ads_p.y + 10, 0]) cube([rib_t, ads1220.y - 10, ads_so + ads1220.z + 0.5]);
     // slitta: torretta con tasca aperta verso la parete e fessura per i pin
@@ -222,7 +231,7 @@ module deck() {
 module washers() translate([0, 0, plate_top]) difference() {   // rondella doppia: una piastrina con due fori
   intersection() {   // tagliata a filo della parete di testa (prima due anelli larghi 0,6 mm in quel punto)
     hull() for (p = peg_xy) translate([p.x, p.y, 0]) cylinder(d = small_d + 3, h = z_l1 - plate_top);
-    translate([xi0 + 0.2, -50, -1]) cube([100, 100, 10]);
+    translate([peg_xy[0].x - small_d/2 + 1, -50, -1]) cube([100, 100, 10]);   // aperta a U verso la parete: prima restavano 0,6 mm
   }
   for (p = peg_xy) translate([p.x, p.y, -1]) cylinder(d = small_d + 0.4, h = z_l1 - plate_top + 2);
 }
@@ -295,7 +304,10 @@ module cuts() {
   // slitta: fessura per la levetta (corsa + lato + gioco) e nicchia sul fianco +Y
   translate([sw_xc - (sw_lever[2] + sw_lever.x + 0.4)/2, in_W/2 - 1.5, sw_lz - (sw_lever.x + 0.4)/2]) cube([sw_lever[2] + sw_lever.x + 0.4, wall + 3, sw_lever.x + 0.4]);
   translate([sw_xc, W/2 - niche.z, sw_lz]) rotate([-90, 0, 0]) linear_extrude(niche.z + 2)
-    hull() for (s = [-1, 1]) translate([s*(niche.x - niche.y)/2, 0]) circle(d = niche.y);
+    hull() {   // aperta in basso fino al bordo del coperchio: sotto la nicchia restavano 0,45 mm di parete
+      for (s = [-1, 1]) translate([s*(niche.x - niche.y)/2, 0]) circle(d = niche.y);
+      translate([-niche.x/2, sw_lz - split + 0.01 - 0.02]) square([niche.x, 0.02]);
+    }
   // LED: foro cieco, chiuso da 0,4 mm di plastica (come Crimpdeq: fuori magnesite e polvere; coperchio chiaro)
   translate([led_xy.x, led_xy.y, H_lo - wall - 1]) cylinder(d = 2.5, h = top_min(led_xy.x, 1.25) - 0.4 - (H_lo - wall - 1));
   // LED di carica del TP4056 (rosso in carica, l'altro a carica finita): lungo il lato di OUT+, a ~9,5 e ~15 mm dalla USB
@@ -316,7 +328,10 @@ module screw_pads() for (p = scr_xy) intersection() {
   translate([p.x - boss_len/2 - 4, p.y > 0 ? p.y - 4 : -W/2 - 1, 0]) cube([boss_len + 8, W/2 - abs(p.y) + 5, rb + 0.2]);
   translate([0, 0, 0]) linear_extrude(rb + 0.2) offset(r = Rp) square([L - 2*Rp, W - 2*Rp], center = true);
 }
-module base() difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); screw_pads(); } cuts(); screw_holes(); }
+// colonne delle viti nella base: verso la cella restavano 0,5 mm attorno al foro passante (in stampa una passata sola).
+// Aperte a C da quel lato, sopra la sede della testa: la vite passa soltanto, la chiusura la fa la torretta del coperchio.
+module screw_slots() for (p = scr_xy) translate([p.x - screw[2]/2, p.y > 0 ? p.y - boss_d : p.y, 1.6]) cube([screw[2], boss_d, split]);
+module base() difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); screw_pads(); } cuts(); screw_holes(); screw_slots(); }
 module lid_only_cuts()   // la levetta entra dal basso mentre il coperchio scende
   translate([sw_xc - (sw_lever[2] + sw_lever.x + 0.4)/2, in_W/2 - 0.5, split - 1]) cube([sw_lever[2] + sw_lever.x + 0.4, wall + 2, sw_lz - split + 1]);
 module lid()  difference() { union() { shell(); lid_feats(); } below(); tongue(fit); cuts(); screw_holes(); lid_only_cuts(); }
