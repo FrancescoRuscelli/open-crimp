@@ -9,7 +9,7 @@ Muove un pezzo alla volta, tenendo fermi gli altri. La ricerca dell'angolo presu
 persista fino a fine corsa. Non simula attrito, elasticità, clip o movimenti combinati.
 
 Uso:   python3 case/check_vincoli.py case/open-crimp.scad [altri .scad]
-Serve: openscad nel PATH, pip install manifold3d numpy
+Serve: openscad nel PATH, pip install manifold3d numpy (es. venv ~/.venvs/open-crimp)
 Esito: traslazioni in mm di gioco; rotazioni in mm di spostamento del punto più lontano quando il pezzo urta.
 "LIBERO" = nessun urto entro 2 mm o 6°. Oltre 0,5 mm (traslazioni) o 1 mm (rotazioni) va corretto, o giustificato in REVISIONE.md.
 """
@@ -47,8 +47,13 @@ def render(scad, out, **defs):
 
 
 def load(stl):
-    txt = Path(stl).read_text()
-    v = np.array(re.findall(r"vertex\s+(\S+)\s+(\S+)\s+(\S+)", txt), dtype=np.float64)
+    data = Path(stl).read_bytes()
+    n = int.from_bytes(data[80:84], "little") if len(data) >= 84 else -1
+    if len(data) == 84 + 50 * n:   # STL binario
+        rec = np.frombuffer(data, dtype=np.dtype([("n", "<3f4"), ("v", "<9f4"), ("a", "<u2")]), count=n, offset=84)
+        v = rec["v"].reshape(-1, 3).astype(np.float64)
+    else:                          # STL testuale
+        v = np.array(re.findall(r"vertex\s+(\S+)\s+(\S+)\s+(\S+)", data.decode()), dtype=np.float64)
     q = np.round(v / 1e-4).astype(np.int64)
     uniq, idx = np.unique(q, axis=0, return_inverse=True)
     tri = idx.reshape(-1, 3).astype(np.uint32)

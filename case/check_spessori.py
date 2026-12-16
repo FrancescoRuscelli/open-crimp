@@ -7,7 +7,7 @@ pareti sotto ~0,76 mm = meno di due passate di un ugello da 0,4. Lungo X e Y con
 sotto 0,6 mm = meno di tre strati da 0,2.
 
 Uso:   python3 case/check_spessori.py file.stl [altri.stl]   (STL esportati con part="base", "deck", "lid", "rondelle")
-Serve: pip install manifold3d numpy
+Serve: pip install manifold3d numpy (es. in un venv: python3 -m venv ~/.venvs/open-crimp)
 Limiti: guarda solo fette piane; spigoli vivi e raccordi danno piccoli residui, filtrati per area (MIN_AREA).
 Le pelli volute (0,4 mm sopra i LED, rondelle da 0,5) compaiono: vanno lette, non corrette.
 """

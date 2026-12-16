@@ -44,8 +44,8 @@ kcd_body  = [13.6, 16, 8.7];         // corpo + terminali dietro il pannello (X,
 kcd_bezel = [15.1, 1.5, 10.5];
 
 // --- scatola ---
-wall = 2; clear = 0.5;
-box_from = 24;                       // dall'estremo cella: 2 mm dal foro Ø16 per il cordino
+wall = 2.5; clear = 0.5;            // pareti 2,5 (prima 2): oggetto da zaino
+box_from = 26 - wall;                // dall'estremo cella: la parete interna resta dov'era; fuori 1,5 mm dal foro Ø16 per il cordino
 in_L = 64;
 in_W0 = cell.y + 2;                  // zona componenti (come prima)
 side_gap = 2;                        // in più per lato: ci stanno le torrette delle viti accanto alla cella
@@ -60,7 +60,7 @@ split  = z_l1;                       // base | coperchio, alla quota del piano: 
                                      // nella base e il bordo del coperchio è continuo (si stampa piatto, senza ponti)
 
 // --- piano e serraggio ---
-deck_t = 1.0; zd = z_l1 + deck_t;    // sopra del piano: qui appoggiano i componenti
+deck_t = 1.5; zd = z_l1 + deck_t;    // piano 1,5 (prima 1: con batteria e spugna si fletteva ~0,6 mm, sopra la cella ci sono 0,5)
 pocket_h = 2.2; rib = 0.8; gap = 0.2; // battute stampate sul piano
 foam = 1.0; foam_c = 0.3;            // 0,7 mm a montaggio nominale; verificare lo spessore sul pezzo reale, non forzare la LiPo
 // prese USB-C: anche qui spugna. Il soffitto del coperchio è stampato sui supporti (errore 0,2-0,3):
@@ -86,11 +86,11 @@ H_hi = bat_p.z + battery.z + foam - foam_c + wall; // gobba: batteria + spugna s
 H_lo = usb_top + foam - foam_c + wall;            // coda: spugna sulle prese USB-C
 x_b  = xi0 + 33.5; wave = 22;        // dove inizia la discesa e quanto è lunga
 rt_hi = 2.5; rt_lo = 4.5; rb = 1.5;  // raggi spigoli sopra (gobba -> coda) e sotto
-Rp = 5; r0 = 3; r1 = 2;              // raggi: pianta, testa -X, coda +X (piccolo: faccia piana per le USB)
+Rp = 5; r0 = 3; r1 = 1.2;              // raggi: pianta, testa -X, coda +X (piccolo: faccia piana per le USB)
 
 // --- viti (come Crimpdeq): 4 autofilettanti M2 a testa svasata, da sotto, nelle torrette del coperchio ---
-screw = [2.0, 1.6, 2.4, 4.0, 10];    // filetto, preforo, foro passante, testa svasata, lunghezza (M2x10)
-boss_d = 3.4; boss_len = 3.6; boss_top = 11;  // torretta allungata lungo la parete: 1,8 mm di plastica attorno al preforo lungo X
+screw = [2.0, 1.6, 2.4, 4.0, 12];    // filetto, preforo, foro passante, testa svasata, lunghezza (M2x12: ~5,5 mm di presa nella torretta)
+boss_d = 4.0; boss_len = 3.6; boss_top = split + 6.5;  // torretta allungata lungo la parete: 1,8 mm di plastica attorno al preforo lungo X
 //         // torretta nel coperchio: dove morde la vite (11 - 5,5 = 5,5 mm)
 scr_xy = [for (x = [-1, 1], y = [-1, 1]) [x*(X1 - Rp - 3), y*(cell.y/2 + 0.9 + boss_d/2)]];  // 0,9 mm dal bordo cella, 0,2 dai componenti
 
@@ -237,7 +237,9 @@ module lid_feats() {
 // incastro sui fianchi dritti: linguetta della base dentro il coperchio, con cordolo a scatto
 tg = [0.8, 2.2]; fit = 0.3;          // bordino di centraggio (come Crimpdeq): niente scatto, tengono le viti
 tg_x = X1 - Rp - 3 - boss_d/2 - 1.5; // si ferma prima delle torrette
-module tongue(e = 0) for (m = [0, 1]) mirror([0, m, 0]) {
+// bordino interrotto sotto il KCD11: lì la parete è assottigliata da dentro per le alette a scatto
+module tongue(e = 0) difference() { tongue_full(e); translate([kcd_x - 1.5, 0, -1]) cube([kcd_cut.x + 3, W, 40]); }
+module tongue_full(e = 0) for (m = [0, 1]) mirror([0, m, 0]) {
   hull() {   // smusso in cima sul lato esterno: invito per il coperchio
     translate([-tg_x, in_W/2 - e, split - 0.01]) cube([2*tg_x, tg.x + 2*e, tg.y - 0.4 + e + 0.01]);
     translate([-tg_x, in_W/2 - e, split - 0.01]) cube([2*tg_x, tg.x - 0.4 + 2*e, tg.y + e + 0.01]);
@@ -269,6 +271,8 @@ module cuts() {
     translate([X1 - wall/2, b[0].y + b[1].y/2, z]) stadium(usbc.y + 0.5, usbc.z + 0.4);
   // KCD11 sul fianco +Y della gobba
   translate([kcd_x, in_W/2 - 1, kcd_z]) cube([kcd_cut.x, wall + 2, kcd_cut.y]);
+  // dietro il foro la parete torna a 2 mm: le alette a scatto del KCD11 sono fatte per pannelli sottili
+  translate([kcd_x - 1.5, in_W/2 - 1, split - 0.01]) cube([kcd_cut.x + 3, 1 + wall - 2, kcd_z + kcd_cut.y + 1 - split]);   // fino al bordo: niente listelli sottili
   // LED: foro cieco, chiuso da 0,4 mm di plastica (come Crimpdeq: fuori magnesite e polvere; coperchio chiaro)
   translate([led_xy.x, led_xy.y, H_lo - wall - 1]) cylinder(d = 2.5, h = top_min(led_xy.x, 1.25) - 0.4 - (H_lo - wall - 1));
   // LED di carica del TP4056 (rosso in carica, l'altro a carica finita): lungo il lato di OUT+, a ~9,5 e ~15 mm dalla USB
@@ -337,7 +341,9 @@ module foams() color("white", 0.7) {   // spugna schiacciata (non nel controllo:
 // --- fili: percorsi principali come tubi (silicone 26 AWG ~1,4; fasci intrecciati più grossi) ---
 wire_d = 1.4;
 module wire(p, d = wire_d) for (i = [0:len(p) - 2]) hull() { translate(p[i]) sphere(d = d, $fn = 12); translate(p[i+1]) sphere(d = d, $fn = 12); }
-module wires() {
+wires_dz = zd - 7;   // percorsi disegnati con il piano a z = 7 (pareti 2, piano 1): seguono il piano
+module wires() translate([0, 0, wires_dz]) wires_raw();
+module wires_raw() {
   color("gold")   wire([[-11, 8, 7.0], [-12, 7, 8.4], [-14, 3.8, 8.6]], 2.5);               // cella -> ADS1220, da sotto (4 fili intrecciati a coppie)
   color("green")  { wire([[-14, 6, 8.4], [-9, 6, 8.4], [-5, 6, 9.5], [4, 4.5, 9.8], [7, 1, 9.5], [12, 1, 9.3], [27, 1, 9.3]], 2.6); // ADS1220 -> SuperMini (7 fili)
                     wire([[14, 1, 9.3], [14, 3, 9.6]]); wire([[27, 1, 9.3], [27, 3, 9.6]]);

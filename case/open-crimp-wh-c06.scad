@@ -51,8 +51,8 @@ sw_lever = [1.5, 3, 2.0];            // levetta: lato, lunghezza (G3 = 3; con G4
 sw_pins = [3, 2.5, 3.7];             // numero, passo, lunghezza
 
 // --- scatola ---
-wall = 2; clear = 0.5;
-box_from = hole_c + hole_d/2 + 2;    // dall'estremo cella: 2 mm dal foro Ø16 per il cordino
+wall = 2.5; clear = 0.5;            // pareti 2,5 (prima 2): oggetto da zaino
+box_from = hole_c + hole_d/2 + 4 - wall;   // dall'estremo cella: parete interna dov'era; fuori 1,5 mm dal foro Ø16
 in_L = 64;
 in_W0 = max(cell.y + 2, 48);         // zona componenti: almeno 48 (batteria 25 + ADS1220 22 + giochi)
 side_gap = 2;                        // in più per lato: ci stanno le torrette delle viti accanto alla cella
@@ -67,7 +67,7 @@ split  = z_l1;                       // base | coperchio, alla quota del piano: 
                                      // nella base e il bordo del coperchio è continuo (si stampa piatto, senza ponti)
 
 // --- piano e serraggio ---
-deck_t = 1.0; zd = z_l1 + deck_t;    // sopra del piano: qui appoggiano i componenti
+deck_t = 1.5; zd = z_l1 + deck_t;    // piano 1,5 (prima 1: con batteria e spugna si fletteva ~0,6 mm, sopra la cella ci sono 0,5)
 pocket_h = 2.2; rib = 0.8; gap = 0.2; // battute stampate sul piano
 foam = 1.0; foam_c = 0.3;            // 0,7 mm a montaggio nominale; verificare lo spessore sul pezzo reale, non forzare la LiPo
 // prese USB-C: anche qui spugna. Il soffitto del coperchio è stampato sui supporti (errore 0,2-0,3):
@@ -100,11 +100,11 @@ H_hi = bat_p.z + battery.z + foam - foam_c + wall; // gobba: batteria + spugna s
 H_lo = usb_top + foam - foam_c + wall;            // coda: spugna sulle prese USB-C
 x_b  = xi0 + 33.5; wave = 22;        // dove inizia la discesa e quanto è lunga
 rt_hi = 4.5; rt_lo = 4.5; rb = 1.5;  // raggi spigoli sopra (gobba -> coda) e sotto
-Rp = 5; r0 = 3; r1 = 2;              // raggi: pianta, testa -X, coda +X (piccolo: faccia piana per le USB)
+Rp = 5; r0 = 3; r1 = 1.2;              // raggi: pianta, testa -X, coda +X (piccolo: faccia piana per le USB)
 
 // --- viti (come Crimpdeq): 4 autofilettanti M2 a testa svasata, da sotto, nelle torrette del coperchio ---
-screw = [2.0, 1.6, 2.4, 4.0, 10];    // filetto, preforo, foro passante, testa svasata, lunghezza (M2x10)
-boss_d = 3.4; boss_len = 3.6; boss_top = 11;  // torretta allungata lungo la parete: 1,8 mm di plastica attorno al preforo lungo X
+screw = [2.0, 1.6, 2.4, 4.0, 12];    // filetto, preforo, foro passante, testa svasata, lunghezza (M2x12: ~5,5 mm di presa nella torretta)
+boss_d = 4.0; boss_len = 3.6; boss_top = split + 6.5;  // torretta allungata lungo la parete: 1,8 mm di plastica attorno al preforo lungo X
 //         // torretta nel coperchio: dove morde la vite (11 - 5,5 = 5,5 mm)
 scr_xy = [for (x = [-1, 1], y = [-1, 1]) [x*(X1 - Rp - 3), y*(in_W0/2 - 0.1 + boss_d/2)]];  // 0,2 dai componenti, oltre il bordo cella
 

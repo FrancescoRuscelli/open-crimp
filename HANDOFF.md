@@ -27,7 +27,7 @@ Dinamometro Bluetooth per arrampicata, fai-da-te, basato su [Crimpdeq](https://b
 | LiPo 102530 3.7 V 700 mAh ×2 | [Amazon B0DPRWP48D](https://www.amazon.it/dp/B0DPRWP48D) | comprato |
 | Interruttore KCD11 2 pin 10×15 mm ×12 | [Amazon B0GT1DY4MY](https://www.amazon.it/dp/B0GT1DY4MY) | comprato |
 | Modulo ADS1220 ×3 (variante **ADS1220**, non ADS1120) | [AliExpress 1005013069925333](https://it.aliexpress.com/item/1005013069925333.html) | comprato |
-| Viti M2×10 autofilettanti a testa svasata ×4 (per plastica) | qualsiasi | **da comprare** |
+| Viti M2×12 autofilettanti a testa svasata ×4 (per plastica) | qualsiasi | **da comprare** |
 | Spugna morbida adesiva 1 mm (poliuretano/neoprene morbido) | qualsiasi | **da comprare** |
 | Diodo Schottky 1N5817/1N5819 | es. [Amazon B089P1TKNV](https://www.amazon.it/dp/B089P1TKNV) | **da comprare** |
 | Filtro ingresso ADC come la V4, **SMD 1206**: 2× 1 kΩ, 1× 10 Ω, **C0G/NP0** 1× 10 nF, 2× 1 nF, 2× 22 pF, più 1× 1 µF (X7R/X5R ≥10 V); millefori 5×5 fori | qualsiasi assortimento 1206 (verificare C0G) | dopo la prova del rumore; disegno [case/filtro-blueprint.png](case/filtro-blueprint.png) |
@@ -187,7 +187,7 @@ gauge), con le estremità forate che escono fuori.
 
 **Revisione, controlli, ordine di montaggio e alternative: [case/REVISIONE.md](case/REVISIONE.md).**
 
-**Proposta sottile**: `case/open-crimp-sottile.scad` (slitta + LiPo 602535 da 6 mm, 500 mAh): 71 × 56 × 15,7 → 14,2 mm, quasi
+**Proposta sottile**: `case/open-crimp-sottile.scad` (slitta + LiPo 602535 da 6 mm, 500 mAh): 72 × 57 × 17,2 → 15,7 mm, quasi
 piatta; niente posto per il filtro (se la prova del rumore lo richiede, usare la versione slitta). Vedi REVISIONE.md.
 
 Variante con interruttore a slitta al posto del KCD11: `case/open-crimp-slitta.scad` (SS12D00G3, levetta 3 mm, Amazon.it
@@ -197,7 +197,7 @@ Stesse misure esterne.
 
 ![Scatola a onda sulla cella](case/open-crimp.png) ![Disposizione interna](case/open-crimp-dentro.png)
 
-- **68 × 56 mm**, a **onda**: 19,7 mm sopra batteria + KCD11, scende con una curva a S fino a 14,2 mm nella coda.
+- **69 × 57 mm**, a **onda**: 21,2 mm sopra batteria + KCD11, scende con una curva a S fino a 15,7 mm nella coda. Pareti 2,5 mm, piano 1,5 mm.
   Spigoli superiori più stretti sulla gobba (2,5 mm, serve il fianco dritto per il KCD11) e più morbidi in coda (4,5 mm).
 - Pianta, da -X (lato fori Ø6) a +X: nella gobba batteria (fianco -Y), ADS1220 (+Y, all'estremo, sopra l'uscita dei fili
   della cella) e KCD11 (+Y, in mezzo); in coda TP4056 (-Y) e SuperMini (+Y), **le due USB-C sulla faccia di coda**.
@@ -205,7 +205,7 @@ Stesse misure esterne.
 
 - Fissata alla cella **solo dal lato -X**: perni nei fori Ø6 + passaggio stretto (0,2 mm). Lato +X passaggio largo:
   la zona che flette resta libera.
-- Pezzi stampati: **base** (fondo + perni + bordino di centraggio), **coperchio** chiuso da **4 viti M2×10 autofilettanti a testa
+- Pezzi stampati: **base** (fondo + perni + bordino di centraggio), **coperchio** chiuso da **4 viti M2×12 autofilettanti a testa
   svasata** da sotto (come Crimpdeq; torrette allungate accanto alla cella), **piano** da 1 mm sopra la cella (su perni nei fori Ø6 e
   colonnine nelle tacche, che non toccano la piastra) e **una piastrina a due fori** da 0,5 mm nominali (`part="rondelle"`),
   fra cella e piano, solo sul lato fisso. La giunzione del guscio è alla quota del piano. Le aperture USB e della levetta
@@ -285,7 +285,7 @@ scheda WH-C06S V10): **rosso E+, nero E−, bianco S−, blu/verde S+**.
 
 Scatola: `case/open-crimp-wh-c06.scad`, bozza derivata dalla versione slitta: perni nei fori piccoli, **listelli nei tagli**
 (2,6 mm in tagli da 5), piano sopra la cella (resina a filo: `res_top`, `res_bot` = 0), scanalatura sotto il piano per la
-piattina dei fili della cella. 68 × 56 mm, alta 20,7 → 15,2 (1 mm più della gru: piastra da 4). Semicerchi non usati: al lato fisso doppione dei perni, al lato
+piattina dei fili della cella. 69 × 57 mm, alta 22,2 → 16,7 (1 mm più della gru: piastra da 4). Semicerchi non usati: al lato fisso doppione dei perni, al lato
 libero fuori dalla scatola (e fissarli bloccherebbe la piastra ai due lati della zona che flette). Controlli vuoti.
 
 Verifica: progetto MakerWorld 1463876 (scatola 58,5 × 94 × 28 che tiene l'elettronica WH-C06). Dal suo STL: perni Ø5,5 nei fori piccoli

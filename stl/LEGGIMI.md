@@ -15,8 +15,15 @@ Se modifichi un `.scad`, riesportali (in cima al file `part = "..."`, F6, *File 
 | `*-prova.stl` | pezzi di prova (coda con le USB, interruttore) | come il pezzo vero | **stampa questo per primo**, in PLA |
 | `*-base.stl` | fondo con perni e viti | no | |
 | `*-deck.stl` | piano interno con le tasche | no | |
-| `*-rondelle.stl` | piastrina a due fori | no | **strati da 0,1 mm** |
+| `*-rondelle.stl` | piastrina a due fori | no | strati da 0,127 o 0,254 (F170) |
 | `*-lid.stl` | coperchio | sì, solo dal piatto, dentro (organici) | apertura sul piatto |
 
-Impostazioni: `case/stampa/prusaslicer-petg.ini` (strato 0,2, 5 perimetri, 5 strati sopra/sotto, 20% riempimento).
-PETG per il definitivo, coperchio di colore chiaro per vedere i LED.
+**Stratasys F170 (GrabCAD Print):** ABS-M30 o ASA, riempimento Solid, supporti QSR (solubili).
+
+| Pezzo | Strato |
+|---|---|
+| prova, base, piano | 0,254 |
+| coperchio (chiaro, per vedere i LED) | 0,178 o 0,127 |
+| piastrina rondelle | 0,127 o 0,254 |
+
+Viti: 4 × M2×12 autofilettanti a testa svasata. Altre stampanti: `case/stampa/prusaslicer-petg.ini` (verifica fatta con PrusaSlicer).

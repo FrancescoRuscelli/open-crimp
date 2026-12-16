@@ -18,7 +18,7 @@ KCD11 ×12, bilancia gru 300 kg. Ti avanzano pezzi: usane uno di scarto per fare
 |---|---|
 | Diodo Schottky **1N5819** (va bene 1N5817) | fase C: blocca i 5 V dell'USB verso la batteria |
 | Resistenza SMD **3,3 kΩ** 0603 o 0805 (3 kΩ va bene uguale) | fase C: abbassa la corrente di carica |
-| 4 viti **M2×10 autofilettanti a testa svasata** | fase D |
+| 4 viti **M2×12 autofilettanti a testa svasata** | fase D |
 | Spugna morbida adesiva **1 mm** (poliuretano o neoprene morbido) | fase D |
 | Filo in silicone **26 AWG**: rosso, nero e almeno un altro colore | tutto |
 | Guaina termorestringente 1,5–2 mm, stagno con flussante | tutto |
@@ -38,7 +38,7 @@ In `case/open-crimp.scad` cambia `part = "...";`, premi F6, esporta STL (dettagl
 
 1. `prova`: pezzetto di prova (coda con le due USB-C e finestra del KCD11). PLA va bene.
 2. `deck`: il **piano**. Stampalo presto: ci appoggi le schede e tagli i fili alla lunghezza giusta.
-3. `base`, `rondelle` (una piastrina con due fori), `lid` (coperchio). PETG per il definitivo. Stampa la **piastrina con strati da 0,1 mm**: è spessa 0,5 mm e con strati
+3. `base`, `rondelle` (una piastrina con due fori), `lid` (coperchio). ABS-M30 o ASA sulla Stratasys F170 (PETG su una stampante normale). Stampa la **piastrina con strati da 0,127 o 0,254 mm**: è spessa 0,5 mm e con strati
    da 0,2 lo slicer le farebbe da 0,4 o 0,6.
 
 ✓ Sul pezzo di prova entrano USB-C delle schede vere e KCD11, senza forzare.
