@@ -1,7 +1,9 @@
 # Montaggio del prototipo, pezzo per pezzo
 
 Versione: cella della **bilancia gru 300 kg**, scatola `case/open-crimp.scad` (interruttore **KCD11**), firmware Crimpdeq **v4.x**.
-**Hai la piastra marcata BX e il KCD11 a bilanciere?** Usa [il kit BX + KCD11](stl/open-crimp-bx-kcd11/), non gli STL standard o quelli della slitta. La base BX e la piastrina BX da **3 mm** sono comuni; **deck e coperchio** sono specifici. Servono 4 viti svasate **M2×14**. Prova a secco, senza batteria: il bilanciere deve scattare senza forzare e il piano non deve premere su resina o fili.
+**Hai la piastra marcata BX?** [Scegli fra i due progetti BX](README.md): [linguetta a slitta SS12D00G3](stl/open-crimp-wh-c06/) oppure bilanciere.
+
+**Per il KCD11 a bilanciere:** Usa [il kit BX + KCD11](stl/open-crimp-bx-kcd11/), non gli STL standard o quelli della slitta. La base BX e la piastrina BX da **3 mm** sono comuni; **deck e coperchio** sono specifici. Servono 4 viti svasate **M2×14**. Prova a secco, senza batteria: il bilanciere deve scattare senza forzare e il piano non deve premere su resina o fili.
 
 Quattro fasi: **A** preparazione · **B** prova al banco, solo USB · **C** batteria · **D** scatola · poi **E** calibrazione.
 

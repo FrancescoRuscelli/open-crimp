@@ -6,10 +6,15 @@ Se modifichi un `.scad`, riesportali (in cima al file `part = "..."`, F6, *File 
 | Cartella | Versione |
 |---|---|
 | [`open-crimp-bx-kcd11/`](open-crimp-bx-kcd11/) | **BX + KCD11 a bilanciere**, senza filtro. Base e piastrina da 3 mm identiche alla WH-C06; deck e lid dedicati. |
+| [`open-crimp-wh-c06/`](open-crimp-wh-c06/) | **BX + linguetta a slitta SS12D00G3**, filtro opzionale. Base e piastrina comuni al kit BX + KCD11. [Foto quotata](../case/cella-wh-c06-quote.png). |
+
+**Altri modelli: non per la piastra BX.**
+
+| Cartella | Versione |
+|---|---|
 | `open-crimp/` | cella gru 300 kg, interruttore KCD11 |
 | `open-crimp-slitta/` | cella gru, interruttore a slitta, posto per il filtro |
 | `open-crimp-sottile/` | cella gru, slitta, LiPo 602535 da 6 mm (scatola più bassa) |
-| `open-crimp-wh-c06/` | **Prototipo BX**, slitta: base e piastrina `rondelle` da 3 mm nuove; vecchi deck e lid **WH-C06** compatibili in CAD. [Foto quotata](../case/cella-wh-c06-quote.png). |
 
 | File | Pezzo | Supporti | Note |
 |---|---|---|---|
