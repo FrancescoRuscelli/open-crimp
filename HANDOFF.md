@@ -278,10 +278,12 @@ scheda WH-C06S V10): **rosso E+, nero E−, bianco S−, blu/verde S+**.
 |---|---|
 | Piastra | 133 mm punta–punta; 125,3 mm lungo il fianco; larghezza 45,0; solo metallo 4 mm |
 | Fori grandi | Diametri e posizioni da riconfermare sul pezzo; non ricavare le distanze dalle punte per differenza assumendo simmetria. |
-| Fori piccoli (viti) | Ø6,2; 18,82 tra i bordi interni → circa 25,02 tra i centri (dal disegno a mano). |
-| Rientranze | Presenti sui due fianchi. Nello schizzo: 7,7 mm di apertura della tacca inferiore sinistra; le altre non sono necessariamente identiche. |
-| Tagli | Da fianchi opposti. Primo taglio a 45,66 dallo spigolo, largo 6; tra i tagli 22,22; profondità del secondo 24,5. Non assumere simmetria. |
+| Fori piccoli (viti) | Ø6,2; esterno–esterno 31,2; interno–interno 18,82 → interasse 25,01 (media delle due quote). Dal bordo del foro più vicino al primo taglio: 14,5. |
+| Rientranze | Mezzifori Ø7,7. Sul fianco del primo taglio: spigolo sinistro → mezzoforo 18,84; mezzoforo → primo taglio 19,3; primo taglio → mezzoforo destro 45,47. Sul fianco opposto: mezzoforo sinistro → secondo taglio 47,3; secondo taglio → mezzoforo destro 17,5; mezzoforo destro → spigolo destro 20,93. Distanze tra i bordi più vicini. |
+| Tagli | Da fianchi opposti. Bordo vicino del primo taglio a 45,66 dallo spigolo (non dalla punta). Entrambi larghi 6 e profondi 24,5 fino al punto estremo; tra i bordi più vicini 22,22. |
 | Resina | Bianco lato fili: sporge **almeno 1,5 mm** dal metallo. Altezza massima e sporgenza sul retro da verificare. |
+
+**Verifica quote (mm):** 18,84 + 7,7 + 19,3 = 45,84, contro 45,66 diretti. Se gli spigoli sinistri sono allineati, il bordo destro del secondo taglio è a 79,88 da sinistra (45,66 + 6 + 22,22 + 6). Fino allo spigolo destro restano 45,42 su 125,3, mentre 17,5 + 7,7 + 20,93 = 46,13. Verificare direttamente quest’ultima distanza sul fianco del secondo taglio; non compensare a media nel CAD.
 
 **Non stampare per questa BX.** Quanto segue descrive il vecchio CAD e non le misure del pezzo: `case/open-crimp-wh-c06.scad`, bozza derivata dalla versione slitta: perni nei fori piccoli, **listelli nei tagli**
 (2,6 mm in tagli da 5), piano sopra la cella (resina a filo: `res_top`, `res_bot` = 0), scanalatura sotto il piano per la
