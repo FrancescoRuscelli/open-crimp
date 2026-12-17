@@ -8,7 +8,7 @@ Se modifichi un `.scad`, riesportali (in cima al file `part = "..."`, F6, *File 
 | `open-crimp/` | cella gru 300 kg, interruttore KCD11 |
 | `open-crimp-slitta/` | cella gru, interruttore a slitta, posto per il filtro |
 | `open-crimp-sottile/` | cella gru, slitta, LiPo 602535 da 6 mm (scatola più bassa) |
-| `open-crimp-wh-c06/` | **Non stampare per la BX fotografata**: il CAD presume resina a filo. [Quote aggiornate](../case/cella-wh-c06-quote.svg); STL non aggiornati. |
+| `open-crimp-wh-c06/` | **Prototipo BX**, slitta: base e piastrina `rondelle` da 3 mm nuove; vecchi deck e lid **WH-C06** compatibili in CAD. [Foto quotata](../case/cella-wh-c06-quote.png). |
 
 | File | Pezzo | Supporti | Note |
 |---|---|---|---|
@@ -26,4 +26,6 @@ Se modifichi un `.scad`, riesportali (in cima al file `part = "..."`, F6, *File 
 | coperchio (chiaro, per vedere i LED) | 0,178 o 0,127 |
 | piastrina rondelle | 0,127 o 0,254 |
 
-Viti: 4 × M2×12 autofilettanti a testa svasata. Altre stampanti: `case/stampa/prusaslicer-petg.ini` (verifica fatta con PrusaSlicer).
+**Solo BX:** non usare la vecchia piastrina da 0,5 mm. Misurare il punto più alto della resina con i fili: massimo 2,5 mm sopra il metallo per lasciare 0,5 mm sotto il piano. Verificare a secco, senza serrare se tocca. Viti BX: 4 × M2×14 autofilettanti a testa svasata.
+
+Altre versioni: 4 × M2×12 autofilettanti a testa svasata. Altre stampanti: `case/stampa/prusaslicer-petg.ini` (verifica fatta con PrusaSlicer).

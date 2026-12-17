@@ -58,19 +58,19 @@
 <path d="M693 534L829 534" stroke="white" stroke-width="4" fill="none"/><path d="M693 534L829 534" stroke="#004c71" stroke-width="2" fill="none"/>
 <path d="M690 538L696 530" stroke="white" stroke-width="4" fill="none"/><path d="M690 538L696 530" stroke="#004c71" stroke-width="2" fill="none"/>
 <path d="M826 538L832 530" stroke="white" stroke-width="4" fill="none"/><path d="M826 538L832 530" stroke="#004c71" stroke-width="2" fill="none"/>
-<rect x="735.3" y="513" width="51.4" height="21" rx="4" fill="white"/><text x="761.0" y="529" text-anchor="middle" font-size="18" font-weight="bold" fill="#004c71">17,5</text>
+<rect x="729.0" y="513" width="64.0" height="21" rx="4" fill="white"/><text x="761.0" y="529" text-anchor="middle" font-size="18" font-weight="bold" fill="#004c71">17,57</text>
 <path d="M890 495L890 539" stroke="white" stroke-width="2.9" fill="none"/><path d="M890 495L890 539" stroke="#004c71" stroke-width="0.9" fill="none"/>
 <path d="M1048 495L1048 539" stroke="white" stroke-width="2.9" fill="none"/><path d="M1048 495L1048 539" stroke="#004c71" stroke-width="0.9" fill="none"/>
 <path d="M890 534L1048 534" stroke="white" stroke-width="4" fill="none"/><path d="M890 534L1048 534" stroke="#004c71" stroke-width="2" fill="none"/>
 <path d="M887 538L893 530" stroke="white" stroke-width="4" fill="none"/><path d="M887 538L893 530" stroke="#004c71" stroke-width="2" fill="none"/>
 <path d="M1045 538L1051 530" stroke="white" stroke-width="4" fill="none"/><path d="M1045 538L1051 530" stroke="#004c71" stroke-width="2" fill="none"/>
-<rect x="937.0" y="513" width="64.0" height="21" rx="4" fill="white"/><text x="969.0" y="529" text-anchor="middle" font-size="18" font-weight="bold" fill="#004c71">20,93</text>
+<rect x="943.3" y="513" width="51.4" height="21" rx="4" fill="white"/><text x="969.0" y="529" text-anchor="middle" font-size="18" font-weight="bold" fill="#004c71">20,8</text>
 <path d="M693 495L693 616" stroke="white" stroke-width="2.9" fill="none"/><path d="M693 495L693 616" stroke="#006345" stroke-width="0.9" fill="none"/>
 <path d="M1048 495L1048 616" stroke="white" stroke-width="2.9" fill="none"/><path d="M1048 495L1048 616" stroke="#006345" stroke-width="0.9" fill="none"/>
 <path d="M693 611L1048 611" stroke="white" stroke-width="4" fill="none"/><path d="M693 611L1048 611" stroke="#006345" stroke-width="2" fill="none"/>
 <path d="M690 615L696 607" stroke="white" stroke-width="4" fill="none"/><path d="M690 615L696 607" stroke="#006345" stroke-width="2" fill="none"/>
 <path d="M1045 615L1051 607" stroke="white" stroke-width="4" fill="none"/><path d="M1045 615L1051 607" stroke="#006345" stroke-width="2" fill="none"/>
-<rect x="790.0" y="590" width="161.0" height="21" rx="4" fill="white"/><text x="870.5" y="606" text-anchor="middle" font-size="18" font-weight="bold" fill="#006345">45,7 · misurata</text>
+<rect x="777.3" y="590" width="186.4" height="21" rx="4" fill="white"/><text x="870.5" y="606" text-anchor="middle" font-size="18" font-weight="bold" fill="#006345">45,7 · precedente</text>
 </g>
 <text x="25" y="741" font-weight="bold" font-size="23" fill="#18384a">Dettaglio · tagli e fori piccoli</text>
 <g transform="translate(10 648)"><use xlink:href="#foto"/>
@@ -155,5 +155,12 @@
 <path d="M567 1304L573 1298" stroke="white" stroke-width="4" fill="none"/><path d="M567 1304L573 1298" stroke="#944400" stroke-width="2" fill="none"/>
 <path d="M567 1316L573 1310" stroke="white" stroke-width="4" fill="none"/><path d="M567 1316L573 1310" stroke="#944400" stroke-width="2" fill="none"/>
 <rect x="571.5" y="1296.0" width="136.3" height="21" rx="4" fill="white"/><text x="639.640625" y="1312.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#944400">≥1,5 · resina</text>
-<text x="25" y="1391" font-size="16" fill="#263a44">45,7 mm è la misura diretta. Le quote parziali sono riportate come rilevate, senza forzarne la somma.</text>
+<rect x="430" y="1345" width="85" height="4" fill="#fff3ce" stroke="#806629"/>
+<path d="M515 1345L569 1345" stroke="white" stroke-width="2.9" fill="none"/><path d="M515 1345L569 1345" stroke="#944400" stroke-width="0.9" fill="none"/>
+<path d="M515 1349L569 1349" stroke="white" stroke-width="2.9" fill="none"/><path d="M515 1349L569 1349" stroke="#944400" stroke-width="0.9" fill="none"/>
+<path d="M565 1345L565 1349" stroke="white" stroke-width="4" fill="none"/><path d="M565 1345L565 1349" stroke="#944400" stroke-width="2" fill="none"/>
+<path d="M562 1348L568 1342" stroke="white" stroke-width="4" fill="none"/><path d="M562 1348L568 1342" stroke="#944400" stroke-width="2" fill="none"/>
+<path d="M562 1352L568 1346" stroke="white" stroke-width="4" fill="none"/><path d="M562 1352L568 1346" stroke="#944400" stroke-width="2" fill="none"/>
+<rect x="566.5" y="1336.0" width="180.1" height="21" rx="4" fill="white"/><text x="656.5625" y="1352.0" text-anchor="middle" font-size="18" font-weight="bold" fill="#944400">0,5 · resina sotto</text>
+<text x="25" y="1391" font-size="16" fill="#263a44">Quota 46 mm: riferimento da confermare. Non usata per collocare perni o tagli.</text>
 </g></svg>

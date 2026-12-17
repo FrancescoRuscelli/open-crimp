@@ -1,13 +1,13 @@
 // open-crimp — BOZZA per la SECONDA bilancia: cella WH-C06 "BX" (vedi cella-wh-c06-quote.svg).
 // Derivata da open-crimp-slitta.scad: stessi componenti, slitta, filtro, piano e viti; cambia solo il contatto con la cella.
-// Resina a filo (res_top, res_bot = 0): se risultasse in rilievo, alzare quei due valori.
+// Base BX: altezza riservata lato fili 2,5 mm (non una misura); verificare il massimo reale prima di chiudere.
 // Slitta su una torretta del piano, levetta in una nicchia sul fianco +Y, punta a filo della superficie.
 // Unità mm. X lungo la cella (-X = lato fori Ø6, dove la scatola si aggancia), Y traverso, Z alto.
 // Forma a onda: alta sopra batteria + KCD11, scende morbida verso la coda con le due USB-C.
 // Fissata alla cella solo dal lato -X (perni nei fori Ø6 + passaggio stretto): la zona che flette resta libera.
 //
 // Fissaggio dei componenti come la Crimpdeq (nessun adesivo, nessun contatto con la cella):
-// - un PIANO (vassoio da 1 mm, pezzo a parte) sta 0,5 mm sopra la cella, appoggiato su perni della base che
+// - un PIANO (vassoio da 1,5 mm, pezzo a parte) sta 3 mm sopra il metallo, appoggiato su perni della base che
 //   passano dai fori Ø6 e dalle tacche senza toccare la piastra, e su due bordini lungo le pareti;
 // - i componenti stanno in tasche del piano (battute stampate, anche contro la spinta del cavo USB);
 // - il coperchio li stringe dall'alto: spugna da 1 mm su batteria e ADS1220, 0,1 mm sulle prese USB-C.
@@ -30,13 +30,17 @@ usb_label_size = 2.2;               // piccolini
 $fn = 32;
 
 // --- cella WH-C06 "BX" (misurata, verificata col modello MakerWorld) ---
-cell    = [132, 45, 4];              // lunghezza al centro: gli estremi sono bombati (124 sui fianchi)
-cell_sag = 4;                        // bombatura degli estremi
-hole_d  = 16;  hole_c = 15;          // fori per il cordino: centro dalla punta
-small_d = 6;   small_c = [31, 45/2 - 12.6]; // fori dei perni: dalla punta, dal fianco (25,2 tra i centri)
-side_notch = [25, 27, 6];            // rientranze sui fianchi: centri dalla punta (due estremi), diametro
-slot_c = [52.5, 79.5]; slot = [5, 23]; // tagli: centri dalla punta, larghezza, profondità; il primo da +Y, il secondo da -Y
-res_top = 0; res_bot = 0;            // resina sopra/sotto: a filo (come sulla cella gru)
+cell = [133, 45, 4]; flank = 125.3;
+cell_sag = (cell.x - flank)/2;       // simmetria delle bombature solo per la vista
+hole_d = 16; hole_c = 15;            // fori grandi ancora indicativi
+slot = [6, 24.5]; t1 = cell_sag + 45.66;
+slot_c = [t1 + slot.x/2, t1 + 1.5*slot.x + 22.22]; // dal primo taglio e dal ponte, non dalle tacche esterne
+small_d = 6.2; small_pitch = (31.2 + 18.82)/2;
+small_c = [t1 - 14.5 - small_d/2, (cell.y - small_pitch)/2];
+half_d = 7.7;                        // coordinate solo per la vista: la base non usa i mezzifori
+notch_left = [cell_sag + 18.84 + half_d/2, slot_c[1] - slot.x/2 - 47.3 - half_d/2];
+notch_right = [slot_c[0] + slot.x/2 + 45.47 + half_d/2, cell.x - cell_sag - 20.8 - half_d/2];
+res_top = 2.5; res_bot = 0.5;        // sopra: inviluppo di progetto, misurati almeno 1,5; sotto: misurati 0,5
 res_top_xy = [57, 34, 22]; res_bot_xy = [66, 12, 12]; // centro dalla punta, lungo, largo (stime)
 
 // --- componenti (inserzioni e disegni quotati, vedi HANDOFF "Misure componenti") ---
@@ -52,7 +56,7 @@ sw_pins = [3, 2.5, 3.7];             // numero, passo, lunghezza
 
 // --- scatola ---
 wall = 2.5; clear = 0.5;            // pareti 2,5 (prima 2): oggetto da zaino
-box_from = hole_c + hole_d/2 + 4 - wall;   // dall'estremo cella: parete interna dov'era; fuori 1,5 mm dal foro Ø16
+box_from = small_c.x - 6.5;          // conserva l'asse X delle spine del vecchio deck rispetto alla scocca
 in_L = 64;
 in_W0 = max(cell.y + 2, 48);         // zona componenti: almeno 48 (batteria 25 + ADS1220 22 + giochi)
 side_gap = 2;                        // in più per lato: ci stanno le torrette delle viti accanto alla cella
@@ -103,9 +107,9 @@ rt_hi = 4.5; rt_lo = 4.5; rb = 1.5;  // raggi spigoli sopra (gobba -> coda) e so
 Rp = 5; r0 = 3; r1 = 1.2;              // raggi: pianta, testa -X, coda +X (piccolo: faccia piana per le USB)
 
 // --- viti (come Crimpdeq): 4 autofilettanti M2 a testa svasata, da sotto, nelle torrette del coperchio ---
-screw = [2.0, 1.6, 2.4, 4.0, 12];    // filetto, preforo, foro passante, testa svasata, lunghezza (M2x12: ~5,5 mm di presa nella torretta)
+screw = [2.0, 1.6, 2.4, 4.0, 14];    // BX: M2x14 svasata, 3,5 mm di presa a split=10,5
 boss_d = 4.0; boss_len = 3.6; boss_top = split + 6.5;  // torretta allungata lungo la parete: 1,8 mm di plastica attorno al preforo lungo X
-//         // torretta nel coperchio: dove morde la vite (11 - 5,5 = 5,5 mm)
+assert(screw[4] >= split + 3 && screw[4] <= boss_top - 0.8 - 0.5, "Lunghezza vite BX: presa insufficiente o fine foro");
 scr_xy = [for (x = [-1, 1], y = [-1, 1]) [x*(X1 - Rp - 3), y*(in_W0/2 - 0.1 + boss_d/2)]];  // 0,2 dai componenti, oltre il bordo cella
 
 assert(sm_p.z + supermini.z + usbc.z == usb_top, "prese USB-C a quote diverse");
@@ -149,14 +153,16 @@ assert(sw_face + sw_lever.y >= W/2 - 0.2 && sw_face + sw_lever.y <= W/2 + 0.2, "
 
 // ================= base: perni, colonnine, bordini (tutto cresce verso l'alto: stampa senza supporti) =================
 peg_xy   = [for (s = [-1, 1]) [cx0 + small_c.x, s*(cell.y/2 - small_c.y)]];
-slot_bar = [2.6, 6];                 // listelli nei tagli: larghi 2,6 in tagli da 5 (1,2 per lato), lunghi 6
+deck_xy = [for (s = [-1, 1]) [X0 + 6.5, s*12.6]]; // interfaccia del deck WH-C06 esistente
+assert(abs(cx0 + small_c.x - deck_xy[0].x) < 0.001 && abs(small_pitch/2 - abs(deck_xy[0].y)) < 0.11, "Disallineamento spine deck BX");
+slot_bar = [2.6, 6];                 // gioco nominale 1,7 per lato nei tagli da 6
 notch_xy = [for (i = [0, 1], y = [12, 18.5]) [cx0 + slot_c[i], (i == 0 ? 1 : -1)*y]];  // due per taglio, verso il lato aperto (fuori dalla resina)
 module base_feats() {
   for (p = peg_xy) translate([p.x, p.y, wall - 0.01]) {
     cylinder(d = small_d + 3, h = z_cell - wall + 0.01);       // spalla: regge la cella
     cylinder(d = small_d - 0.3, h = z_l1 - 0.3 - wall);         // perno nel foro Ø6 (si ferma sotto il piano)
-    cylinder(d = 3, h = zd - wall - 0.05);                     // spina che centra il piano
   }
+  for (p = deck_xy) translate([p.x, p.y, wall - 0.01]) cylinder(d = 3, h = zd - wall - 0.05);
   for (p = notch_xy) translate([p.x - slot_bar.x/2, p.y - slot_bar.y/2, wall - 0.01])   // listelli nei tagli: non toccano la piastra
     cube([slot_bar.x, slot_bar.y, z_l1 - wall + 0.01]);
   // bordini sotto il piano: smusso a 45° sotto (si stampano senza supporti), a 1 mm dal bordo della cella
@@ -177,7 +183,7 @@ usb_tooth = usbc.y;                  // larghezza del dente (la U è larga usbc.
 module deck() difference() {
   deck_raw();
   translate([cw_hole.x, cw_hole.y, z_l1 - 1]) cylinder(d = cw_hole.z, h = 30);   // foro dei fili della cella libero fino in cima
-  for (p = peg_xy)   translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = 30);
+  for (p = deck_xy)  translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = 30);
 }
 module deck_raw() {
   // sotto la torretta della slitta il piano arriva fino alla sua faccia (prima la torretta sporgeva 0,3 mm nel vuoto)
@@ -186,7 +192,7 @@ module deck_raw() {
     translate([0, 0, z_l1]) linear_extrude(deck_t)
       offset(r = Rp - wall - 0.3) square([in_L - 2*(Rp - wall), in_W0 + 2 - 2*(Rp - wall)], center = true);
     for (p = scr_xy) hull() for (dx = [-boss_len/2, boss_len/2]) translate([p.x + dx, p.y, z_l1 - 1]) cylinder(d = boss_d + 1.6, h = deck_t + 2);   // giro attorno alle viti
-    for (p = peg_xy)   translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = deck_t + 2);
+    for (p = deck_xy)  translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = deck_t + 2);
     translate([cw_hole.x, cw_hole.y, z_l1 - 1]) cylinder(d = cw_hole.z, h = deck_t + 2);
     // scanalatura sotto il piano per la piattina dei fili della cella: escono dalla resina sul lato -Y (foto della WH-C06 aperta),
     // attraversano sotto il piano prima del primo taglio e salgono dal foro accanto all'ADS1220 (lato +Y)
@@ -348,14 +354,15 @@ module lid()  difference() { union() { shell(); lid_feats(); } below(); tongue(f
 cell_R = (pow(cell.y/2, 2) + pow(cell_sag, 2))/(2*cell_sag);   // raggio della bombatura
 module plate() translate([cx0, 0, z_cell]) {
   color("silver") difference() {
-    intersection() {   // estremi bombati
-      translate([0, -cell.y/2, 0]) cube(cell);
-      translate([cell_R, 0, -1]) cylinder(r = cell_R, h = cell.z + 2, $fn = 180);
-      translate([cell.x - cell_R, 0, -1]) cylinder(r = cell_R, h = cell.z + 2, $fn = 180);
+    hull() {   // due calotte, non l'intersezione dei cerchi (tagliava anche le punte)
+      for (x = [cell_R, cell.x-cell_R]) intersection() {
+        translate([x, 0, 0]) cylinder(r = cell_R, h = cell.z, $fn = 360);
+        translate([x == cell_R ? 0 : cell.x-cell_sag, -cell.y/2, 0]) cube([cell_sag, cell.y, cell.z]);
+      }
     }
     for (x = [hole_c, cell.x - hole_c]) translate([x, 0, -1]) cylinder(d = hole_d, h = cell.z + 2, $fn = 64);
     for (s = [-1, 1]) translate([small_c.x, s*(cell.y/2 - small_c.y), -1]) cylinder(d = small_d, h = cell.z + 2);
-    for (x = [side_notch[0], cell.x - side_notch[1]], s = [-1, 1]) translate([x, s*cell.y/2, -1]) cylinder(d = side_notch[2], h = cell.z + 2);
+    for (i = [0,1], x = [notch_left[i], notch_right[i]]) translate([x, (1-2*i)*cell.y/2, -1]) cylinder(d = half_d, h = cell.z + 2);
     for (i = [0, 1]) let(s = i == 0 ? 1 : -1) hull() for (y = [s*(cell.y/2 + 1), s*(cell.y/2 - slot.y + slot.x/2)])
       translate([slot_c[i], y, -1]) cylinder(d = slot.x, h = cell.z + 2);
   }
@@ -403,8 +410,8 @@ wire_d = 1.4;
 module wire(p, d = wire_d) for (i = [0:len(p) - 2]) hull() { translate(p[i]) sphere(d = d, $fn = 12); translate(p[i+1]) sphere(d = d, $fn = 12); }
 wires_dz = zd - 7.0;                 // i percorsi sono quelli della cella gru, col piano a 7,0
 module wires() {
-  color("gold") { wire([[cw_exit.x, cw_exit.y, plate_top + 0.45], [cw_cross_x, cw_exit.y, plate_top + 0.45], [cw_cross_x, 12.5, plate_top + 0.45], [cw_hole.x, 12.5, plate_top + 0.45]], 0.8); // piattina sotto il piano
-                  wire([[-11, 11.8, plate_top + 1.3], [-11, 11.5, zd + 1.3], [-12.3, 10.5, zd + 3.4]], 2.5); } // su dal foro fino al filtro
+  color("gold") { wire([[cw_exit.x, cw_exit.y, plate_top + res_top + 0.45], [cw_cross_x, cw_exit.y, plate_top + res_top + 0.45], [cw_cross_x, 12.5, plate_top + res_top + 0.45], [cw_hole.x, 12.5, plate_top + res_top + 0.45]], 0.8); // piattina sotto il piano
+                  wire([[-11, 11.8, plate_top + res_top + 1.3], [-11, 11.5, zd + 1.3], [-12.3, 10.5, zd + 3.4]], 2.5); } // su dal foro fino al filtro
   translate([0, 0, wires_dz]) wires_rest();
 }
 module wires_rest() {
