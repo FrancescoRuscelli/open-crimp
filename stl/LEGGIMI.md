@@ -5,6 +5,7 @@ Se modifichi un `.scad`, riesportali (in cima al file `part = "..."`, F6, *File 
 
 | Cartella | Versione |
 |---|---|
+| [`open-crimp-bx-kcd11/`](open-crimp-bx-kcd11/) | **BX + KCD11 a bilanciere**, senza filtro. Base e piastrina da 3 mm identiche alla WH-C06; deck e lid dedicati. |
 | `open-crimp/` | cella gru 300 kg, interruttore KCD11 |
 | `open-crimp-slitta/` | cella gru, interruttore a slitta, posto per il filtro |
 | `open-crimp-sottile/` | cella gru, slitta, LiPo 602535 da 6 mm (scatola più bassa) |

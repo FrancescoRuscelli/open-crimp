@@ -20,6 +20,8 @@
 //       "check_pezzi" base, piano, rondelle e coperchio non si compenetrano: deve risultare VUOTO
 //       vincoli: python3 case/check_vincoli.py <file>: stima geometrica del gioco, non prova di tenuta
 //       "coupon" o "prova": prova di stampa (coda + finestra KCD11): stampala prima della scatola intera
+use <bx-interfaccia.scad>
+bx = !is_undef(bx_kcd) && bx_kcd; // variante BX via open-crimp-bx-kcd11.scad
 part  = "all";
 label = "open-crimp";
 usb_label = ["DATA", "bolt"];    // SuperMini (firmware e dati), TP4056 (ricarica: "bolt" = fulmine disegnato)
@@ -54,8 +56,8 @@ L = in_L + 2*wall; W = in_W + 2*wall;
 X0 = -L/2; X1 = L/2; xi0 = X0 + wall; xi1 = X1 - wall;
 cx0    = X0 - box_from;              // estremo cella lato fori Ø6
 z_cell = wall + clear;               // faccia inferiore cella, appoggiata sulle spalle dei perni
-plate_top = z_cell + cell.z;         // faccia superiore della cella
-z_l1   = plate_top + clear;              // sotto del piano: 0,5 mm sopra la cella
+plate_top = bx ? 7.5 : z_cell + cell.z;         // faccia superiore della cella
+z_l1   = plate_top + (bx ? 3 : clear);              // sotto del piano: 0,5 mm sopra la cella
 split  = z_l1;                       // base | coperchio, alla quota del piano: le due fessure della cella stanno tutte
                                      // nella base e il bordo del coperchio è continuo (si stampa piatto, senza ponti)
 
@@ -76,7 +78,7 @@ bat_p = [xi0 + clear, -in_W0/2 + 0.3, zd];
 ads_x = xi0 + 2;                                  // fuori dallo spigolo tondo della pianta
 ads_p = [ads_x, in_W0/2 - ads1220.y - 0.3, zd + ads_so];
 kcd_x = ads_x + ads1220.x + 0.35;                 // il KCD11 fa da battuta all'ADS1220
-kcd_z = zd + 0.2 - (kcd_cut.y - kcd_body.z)/2;    // corpo 0,2 sopra il piano
+kcd_z = zd + (bx ? 1.1 : 0.2) - (kcd_cut.y - kcd_body.z)/2;    // corpo 0,2 sopra il piano
 sm_p  = [xi1 - supermini.x - 0.1,  2.8, zd + sm_boss];   // 0,1 dalla parete
 tp_p  = [xi1 - tp4056.x - 0.1, -2.8 - tp4056.y, zd];
 usb_top = tp_p.z + tp4056.z + usbc.z;
@@ -85,7 +87,7 @@ bat_wire = 3.7;                                   // varco fili batteria (angolo
 H_hi = bat_p.z + battery.z + foam - foam_c + wall; // gobba: batteria + spugna schiacciata
 H_lo = usb_top + foam - foam_c + wall;            // coda: spugna sulle prese USB-C
 x_b  = xi0 + 33.5; wave = 22;        // dove inizia la discesa e quanto è lunga
-rt_hi = 2.5; rt_lo = 4.5; rb = 1.5;  // raggi spigoli sopra (gobba -> coda) e sotto
+rt_hi = bx ? 1.5 : 2.5; rt_lo = 4.5; rb = 1.5;  // raggi spigoli sopra (gobba -> coda) e sotto
 Rp = 5; r0 = 3; r1 = 1.2;              // raggi: pianta, testa -X, coda +X (piccolo: faccia piana per le USB)
 
 // --- viti (come Crimpdeq): 4 autofilettanti M2 a testa svasata, da sotto, nelle torrette del coperchio ---
@@ -133,8 +135,8 @@ kcd_bezel_x1 = kcd_x + kcd_cut.x + (kcd_bezel.x - kcd_cut.x)/2;
 assert(sec(kcd_bezel_x1, 0)[1] - sec(kcd_bezel_x1, 0)[2] >= kcd_z + kcd_cut.y/2 + kcd_bezel.z/2, "cornice KCD11 sulla curva");
 
 // ================= base: perni, colonnine, bordini (tutto cresce verso l'alto: stampa senza supporti) =================
-peg_xy   = [for (s = [-1, 1]) [cx0 + small_c.x, s*(cell.y/2 - small_c.y)]];
-notch_xy = [for (x = notch_c, s = [-1, 1]) [cx0 + x, s*(cell.y/2 - notch.y + notch.x/2 - 2.5)]]; // al centro del vuoto della tacca
+peg_xy   = bx ? [[-28,-12.6],[-28,12.6]] : [for (s = [-1, 1]) [cx0 + small_c.x, s*(cell.y/2 - small_c.y)]];
+notch_xy = bx ? [] : [for (x = notch_c, s = [-1, 1]) [cx0 + x, s*(cell.y/2 - notch.y + notch.x/2 - 2.5)]]; // al centro del vuoto della tacca
 module base_feats() {
   for (p = peg_xy) translate([p.x, p.y, wall - 0.01]) {
     cylinder(d = small_d + 3, h = z_cell - wall + 0.01);       // spalla: regge la cella
@@ -155,11 +157,15 @@ module base_feats() {
 }
 
 // ================= piano (pezzo a parte, stampato piatto) =================
-cw_hole = [-10.5, 7.5, 7];   // foro per i fili della cella (escono dall'ovale qui sotto)
+cw_hole = bx ? [-11, 11.5, 6] : [-10.5, 7.5, 7];   // foro per i fili della cella (escono dall'ovale qui sotto)
 usb_tooth = usbc.y;                  // larghezza del dente (la U è larga usbc.y + 0,5)
 // i fori delle spine attraversano anche rialzi e battute: prima alcuni ci passavano sopra (ponte su un foro, supporti)
 module deck() difference() {
   deck_raw();
+  if (bx) { // scanalatura BX sulla faccia inferiore, uscita fili verso il foro
+    for (r = [[-18.5,-13.1,6.1,3.2],[-15.6,-13.1,3.2,27.2],[-15.6,10.9,6.2,3.2]])
+      translate([r.x,r.y,z_l1-1]) cube([r[2],r[3],1.5]);
+  }
   translate([cw_hole.x, cw_hole.y, z_l1 - 1]) cylinder(d = cw_hole.z, h = 30);   // foro dei fili della cella libero fino in cima
   for (p = peg_xy)   translate([p.x, p.y, z_l1 - 1]) cylinder(d = 3.3, h = 30);
   for (p = notch_xy) translate([p.x, p.y, z_l1 - 1]) cylinder(d = 2.8, h = 30);
@@ -203,7 +209,7 @@ module deck_raw() {
 
 // rondelle stampate (strati da 0,1: con 0,2 verrebbero 0,4 o 0,6; una metallica da 10 mm non entra, tocca la parete): sulla piastra attorno ai perni, il piano le preme e stringe la piastra
 // contro le spalle dei perni, solo al lato fisso (come vite + rondella della scocca originale)
-module washers() translate([0, 0, plate_top]) difference() {   // rondella doppia: una piastrina con due fori
+module washers() if (bx) bx_washers(); else translate([0, 0, plate_top]) difference() {   // rondella doppia: una piastrina con due fori
   intersection() {   // tagliata a filo della parete di testa (prima due anelli larghi 0,6 mm in quel punto)
     hull() for (p = peg_xy) translate([p.x, p.y, 0]) cylinder(d = small_d + 3, h = z_l1 - plate_top);
     translate([peg_xy[0].x - small_d/2 + 1, -50, -1]) cube([100, 100, 10]);   // aperta a U verso la parete: prima restavano 0,6 mm
@@ -296,11 +302,11 @@ module screw_pads() for (p = scr_xy) intersection() {
 // colonne delle viti nella base: verso la cella restavano 0,5 mm attorno al foro passante (in stampa una passata sola).
 // Aperte a C da quel lato, sopra la sede della testa: la vite passa soltanto, la chiusura la fa la torretta del coperchio.
 module screw_slots() for (p = scr_xy) translate([p.x - screw[2]/2, p.y > 0 ? p.y - boss_d : p.y, 1.6]) cube([screw[2], boss_d, split]);
-module base() difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); screw_pads(); } cuts(); screw_holes(); screw_slots(); }
-module lid()  difference() { union() { shell(); lid_feats(); } below(); tongue(fit); cuts(); screw_holes(); }
+module base() if (bx) bx_base(); else difference() { union() { intersection() { shell(); below(); } tongue(); base_feats(); screw_pads(); } cuts(); screw_holes(); screw_slots(); }
+module lid()  difference() { union() { shell(); lid_feats(); } below(); tongue(fit); if (bx) bx_socket(); cuts(); screw_holes(); }
 
 // ================= cella e componenti =================
-module plate() translate([cx0, 0, z_cell]) {
+module plate() if (bx) bx_plate(); else translate([cx0, 0, z_cell]) {
   color("silver") difference() { // in 3D: l'anteprima di un 2D con fori fa righe
     translate([0, -cell.y/2, 0]) linear_extrude(cell.z) offset(r = 3) offset(delta = -3) square([cell.x, cell.y]);
     for (x = [hole_c, cell.x - hole_c]) translate([x, 0, -1]) cylinder(d = hole_d, h = cell.z + 2, $fn = 64);
@@ -344,7 +350,10 @@ module wire(p, d = wire_d) for (i = [0:len(p) - 2]) hull() { translate(p[i]) sph
 wires_dz = zd - 7;   // percorsi disegnati con il piano a z = 7 (pareti 2, piano 1): seguono il piano
 module wires() translate([0, 0, wires_dz]) wires_raw();
 module wires_raw() {
-  color("gold")   wire([[-11, 8, 7.0], [-12, 7, 8.4], [-14, 3.8, 8.6]], 2.5);               // cella -> ADS1220, da sotto (4 fili intrecciati a coppie)
+  if (bx) color("gold") {
+    wire([[-17,-11.5,5.45],[-14,-11.5,5.45],[-14,12.5,5.45],[-11,12.5,5.45]],0.8);
+    wire([[-11,11.8,6.3],[-11,11.5,8.4],[-14,9,8.6]],2.5);
+  } else color("gold") wire([[-11, 8, 7.0], [-12, 7, 8.4], [-14, 3.8, 8.6]], 2.5);               // cella -> ADS1220, da sotto (4 fili intrecciati a coppie)
   color("green")  { wire([[-14, 6, 8.4], [-9, 6, 8.4], [-5, 6, 9.5], [4, 4.5, 9.8], [7, 1, 9.5], [12, 1, 9.3], [27, 1, 9.3]], 2.6); // ADS1220 -> SuperMini (7 fili)
                     wire([[14, 1, 9.3], [14, 3, 9.6]]); wire([[27, 1, 9.3], [27, 3, 9.6]]);
                     wire([[12, 1, 9.3], [14, 4, 11.2], [14, 20.6, 11.2], [14, 20.6, 10]]); }  // GPIO5: scavalca la SuperMini

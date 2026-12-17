@@ -1,6 +1,8 @@
 # Montaggio del prototipo, pezzo per pezzo
 
 Versione: cella della **bilancia gru 300 kg**, scatola `case/open-crimp.scad` (interruttore **KCD11**), firmware Crimpdeq **v4.x**.
+**Hai la piastra marcata BX e il KCD11 a bilanciere?** Usa [il kit BX + KCD11](stl/open-crimp-bx-kcd11/), non gli STL standard o quelli della slitta. La base BX e la piastrina BX da **3 mm** sono comuni; **deck e coperchio** sono specifici. Servono 4 viti svasate **M2×14**. Prova a secco, senza batteria: il bilanciere deve scattare senza forzare e il piano non deve premere su resina o fili.
+
 Quattro fasi: **A** preparazione · **B** prova al banco, solo USB · **C** batteria · **D** scatola · poi **E** calibrazione.
 
 **Regola:** ogni passo finisce con un **controllo ✓**. Se il controllo non torna, fermati e non passare al successivo.
@@ -34,7 +36,9 @@ rifà rischi di strappare una piazzola togliendola.
 ## A · Preparazione
 
 ### A1 · Stampa
-In `case/open-crimp.scad` cambia `part = "...";`, premi F6, esporta STL (dettagli in [case/REVISIONE.md](case/REVISIONE.md) §6).
+Per la BX usa gli STL linkati sopra (`case/open-crimp-bx-kcd11.scad` per il CAD). Le indicazioni da 0,5 mm sotto riguardano **solo** la piastrina della cella standard.
+
+Per la versione standard, in `case/open-crimp.scad` cambia `part = "...";`, premi F6, esporta STL (dettagli in [case/REVISIONE.md](case/REVISIONE.md) §6).
 
 1. `prova`: pezzetto di prova (coda con le due USB-C e finestra del KCD11). PLA va bene.
 2. `deck`: il **piano**. Stampalo presto: ci appoggi le schede e tagli i fili alla lunghezza giusta.
