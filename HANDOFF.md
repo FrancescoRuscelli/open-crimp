@@ -277,7 +277,7 @@ scheda WH-C06S V10): **rosso E+, nero E−, bianco S−, blu/verde S+**.
 | Cosa | Misura |
 |---|---|
 | Piastra | 133 mm punta–punta; 125,3 mm lungo il fianco; larghezza 45,0; solo metallo 4 mm |
-| Fori grandi | Diametri e posizioni da riconfermare sul pezzo; non ricavare le distanze dalle punte per differenza assumendo simmetria. |
+| Fori grandi | Ø16,34; dal bordo del foro alla punta bombata 7 → centro a 15,17 dalla punta. Dal bordo al fianco lungo: 14,4 (interpretazione della quota trasversale); con foro centrato su 45 il nominale è 14,33. Non determinano la posizione dei quattro appoggi. |
 | Fori piccoli (viti) | Ø6,2; esterno–esterno 31,2; interno–interno 18,82 → interasse 25,01 (media delle due quote). Dal bordo del foro più vicino al primo taglio: 14,5. |
 | Rientranze | Mezzifori Ø7,7. Sul fianco del primo taglio: spigolo sinistro → mezzoforo 18,84; mezzoforo → primo taglio 19,3; primo taglio → mezzoforo destro 45,47. Sul fianco opposto: mezzoforo sinistro → secondo taglio 47,3; secondo taglio → mezzoforo destro 17,57; mezzoforo destro → spigolo destro 20,8. Distanze tra i bordi più vicini. |
 | Tagli | Da fianchi opposti. Bordo vicino del primo taglio a 45,66 dallo spigolo (non dalla punta). Entrambi larghi 6 e profondi 24,5 fino al punto estremo; tra i bordi più vicini 22,22. |

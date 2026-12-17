@@ -32,7 +32,7 @@ $fn = 32;
 // --- cella WH-C06 "BX" (misurata, verificata col modello MakerWorld) ---
 cell = [133, 45, 4]; flank = 125.3;
 cell_sag = (cell.x - flank)/2;       // simmetria delle bombature solo per la vista
-hole_d = 16; hole_c = 15;            // fori grandi ancora indicativi
+hole_d = 16.34; hole_c = 7 + hole_d/2; // dal bordo del foro alla punta bombata: 7; asse Y centrale (14,33 al fianco)
 slot = [6, 24.5]; t1 = cell_sag + 45.66;
 slot_c = [t1 + slot.x/2, t1 + 1.5*slot.x + 22.22]; // dal primo taglio e dal ponte, non dalle tacche esterne
 small_d = 6.2; small_pitch = (31.2 + 18.82)/2;

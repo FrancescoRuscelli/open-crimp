@@ -26,6 +26,6 @@ Se modifichi un `.scad`, riesportali (in cima al file `part = "..."`, F6, *File 
 | coperchio (chiaro, per vedere i LED) | 0,178 o 0,127 |
 | piastrina rondelle | 0,127 o 0,254 |
 
-**Solo BX:** non usare la vecchia piastrina da 0,5 mm. Misurare il punto più alto della resina con i fili: massimo 2,5 mm sopra il metallo per lasciare 0,5 mm sotto il piano. Verificare a secco, senza serrare se tocca. Viti BX: 4 × M2×14 autofilettanti a testa svasata.
+**Solo BX:** [controlla l'orientamento delle quattro torrette sulla foto](../case/bx-verifica-torrette.jpg): due nel primo taglio e due nel secondo, dal lato opposto. Verifica ripetibile sullo STL: `python case/check_appoggi_bx.py` (ambiente di `check_vincoli.py`). Non usare la vecchia piastrina da 0,5 mm. Misurare il punto più alto della resina con i fili: massimo 2,5 mm sopra il metallo per lasciare 0,5 mm sotto il piano. Verificare a secco, senza serrare se tocca. Viti BX: 4 × M2×14 autofilettanti a testa svasata.
 
 Altre versioni: 4 × M2×12 autofilettanti a testa svasata. Altre stampanti: `case/stampa/prusaslicer-petg.ini` (verifica fatta con PrusaSlicer).

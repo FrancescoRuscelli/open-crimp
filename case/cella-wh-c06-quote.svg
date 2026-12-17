@@ -74,6 +74,24 @@
 </g>
 <text x="25" y="741" font-weight="bold" font-size="23" fill="#18384a">Dettaglio · tagli e fori piccoli</text>
 <g transform="translate(10 648)"><use xlink:href="#foto"/>
+<path d="M901 321L901 369" stroke="white" stroke-width="2.9" fill="none"/><path d="M901 321L901 369" stroke="#006345" stroke-width="0.9" fill="none"/>
+<path d="M1028 321L1028 369" stroke="white" stroke-width="2.9" fill="none"/><path d="M1028 321L1028 369" stroke="#006345" stroke-width="0.9" fill="none"/>
+<path d="M901 364L1028 364" stroke="white" stroke-width="4" fill="none"/><path d="M901 364L1028 364" stroke="#006345" stroke-width="2" fill="none"/>
+<path d="M898 368L904 360" stroke="white" stroke-width="4" fill="none"/><path d="M898 368L904 360" stroke="#006345" stroke-width="2" fill="none"/>
+<path d="M1025 368L1031 360" stroke="white" stroke-width="4" fill="none"/><path d="M1025 368L1031 360" stroke="#006345" stroke-width="2" fill="none"/>
+<rect x="924.9" y="343" width="79.3" height="21" rx="4" fill="white"/><text x="964.5" y="359" text-anchor="middle" font-size="18" font-weight="bold" fill="#006345">Ø16,34</text>
+<path d="M1028 321L1028 394" stroke="white" stroke-width="2.9" fill="none"/><path d="M1028 321L1028 394" stroke="#006345" stroke-width="0.9" fill="none"/>
+<path d="M1073 321L1073 394" stroke="white" stroke-width="2.9" fill="none"/><path d="M1073 321L1073 394" stroke="#006345" stroke-width="0.9" fill="none"/>
+<path d="M1028 389L1073 389" stroke="white" stroke-width="4" fill="none"/><path d="M1028 389L1073 389" stroke="#006345" stroke-width="2" fill="none"/>
+<path d="M1025 393L1031 385" stroke="white" stroke-width="4" fill="none"/><path d="M1025 393L1031 385" stroke="#006345" stroke-width="2" fill="none"/>
+<path d="M1070 393L1076 385" stroke="white" stroke-width="4" fill="none"/><path d="M1070 393L1076 385" stroke="#006345" stroke-width="2" fill="none"/>
+<rect x="1040.7" y="368" width="19.5" height="21" rx="4" fill="white"/><text x="1050.5" y="384" text-anchor="middle" font-size="18" font-weight="bold" fill="#006345">7</text>
+<path d="M962 149L987 149" stroke="white" stroke-width="2.9" fill="none"/><path d="M962 149L987 149" stroke="#006345" stroke-width="0.9" fill="none"/>
+<path d="M962 256L987 256" stroke="white" stroke-width="2.9" fill="none"/><path d="M962 256L987 256" stroke="#006345" stroke-width="0.9" fill="none"/>
+<path d="M983 149L983 256" stroke="white" stroke-width="4" fill="none"/><path d="M983 149L983 256" stroke="#006345" stroke-width="2" fill="none"/>
+<path d="M980 152L986 146" stroke="white" stroke-width="4" fill="none"/><path d="M980 152L986 146" stroke="#006345" stroke-width="2" fill="none"/>
+<path d="M980 259L986 253" stroke="white" stroke-width="4" fill="none"/><path d="M980 259L986 253" stroke="#006345" stroke-width="2" fill="none"/>
+<rect x="984.5" y="191.5" width="51.4" height="21" rx="4" fill="white"/><text x="1010.21875" y="207.5" text-anchor="middle" font-size="18" font-weight="bold" fill="#006345">14,4</text>
 <path d="M430 145L430 116" stroke="white" stroke-width="2.9" fill="none"/><path d="M430 145L430 116" stroke="#004c71" stroke-width="0.9" fill="none"/>
 <path d="M475 145L475 116" stroke="white" stroke-width="2.9" fill="none"/><path d="M475 145L475 116" stroke="#004c71" stroke-width="0.9" fill="none"/>
 <path d="M430 121L475 121" stroke="white" stroke-width="4" fill="none"/><path d="M430 121L475 121" stroke="#004c71" stroke-width="2" fill="none"/>
