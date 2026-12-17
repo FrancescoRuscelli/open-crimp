@@ -8,7 +8,7 @@ Se modifichi un `.scad`, riesportali (in cima al file `part = "..."`, F6, *File 
 | `open-crimp/` | cella gru 300 kg, interruttore KCD11 |
 | `open-crimp-slitta/` | cella gru, interruttore a slitta, posto per il filtro |
 | `open-crimp-sottile/` | cella gru, slitta, LiPo 602535 da 6 mm (scatola più bassa) |
-| `open-crimp-wh-c06/` | cella della WH-C06, slitta, filtro |
+| `open-crimp-wh-c06/` | **Non stampare per la BX fotografata**: il CAD presume resina a filo. [Quote aggiornate](../case/cella-wh-c06-quote.svg); STL non aggiornati. |
 
 | File | Pezzo | Supporti | Note |
 |---|---|---|---|

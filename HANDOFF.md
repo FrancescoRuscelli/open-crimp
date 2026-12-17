@@ -276,14 +276,14 @@ scheda WH-C06S V10): **rosso E+, nero E−, bianco S−, blu/verde S+**.
 
 | Cosa | Misura |
 |---|---|
-| Piastra | 132 × 45 × 4 mm; estremi bombati: 132 al centro, 124 sui fianchi (sporgenza 4, raggio ~65) |
-| Fori grandi | Ø16, bordo a 7 mm dall'estremo → centro a 15; 86 tra i bordi → 102 tra i centri (15+102+15 = 132 ✓) |
-| Fori piccoli (viti) | Ø6, **25,2 tra i centri** (modello MakerWorld: perni Ø5,5 che ci entrano), bordo a 7 dal fianco; bordo a 28 dalla punta → centro a ~31 (CAD: 30,4) |
-| Rientranze | semicerchi Ø6 su **entrambi i fianchi**: 18 e 20 mm misurati **dagli spigoli** (estremi bombati) → centri a 25 e 27 dalla punta; CAD: 79,2 tra i centri. Ci entrano i perni della scocca |
-| Tagli | larghi 5, 22 tra i bordi, bordo esterno a ~49–50 dalla punta → simmetrici, centri a 52,5 e 79,5 mm; da fianchi opposti. profondi **23** (ponte centrale largo 22) |
-| Resina | sopra: macchia ~34 mm, spostata verso i fori piccoli; sotto: quadratino ~12 × 12 (posizione da verificare) |
+| Piastra | 133 mm punta–punta; 125,3 mm lungo il fianco; larghezza 45,0; solo metallo 4 mm |
+| Fori grandi | Diametri e posizioni da riconfermare sul pezzo; non ricavare le distanze dalle punte per differenza assumendo simmetria. |
+| Fori piccoli (viti) | Ø6,2; 18,82 tra i bordi interni → circa 25,02 tra i centri (dal disegno a mano). |
+| Rientranze | Presenti sui due fianchi. Nello schizzo: 7,7 mm di apertura della tacca inferiore sinistra; le altre non sono necessariamente identiche. |
+| Tagli | Da fianchi opposti. Primo taglio a 45,66 dallo spigolo, largo 6; tra i tagli 22,22; profondità del secondo 24,5. Non assumere simmetria. |
+| Resina | Bianco lato fili: sporge **almeno 1,5 mm** dal metallo. Altezza massima e sporgenza sul retro da verificare. |
 
-Scatola: `case/open-crimp-wh-c06.scad`, bozza derivata dalla versione slitta: perni nei fori piccoli, **listelli nei tagli**
+**Non stampare per questa BX.** Quanto segue descrive il vecchio CAD e non le misure del pezzo: `case/open-crimp-wh-c06.scad`, bozza derivata dalla versione slitta: perni nei fori piccoli, **listelli nei tagli**
 (2,6 mm in tagli da 5), piano sopra la cella (resina a filo: `res_top`, `res_bot` = 0), scanalatura sotto il piano per la
 piattina dei fili della cella. 69 × 57 mm, alta 22,2 → 16,7 (1 mm più della gru: piastra da 4). Semicerchi non usati: al lato fisso doppione dei perni, al lato
 libero fuori dalla scatola (e fissarli bloccherebbe la piastra ai due lati della zona che flette). Controlli vuoti.
