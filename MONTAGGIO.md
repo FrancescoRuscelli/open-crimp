@@ -1,6 +1,6 @@
 # Montaggio del prototipo, pezzo per pezzo
 
-Versione: cella della **bilancia gru 300 kg**, scatola `case/open-crimp.scad` (interruttore **KCD11**), firmware Crimpdeq **v4.x**.
+Versione: cella della **bilancia gru 300 kg**, scatola `case/open-crimp.scad` (interruttore **KCD11**), firmware: [Open-Crimp USB](firmware/README.md) per la prima prova.
 **Hai la piastra marcata BX?** [Scegli fra i due progetti BX](README.md): [linguetta a slitta SS12D00G3](stl/open-crimp-wh-c06/) oppure bilanciere.
 
 **Per il KCD11 a bilanciere:** Usa [il kit BX + KCD11](stl/open-crimp-bx-kcd11/), non gli STL standard o quelli della slitta. La base BX e la piastrina BX da **3 mm** sono comuni; **deck e coperchio** sono specifici. Servono 4 viti svasate **M2×14**. Prova a secco, senza batteria: il bilanciere deve scattare senza forzare e il piano non deve premere su resina o fili.
@@ -57,13 +57,9 @@ Con il calibro confronta SuperMini, TP4056, ADS1220, batteria e KCD11 con la tab
 ### A3 · Firmware sulla SuperMini, prima di saldare
 A scatola chiusa il tasto BOOT non si raggiunge: carica il firmware adesso.
 
-1. Collega **solo la SuperMini** al PC con un cavo USB-C **dati**.
-2. Apri [esp.huhn.me](https://esp.huhn.me) in Chrome o Edge → *Connect*. Se la porta non compare: tieni premuto **BOOT**, premi e
-   rilascia **RESET**, rilascia BOOT, riprova.
-3. *Erase*, poi `crimpdeq-merged.bin` (ultima release **v4.x** di
-   [crimpdeq-firmware](https://github.com/crimpdeq/crimpdeq-firmware/releases)) all'indirizzo **0x0** → *Program*.
+Usa la [guida al firmware Open-Crimp USB](firmware/README.md): programma **solo la SuperMini**, poi apri il monitor seriale. Crimpdeq non serve. Non usare *Erase*.
 
-✓ Programmazione completata senza errori. Stacca il cavo.
+✓ Con la sola SuperMini, il messaggio `Open-Crimp USB | ADS1220 non risponde` è atteso. Stacca il cavo prima di cablare.
 
 ---
 
@@ -127,23 +123,15 @@ AIN2 resta libero. **Non collegare E− a GND**: lo fa l'ADS1220 al suo interno 
 (0 Ω fisso = errore).
 
 ### B5 · Prima accensione
-1. Cavo USB nella SuperMini. ✓ Si accende il LED rosso.
-2. Apri [app.crimpdeq.com](https://app.crimpdeq.com) in Chrome o Edge (Android o PC: Safari su iPhone non ha Web Bluetooth),
-   *Scan* → *Connect* → avvia la misura.
-3. Tieni ferma la cella a vuoto, poi tira con le mani sulle due estremità.
+1. Collega il cavo USB alla SuperMini. Apri il [monitor seriale](firmware/README.md#verifica).
+2. Tieni ferma la cella a vuoto, poi tira con le mani sulle due estremità.
 
-✓ Il numero cambia quando tiri e torna indietro quando lasci. Se tirando **scende** invece di salire, inverti S+ e S−.
-Se il dispositivo non si connette o non misura: fermati e mandami una foto del cablaggio. Il firmware non è mai stato
-provato su queste schede.
+✓ `media` cambia e torna verso il valore iniziale quando lasci. Controlla `letture/s` e `persi`. Se dopo il cablaggio appare `ADS1220 non risponde`, scollega USB e ricontrolla alimentazione e pin SPI. Se risponde ma non produce campioni, controlla il filo DRDY e il ponticello CLK–DGND. I valori sono grezzi, non in kg.
 
 ### B6 · Rumore: serve il filtro?
-1. Nella scheda *Measurements* imposta **1000** campioni/s.
-2. Cella ferma a vuoto, telefono a mezzo metro, registra 10 secondi.
+Con cella ferma, osserva `pp` per 10 secondi: è il rumore picco-picco di ogni intervallo. Il firmware USB non usa la radio: serve come riferimento, non prova che il Bluetooth sia privo di disturbi.
 
-✓ Una banda stretta e uniforme: **niente filtro**. Picchi isolati molto più alti della banda sono il disturbo del Bluetooth
-(sulla Crimpdeq V3 arrivavano a quasi 1 kg). Prima prova a intrecciare meglio e accorciare i fili della cella, lontano
-dall'antenna (lato SuperMini opposto alla USB). Se i picchi restano serve il
-[filtro](case/filtro-blueprint.png): la versione KCD11 della scatola non ha posto, va usata `open-crimp-slitta.scad`.
+Non montare il [filtro opzionale](case/filtro-blueprint.png) finché non hai confrontato USB e Bluetooth nelle stesse condizioni. La versione KCD11 non prevede la sede per il filtro.
 
 ---
 
@@ -198,7 +186,7 @@ Cavo USB staccato.
 
 Da qui in poi:
 - si carica **solo dalla presa del TP4056** (fulmine), con l'interruttore spento;
-- **spegni sempre** dopo l'uso: il LED rosso consuma anche quando il firmware dorme.
+- **spegni sempre** dopo l'uso: l'interruttore toglie alimentazione.
 
 ---
 
@@ -228,19 +216,19 @@ Da qui in poi:
 
 ## E · Calibrazione e uso
 
-1. Appendi il dispositivo dalle estremità forate, fermo. [app.crimpdeq.com](https://app.crimpdeq.com) → *Calibration*.
+La prima versione Open-Crimp USB mostra valori grezzi. La calibrazione in kg non è ancora implementata. Procedura prevista quando sarà disponibile:
+
+1. Appendi il dispositivo dalle estremità forate, fermo.
 2. Punto a vuoto, poi un peso noto il più vicino possibile ai carichi che userai. Senza pesi tarati: un sacchetto d'acqua
    pesato con la bilancia da cucina, o più sacchetti insieme.
 3. ✓ Verifica con un secondo peso diverso, che non hai usato per calibrare.
 4. Ricalibra dopo urti, se riapri la scatola o con grandi cambi di temperatura.
 
-**Uso:**
-- dopo un po' di inattività il dispositivo dorme: per svegliarlo spegni e riaccendi;
-- **non è un dispositivo di sicurezza**: non appenderci il proprio peso come ancoraggio.
+**Non è un dispositivo di sicurezza:** non appenderci il proprio peso come ancoraggio.
 
 ## Cose non ancora verificate
 
-- Il firmware Crimpdeq v4 non è mai stato provato su SuperMini + modulo ADS1220 (fase B5).
+- Open-Crimp USB è compilato per ESP32-C3. Test fisico con SuperMini e ADS1220 ancora da fare (fase B5).
 - Le posizioni dei pin vengono dalle foto delle inserzioni: conta la sigla stampata sulla tua scheda.
 - **R3** come resistenza della corrente di carica è la disposizione comune dei moduli TP4056: si conferma con la misura in C1.
 - **Autonomia:** tra batteria e chip ci sono il diodo e il regolatore della SuperMini. Il dispositivo si spegne prima che la

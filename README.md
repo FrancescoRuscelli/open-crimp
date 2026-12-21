@@ -12,6 +12,6 @@ Dinamometro Bluetooth per allenamento con la [piastra marcata BX da 133 × 45 ×
 
 Per ciascun kit stampa una base, un `deck` (piano), un `lid` (coperchio) e una `rondelle` (piastrina). Il pezzo `prova` serve solo a verificare gli incastri. Le cartelle `open-crimp/`, `open-crimp-slitta/` e `open-crimp-sottile/` sono per **un’altra piastra**, non per la BX.
 
-[Impostazioni Stratasys F170](stl/LEGGIMI.md) · [Posizione delle quattro torrette](case/bx-verifica-torrette.jpg) · [Prova al banco via USB](MONTAGGIO.md#b--prova-al-banco-solo-usb)
+[Impostazioni Stratasys F170](stl/LEGGIMI.md) · [Posizione delle quattro torrette](case/bx-verifica-torrette.jpg) · [Firmware Open-Crimp USB](firmware/README.md) · [Prova al banco](MONTAGGIO.md#b--prova-al-banco-solo-usb)
 
 **Stato:** verifiche geometriche CAD, non collaudo fisico. Prova a secco senza batteria: niente pressione su resina o fili. Prima prova elettronica solo via USB; alimentazione e carica LiPo da validare sul materiale reale. Non usare per sospendere persone o arrestare cadute.
