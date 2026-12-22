@@ -46,6 +46,18 @@ th { color: var(--pm); font-weight: 600; font-size: 11.5px; border-top: 0; }
 th:first-child, td:first-child { text-align: left; }
 tbody tr { cursor: pointer; } tbody tr:hover td { background: #22242a; } tr.sel td { background: #2a2340; }
 #detail canvas { height: 220px; }
+.mk { display: grid; grid-template-columns: 150px 1fr auto; gap: 7px 12px; align-items: center; margin-top: 8px; font-size: 13.5px; }
+.mk h4 { grid-column: 1 / -1; margin: 6px 0 0; font-size: 12.5px; color: var(--at); border-top: 1px solid var(--pl); padding-top: 7px; }
+.mk h4:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.mk b { font: 700 16px system-ui, sans-serif; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.mk .full { grid-column: 1 / -1; }
+.bar { display: block; height: 8px; border-radius: 4px; background: var(--pl); }
+.bar i { display: block; height: 100%; border-radius: 4px; background: var(--work); }
+.viz { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; align-items: start; }
+.viz > div { background: #15171b; border-radius: 12px; padding: 9px 11px; }
+.viz svg { display: block; width: 100%; }
+.ring { display: flex; align-items: center; gap: 12px; }
+.ring svg { width: 84px; flex: none; }
 #detail { grid-column: span 2; }
 @media (max-width: 700px) { #detail { grid-column: auto; } }
 #msg { color: #ffdd79; font-size: 13px; }
@@ -91,17 +103,19 @@ tbody tr { cursor: pointer; } tbody tr:hover td { background: #22242a; } tr.sel 
   <div class="two"><b id="dtitle">Pull detail</b>
    <span><button id="follow" class="sm on">● Follow live</button> <button id="prev" class="sm">‹</button> <button id="next" class="sm">›</button> <button id="pexport" class="sm" disabled>Export pull</button></span></div>
   <canvas id="pchart" aria-label="Selected pull with start, 20 and 80 percent, peak and peak RFD"></canvas>
-  <div class="grid" id="pgrid"></div>
+  <div class="mk" id="pgrid"></div>
   <p class="lbl" id="pnote" style="margin:8px 0 0"></p>
  </section>
 
  <section class="card wide">
   <div class="two"><b>Link &amp; data</b><span class="lbl">this recording · updates every second</span></div>
+  <div class="viz" id="linkviz"></div>
   <div class="grid" id="link"></div>
  </section>
 
  <section class="card wide">
   <div class="two"><b>Pulls</b><span class="lbl">from 2 kg, end after 0.2 s below · click a row for the detail · best time to peak = of the strongest pull</span></div>
+  <div class="viz" id="pviz"></div>
   <div class="scroll"><table>
    <thead><tr><th>#</th><th>Peak kg</th><th>To peak ms</th><th>RFD 20–80 % kg/s</th><th>Peak RFD kg/s</th><th>Force @100 ms</th><th>@200 ms</th><th>Avg kg</th><th>Impulse kg·s</th><th>Held s</th></tr></thead>
    <tbody id="pulls"></tbody><tfoot id="pfoot"></tfoot>
@@ -110,7 +124,7 @@ tbody tr { cursor: pointer; } tbody tr:hover td { background: #22242a; } tr.sel 
 </main>
 
 <script type="module">
-import { SERVICE, DATA, CONTROL, CMD, RATES, PRE_US, decode, Stream, PullTracker, BandTracker, forceCsv, pullMetrics, indexAt } from './force.js';
+import { SERVICE, DATA, CONTROL, CMD, RATES, PRE_US, decode, Stream, PullTracker, BandTracker, forceCsv, pullMetrics, indexAt, forceAt } from './force.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)); // no “-0.0”
@@ -120,7 +134,7 @@ const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).p
 
 let device, control, measuring = false, stream = new Stream(), samples = [], pulls = new PullTracker(), hold = null, maxKg = null, dirty = true, audio;
 let connectedAt = null, disconnects = 0, rec, done = [], selected = null, follow = true, tableLen = -1, tareFrom = null, tareZero = null;
-const newRec = () => ({ packets: 0, packetSamples: 0, lastPacket: 0, malformed: 0, arrival: null, notify: [], notifyMax: 0,
+const newRec = () => ({ t0: performance.now(), bins: [], packets: 0, packetSamples: 0, lastPacket: 0, malformed: 0, arrival: null, notify: [], notifyMax: 0,
   lastUs: -1, dts: [], maxDt: 0, typDt: null, gaps: 0, lost: 0 });
 rec = newRec();
 
@@ -158,6 +172,8 @@ function onData(e) {
   if (d.rate) { $('rate').value = d.rate; return; }
   if (!d.samples || !measuring) return;
   rec.packets++; rec.packetSamples += d.samples.length; rec.lastPacket = d.samples.length;
+  const bin = (rec.bins[Math.floor((now - rec.t0) / 1000)] ??= { p: 0, gap: false });
+  bin.p++;
   if (rec.arrival !== null) { const dt = now - rec.arrival; rec.notify.push(dt); if (rec.notify.length > 300) rec.notify.shift(); rec.notifyMax = Math.max(rec.notifyMax, dt); }
   rec.arrival = now;
   for (const s of stream.add(d.samples)) {
@@ -165,7 +181,7 @@ function onData(e) {
       const dt = s.us - rec.lastUs;
       rec.dts.push(dt); if (rec.dts.length > 3000) rec.dts.shift();
       rec.maxDt = Math.max(rec.maxDt, dt);
-      if (rec.typDt && dt > 2 * rec.typDt) { rec.gaps++; rec.lost += Math.round(dt / rec.typDt) - 1; }
+      if (rec.typDt && dt > 2 * rec.typDt) { rec.gaps++; rec.lost += Math.round(dt / rec.typDt) - 1; bin.gap = true; }
     }
     rec.lastUs = s.us;
     samples.push(s);
@@ -300,16 +316,49 @@ function drawDetail() {
     if (p.t20Us) line(p.t20Us, '#00bfa5', '20 %', [2, 4], 1);
     if (p.t80Us) line(p.t80Us, '#00bfa5', '80 %', [2, 4], 2);
     if (p.peakRfdUs) { ctx.strokeStyle = '#ffc107'; ctx.strokeRect(x(p.peakRfdUs), 0, Math.max(2, x(p.peakRfdUs + 50_000) - x(p.peakRfdUs)), h); }
+    if (p.t20Us && p.t80Us) { // the 20–80 % slope
+      ctx.strokeStyle = '#ffc107'; ctx.setLineDash([5, 3]); ctx.lineWidth = 1.6 * devicePixelRatio; ctx.beginPath();
+      ctx.moveTo(x(p.t20Us), y(forceAt(samples, p.t20Us))); ctx.lineTo(x(p.t80Us), y(forceAt(samples, p.t80Us))); ctx.stroke(); ctx.setLineDash([]);
+    }
     ctx.fillStyle = '#ffc107'; ctx.beginPath(); ctx.arc(x(p.peakUs), y(p.peakKg), 5 * devicePixelRatio, 0, 7); ctx.fill();
+    ctx.font = `bold ${11 * devicePixelRatio}px system-ui`; ctx.fillText(`${fmt(p.peakKg, 2)} kg`, x(p.peakUs) + 8 * devicePixelRatio, y(p.peakKg) + 4 * devicePixelRatio);
   });
-  const L = p.live ? ' · live' : '';
-  const cells = [['Peak', `${fmt(p.peakKg, 2)} kg${L}`], ['Time to peak', `${Math.round(p.timeToPeakMs)} ms${L}`],
-    ['RFD 20–80 %', `${fmt(p.rfd2080)} kg/s${L}`], ['Peak RFD (50 ms)', `${fmt(p.peakRfd)} kg/s${L}`],
-    ['RFD 0–100 / 0–200 ms', `${fmt(p.rfd100)} / ${fmt(p.rfd200)} kg/s`], ['Force @100 / @200 ms', `${fmt(p.f100, 2)} / ${fmt(p.f200, 2)} kg`],
-    ['Average', `${fmt(p.averageKg, 2)} kg${L}`], ['Impulse', `${fmt(p.impulse, 2)} kg·s${L}`], ['Held', `${fmt(p.heldSec, 2)} s${L}`],
-    ['Samples · gaps', `${p.samples ?? '–'} · ${p.gaps ?? '–'}`]];
-  $('pgrid').replaceChildren(...cells.map(([k, v]) => { const d = document.createElement('div'); d.innerHTML = `<span class="lbl">${k}</span><b></b>`; d.querySelector('b').textContent = v; return d; }));
+  const L = p.live ? ' · live' : '', all = [...done, p];
+  // bars: this pull against the best of the session (for time to peak, lower is better)
+  // best time to peak = of the strongest pull, as in the table (a tiny tap over 2 kg peaks in 1 ms)
+  const strongest = all.reduce((a, x) => (x.peakKg > a.peakKg ? x : a), all[0]);
+  const best = (k, low) => { if (low) return strongest[k]; const a = all.map((x) => x[k]).filter((v) => Number.isFinite(v) && v > 0); return a.length ? Math.max(...a) : null; };
+  const row = (k, key, text, color, low) => { const b = best(key, low), v = p[key]; const f = b && Number.isFinite(v) && v > 0 ? (low ? b / v : v / b) : 0;
+    return `<span>${k}</span>${bar(f, color)}<b>${text}</b>`; };
+  const ok = (v) => `<span class="${v ? 'warn' : 'good'}">${v ?? '–'}</span>`;
+  $('pgrid').innerHTML = '<h4>Force</h4>' + row('Peak', 'peakKg', `${fmt(p.peakKg, 2)} kg${L}`, '#e91e63') + row('Average', 'averageKg', `${fmt(p.averageKg, 2)} kg${L}`, '#f48fb1')
+    + row('Impulse', 'impulse', `${fmt(p.impulse, 2)} kg·s${L}`, '#c4b1ff') + row('Held', 'heldSec', `${fmt(p.heldSec, 2)} s${L}`, '#9aa0aa')
+    + '<h4>Explosive · the rise</h4>' + `<span class="full">${riseSvg(p)}</span>`
+    + row('Time to peak', 'timeToPeakMs', `${Math.round(p.timeToPeakMs)} ms${L}`, '#ffc107', true)
+    + row('RFD 20–80 %', 'rfd2080', `${fmt(p.rfd2080)} kg/s${L}`, '#ffc107') + row('Peak RFD (50 ms)', 'peakRfd', `${fmt(p.peakRfd)} kg/s${L}`, '#ffc107')
+    + row('RFD 0–100 / 0–200 ms', 'rfd100', `${fmt(p.rfd100)} / ${fmt(p.rfd200)} kg/s`, '#ffd54f')
+    + '<h4>Recording</h4>' + `<span class="full">${p.samples ?? '–'} samples · gaps ${ok(p.gaps)}</span>`;
   $('pnote').textContent = p.live ? 'Live values are provisional until you let go.' : 'RFD in kg/s (uncalibrated), from the pull start at 2 kg; peak RFD = steepest 50 ms up to the peak.';
+}
+
+const bar = (f, color) => `<span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%;background:${color}"></i></span>`;
+const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+function ringSvg(f, big, small, color = '#22c55e') {
+  const c = 201; // 2π·32
+  return `<svg viewBox="0 0 80 80" role="img" aria-label="${esc(big)} ${esc(small)}"><circle cx="40" cy="40" r="32" fill="none" stroke="#2c2f36" stroke-width="8"/>
+    <circle cx="40" cy="40" r="32" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${Math.max(0, Math.min(1, f)) * c} ${c}" transform="rotate(-90 40 40)"/>
+    <text x="40" y="41" text-anchor="middle" fill="#f2f3f5" font-size="15" font-weight="700">${esc(big)}</text><text x="40" y="53" text-anchor="middle" fill="#9aa0aa" font-size="8">${esc(small)}</text></svg>`;
+}
+// start → force at 100 and 200 ms → peak, on a line of at least 1 s
+function riseSvg(p) {
+  const span = Math.max(1000, p.timeToPeakMs * 1.25), X = (ms) => 6 + (ms / span) * 548;
+  const tick = (ms, kg) => `<path d="M${X(ms)} 9V25" stroke="#f2f3f5" stroke-width="1.5"/><text x="${X(ms)}" y="7" text-anchor="middle" fill="#c9cdd3" font-size="10">${fmt(kg, 1)} kg</text>`;
+  return `<svg viewBox="0 0 560 40" role="img" aria-label="Rise: force at 100 and 200 ms, peak at ${Math.round(p.timeToPeakMs)} ms">
+    <path d="M6 17H554" stroke="#2c2f36" stroke-width="7" stroke-linecap="round"/><path d="M6 17H${X(p.timeToPeakMs)}" stroke="#e91e63" stroke-width="7" stroke-linecap="round"/>
+    ${p.f100 != null ? tick(100, p.f100) : ''}${p.f200 != null ? tick(200, p.f200) : ''}
+    <circle cx="${X(p.timeToPeakMs)}" cy="17" r="6" fill="#ffc107"/>
+    <text x="6" y="38" fill="#9aa0aa" font-size="10">start 2 kg</text><text x="${Math.max(X(p.timeToPeakMs), 90)}" y="38" text-anchor="middle" fill="#ffc107" font-size="10" font-weight="700">${Math.round(p.timeToPeakMs)} ms</text>
+    <text x="554" y="38" text-anchor="end" fill="#9aa0aa" font-size="10">${fmt(span / 1000, 1)} s</text></svg>`;
 }
 
 function drawTable() {
@@ -327,6 +376,24 @@ function drawTable() {
   const strongest = done.reduce((a, x) => (x.peakKg > a.peakKg ? x : a), done[0]);
   const ttp = () => `${Math.round(strongest.timeToPeakMs)} / ${fmt(avg(col('timeToPeakMs')), 0)}`;
   if (done.length) [ba('peakKg', Math.max, 2), ttp(), ba('rfd2080', Math.max), ba('peakRfd', Math.max)].forEach((v, i) => { $('pfoot').rows[0].cells[i + 1].textContent = v; });
+  drawPullCharts(strongest);
+}
+
+// peaks per pull (best in yellow) and time to peak as dots: lower = more explosive
+function drawPullCharts(strongest) {
+  if (!done.length) { $('pviz').innerHTML = ''; return; }
+  const list = done.slice(-40), top = Math.max(...list.map((x) => x.peakKg)) * 1.1, w = 560, bw = Math.min(22, (w - 30) / list.length - 3);
+  const bars = list.map((x, i) => { const h = (x.peakKg / top) * 96, bx = 28 + i * (bw + 3);
+    return `<rect x="${bx}" y="${104 - h}" width="${bw}" height="${h}" rx="3" fill="${x === strongest ? '#ffc107' : '#e91e63'}"><title>#${done.indexOf(x) + 1} · ${fmt(x.peakKg, 2)} kg</title></rect>`; }).join('');
+  const ttps = done.map((x) => x.timeToPeakMs), span = Math.max(500, ...ttps) * 1.1;
+  const dots = done.map((x) => `<circle cx="${8 + (x.timeToPeakMs / span) * 544}" cy="18" r="${x === strongest ? 7 : 5}" fill="${x === strongest ? '#ffc107' : '#e91e63'}" opacity="${x === strongest ? 1 : 0.75}"><title>#${done.indexOf(x) + 1} · ${Math.round(x.timeToPeakMs)} ms</title></circle>`).join('');
+  $('pviz').innerHTML = `<div><div class="two"><b>Peak per pull</b><span class="lbl">best in yellow · last ${list.length}</span></div>
+    <svg viewBox="0 0 560 110" role="img" aria-label="Peak force per pull"><path d="M24 8H560M24 56H560M24 104H560" stroke="#2c2f36"/>
+    <text x="0" y="12" fill="#9aa0aa" font-size="10">${fmt(top, 0)}</text><text x="0" y="108" fill="#9aa0aa" font-size="10">0</text>${bars}</svg></div>
+    <div><div class="two"><b>Time to peak</b><span class="lbl">lower = more explosive</span></div>
+    <svg viewBox="0 0 560 40" role="img" aria-label="Time to peak per pull"><path d="M8 18H552" stroke="#2c2f36" stroke-width="5" stroke-linecap="round"/>${dots}
+    <text x="8" y="38" fill="#9aa0aa" font-size="10">0</text><text x="552" y="38" text-anchor="end" fill="#9aa0aa" font-size="10">${fmt(span / 1000, 2)} s</text></svg>
+    <p class="lbl" style="margin:4px 0 0">strongest pull: ${fmt(strongest.peakKg, 2)} kg in ${Math.round(strongest.timeToPeakMs)} ms</p></div>`;
 }
 
 function drawLink() {
@@ -361,6 +428,36 @@ function drawLink() {
       : [['State', `<b>${last ? 'loaded' : '–'}</b>`]]],
   ];
   $('link').innerHTML = groups.map(([h, cells]) => `<h3>${h}</h3>` + cells.map(([k, v]) => `<div><span class="lbl">${k}</span>${v}</div>`).join('')).join('');
+  drawLinkCharts(dur, set, rest, last);
+}
+
+function drawLinkCharts(dur, set, rest, last) {
+  const rate = dur ? (samples.length - 1) / dur : 0, f = rate / set;
+  // packets per second over the last 60 s, red where a gap was seen
+  const bins = rec.bins.slice(-60), maxP = Math.max(1, ...bins.map((b) => b?.p ?? 0)), bw = 540 / 60;
+  const strip = bins.map((b, i) => { const v = b?.p ?? 0, h = (v / maxP) * 40;
+    return `<rect x="${4 + (60 - bins.length + i) * bw}" y="${44 - Math.max(h, b?.gap ? 40 : 0)}" width="${bw - 1.5}" height="${Math.max(h, b?.gap ? 40 : 0)}" fill="${b?.gap || !v ? '#ef4444' : '#7c3aed'}"/>`; }).join('');
+  // histogram of the sample intervals, 0.5–1.5 × the typical one
+  let hist = '';
+  if (rec.typDt) {
+    const n = 14, lo = rec.typDt * 0.5, hi = rec.typDt * 1.5, c = new Array(n).fill(0);
+    for (const d of rec.dts) c[Math.min(n - 1, Math.max(0, Math.floor(((d - lo) / (hi - lo)) * n)))]++;
+    const m = Math.max(...c);
+    hist = c.map((v, i) => `<rect x="${4 + i * 18}" y="${54 - (v / m) * 50}" width="15" height="${(v / m) * 50}" fill="#00bfa5"/>`).join('') + '<path d="M130 0V56" stroke="#f2f3f5" stroke-dasharray="2 2"/>';
+  }
+  // the last second at rest, with ± 1 SD shaded
+  let noise = '';
+  if (rest && last) {
+    const w = samples.slice(indexAt(samples, last.us - 1e6)), span = Math.max(4 * rest.sd, 0.02), Y = (kg) => 28 - ((kg - rest.m) / span) * 26;
+    const step = Math.max(1, Math.floor(w.length / 120));
+    noise = `<rect x="0" y="${Y(rest.m + rest.sd)}" width="260" height="${Y(rest.m - rest.sd) - Y(rest.m + rest.sd)}" fill="#7c3aed" opacity=".25"/>
+      <polyline fill="none" stroke="#f2f3f5" stroke-width="1.2" points="${w.filter((_, i) => i % step === 0).map((s, i, a) => `${(i / (a.length - 1 || 1)) * 260},${Y(s.kg)}`).join(' ')}"/>`;
+  }
+  $('linkviz').innerHTML = `<div class="ring">${ringSvg(f, dur ? String(Math.round(rate)) : '–', `of ${set} /s`, f >= 0.95 ? '#22c55e' : '#ffc107')}
+      <div><b>${rec.packets} packets</b><br><span class="lbl">lost (est.) ${rec.packetSamples ? Math.round(rec.lost / (rec.packetSamples / rec.packets)) : 0} · disconnects ${disconnects}</span></div></div>
+    <div><div class="two"><span class="lbl">Packets/s · last 60 s</span><span class="lbl">red = gap</span></div><svg viewBox="0 0 548 46" preserveAspectRatio="none" style="height:46px" role="img" aria-label="Packets per second over the last 60 seconds">${strip}</svg><div class="ax"><span>−60 s</span><span>now</span></div></div>
+    <div><span class="lbl">Sample interval</span><svg viewBox="0 0 260 56" style="height:56px" role="img" aria-label="Histogram of sample intervals">${hist}</svg><div class="ax"><span>${rec.typDt ? fmt(rec.typDt * 0.5 / 1000, 2) : ''}</span><span>${rec.typDt ? fmt(rec.typDt / 1000, 2) + ' ms' : '–'}</span><span>${rec.typDt ? fmt(rec.typDt * 1.5 / 1000, 2) : ''}</span></div></div>
+    <div><span class="lbl">At rest · noise</span><svg viewBox="0 0 260 56" style="height:56px" role="img" aria-label="Force at rest with one standard deviation shaded">${noise}</svg><div class="ax"><span>${rest ? '± ' + fmt(rest.sd, 3) + ' kg' : 'loaded'}</span><span>${rest ? 'zero ' + (rest.m >= 0 ? '+' : '') + fmt(rest.m, 3) : ''}</span></div></div>`;
 }
 
 function render() {
