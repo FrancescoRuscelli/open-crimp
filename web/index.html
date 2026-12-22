@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open-Crimp</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --sf: #1a1c21; --pl: #2c2f36; --tx: #f2f3f5; --pm: #9aa0aa; --pa: #7c3aed; --at: #c4b1ff;
+  --work: #e91e63; --ok: #22c55e; --bad: #ef4444; --rest: #ffc107; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--tx); font: 15px/1.4 system-ui, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+h1 { font-size: 22px; margin: 0 12px 0 0; }
+.card { background: var(--sf); border-radius: 16px; padding: 12px 14px; }
+.wide { grid-column: 1 / -1; }
+.lbl { color: var(--pm); font-size: 12px; }
+.big { font: 700 34px/1.05 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.big small, .mid small { font-size: 13px; color: var(--pm); font-weight: 600; }
+.mid { font: 700 20px/1.1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.two { display: flex; justify-content: space-between; gap: 12px; }
+.r { text-align: right; }
+button, select, input { font: inherit; color: var(--tx); background: var(--sf); border: 1px solid var(--pl); border-radius: 18px; padding: 7px 14px; }
+button { cursor: pointer; font-weight: 650; }
+button.main { background: var(--pa); border-color: var(--pa); color: #fff; }
+button:disabled { opacity: .4; cursor: default; }
+input { width: 76px; padding: 5px 10px; border-radius: 10px; }
+.tag { font-size: 12px; font-weight: 700; border-radius: 10px; padding: 3px 9px; background: #2a2340; color: var(--at); }
+.tag.ok { background: #0e3b35; color: #a4f5e8; } .tag.bad { background: #3b1212; color: #ff8a80; }
+canvas { display: block; width: 100%; height: 190px; margin-top: 8px; }
+.ax { display: flex; justify-content: space-between; color: var(--pm); font-size: 11px; }
+.fields { display: grid; grid-template-columns: auto auto; gap: 6px 12px; align-items: center; margin: 8px 0; }
+.disc { width: 190px; aspect-ratio: 1; border-radius: 50%; margin: 6px auto 10px; display: grid; place-content: center; text-align: center;
+  background: var(--sf); border: 6px solid var(--pl); transition: background .15s, border-color .15s; }
+.disc.waiting { border-color: var(--rest); } .disc.in { background: #15803d; border-color: var(--ok); } .disc.out { background: #b91c1c; border-color: var(--bad); }
+.disc .t { font: 700 46px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 5px 4px; border-top: 1px solid var(--pl); }
+th { color: var(--pm); font-weight: 600; font-size: 12px; border-top: 0; }
+th:first-child, td:first-child { text-align: left; }
+#msg { color: #ffdd79; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <h1>Open-Crimp</h1>
+  <span id="state" class="tag">Not connected</span>
+  <button id="connect" class="main">Connect</button>
+  <button id="tare" disabled>Tare</button>
+  <select id="rate" disabled aria-label="Sample rate"></select>
+  <button id="record" disabled>● Record</button>
+  <button id="export" disabled>Export CSV</button>
+  <span id="msg"></span>
+ </header>
+
+ <section class="card wide">
+  <div class="two">
+   <div><span class="lbl">Now</span><div class="big"><span id="now">–</span> <small>kg</small></div></div>
+   <div><span class="lbl">Peak this pull</span><div class="big"><span id="peak">–</span> <small>kg</small></div></div>
+   <div><span class="lbl">Time to peak</span><div class="big"><span id="ttp">–</span> <small>ms</small></div></div>
+   <div class="r"><span class="lbl">Max</span><div class="big"><span id="max">–</span> <small>kg</small></div></div>
+  </div>
+  <canvas id="chart" aria-label="Force, last 15 seconds"></canvas>
+  <div class="ax"><span>−15 s</span><span id="quality"></span><span>now</span></div>
+ </section>
+
+ <section class="card">
+  <b>Hold at load</b>
+  <div class="fields">
+   <label for="target">Target (kg)</label><input id="target" type="number" value="20" min="1" step="0.5">
+   <label for="band">Band (± %)</label><input id="band" type="number" value="5" min="1" step="1">
+   <label for="secs">Hold (s)</label><input id="secs" type="number" value="7" min="1" step="1">
+   <label for="wait">Max wait (s)</label><input id="wait" type="number" value="10" min="0" step="1">
+  </div>
+  <div id="disc" class="disc" role="status" aria-live="polite"><span id="dl" class="lbl">Ready</span><span id="dt" class="t">–</span><span id="dk" class="lbl"></span></div>
+  <div class="two"><button id="hold" disabled>Start hold</button><span id="holdres" class="lbl"></span></div>
+ </section>
+
+ <section class="card">
+  <b>Pulls</b> <span class="lbl">from 2 kg, end after 0.2 s below</span>
+  <table><thead><tr><th>#</th><th>Peak kg</th><th>To peak ms</th><th>Avg kg</th><th>Held s</th></tr></thead><tbody id="pulls"></tbody></table>
+ </section>
+</main>
+
+<script type="module">
+import { SERVICE, DATA, CONTROL, CMD, RATES, decode, Stream, PullTracker, BandTracker, streamQuality, forceCsv } from './force.js';
+
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 1) => (v == null ? '–' : v.toFixed(d));
+let device, control, measuring = false, stream, samples = [], pulls, hold = null, maxKg = null, dirty = true, audio;
+
+for (const r of RATES) $('rate').add(new Option(`${r} Hz`, r));
+$('rate').value = 1000;
+if (!navigator.bluetooth) {
+  $('msg').textContent = 'Web Bluetooth is off: use Chrome or Edge (on Linux enable chrome://flags/#enable-web-bluetooth), from http://localhost or https.';
+  $('connect').disabled = true;
+}
+
+function setState(text, cls = '') { $('state').textContent = text; $('state').className = 'tag ' + cls; }
+function enable() {
+  const on = !!control;
+  $('tare').disabled = $('record').disabled = !on;
+  $('rate').disabled = !on || measuring;
+  $('hold').disabled = !on;
+  $('export').disabled = measuring || !samples.length;
+  $('record').textContent = measuring ? '■ Stop' : '● Record';
+  $('connect').textContent = on ? 'Disconnect' : 'Connect';
+}
+const send = (...bytes) => control.writeValueWithResponse(Uint8Array.of(...bytes));
+
+function beep(times = 1) {
+  audio ??= new AudioContext();
+  for (let i = 0; i < times; i++) {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.18;
+    o.frequency.value = 880; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.13);
+  }
+  navigator.vibrate?.(times === 1 ? 150 : [120, 60, 120]);
+}
+
+function onData(e) {
+  const d = decode(e.target.value);
+  if (!d) { $('msg').textContent = 'Malformed packet ignored'; return; }
+  if (d.rate) { $('rate').value = d.rate; return; }
+  if (!d.samples || !measuring) return;
+  for (const s of stream.add(d.samples)) {
+    samples.push(s);
+    pulls.add(s);
+    if (maxKg === null || s.kg > maxKg) maxKg = s.kg;
+    if (hold && !hold.done) holdSample(s);
+  }
+  dirty = true;
+}
+
+function holdSample(s) {
+  const t = hold.tracker;
+  if (t.startUs === null && s.us - hold.fromUs >= hold.waitUs) { t.forceStart(s.us); beep(); }
+  const was = t.status, now = t.add(s);
+  if (was === 'waiting' && now === 'in') beep();
+  if (was !== 'out' && now === 'out' && t.startUs !== null && !hold.alerted) { beep(); hold.alerted = true; }
+  if (now === 'in') hold.alerted = false;
+  if (t.startUs !== null && s.us - t.startUs >= hold.holdUs) {
+    hold.done = true;
+    beep(2);
+    $('holdres').textContent = `${fmt(t.inBandUs / 1e6)} s in band · ${fmt(t.outBandUs / 1e6)} s out${t.late ? ' · late' : ''}`;
+  }
+}
+
+async function connect() {
+  device = await navigator.bluetooth.requestDevice({
+    filters: [{ services: [SERVICE] }, { namePrefix: 'Progressor' }, { namePrefix: 'Crimpdeq' }], optionalServices: [SERVICE],
+  });
+  device.addEventListener('gattserverdisconnected', () => {
+    control = null; measuring = false;
+    if (hold && !hold.done) { hold.done = true; $('holdres').textContent = 'Sensor lost · hold incomplete'; }
+    setState('Disconnected', 'bad'); enable();
+  });
+  setState('Connecting…');
+  const svc = await (await device.gatt.connect()).getPrimaryService(SERVICE);
+  const data = await svc.getCharacteristic(DATA);
+  data.addEventListener('characteristicvaluechanged', onData);
+  await data.startNotifications();
+  control = await svc.getCharacteristic(CONTROL);
+  setState(`${device.name ?? 'Sensor'} · uncalibrated`, 'ok');
+  await send(CMD.getRate);
+  enable();
+}
+
+async function toggleRecord() {
+  if (measuring) { await send(CMD.stop); measuring = false; pulls.finish(); dirty = true; enable(); return; }
+  stream = new Stream(); samples = []; pulls = new PullTracker(); maxKg = null; hold = null;
+  $('holdres').textContent = ''; $('msg').textContent = '';
+  measuring = true;
+  await send(CMD.start);
+  enable();
+}
+
+const run = (f) => async () => { try { await f(); } catch (e) { $('msg').textContent = e.message; enable(); } };
+$('connect').onclick = run(async () => { if (control) device.gatt.disconnect(); else await connect(); });
+$('tare').onclick = run(() => send(CMD.tare));
+$('rate').onchange = run(() => { const r = +$('rate').value; return send(CMD.setRate, r & 255, r >> 8); });
+$('record').onclick = run(toggleRecord);
+$('hold').onclick = run(async () => {
+  if (!measuring) await toggleRecord();
+  hold = {
+    tracker: new BandTracker(+$('target').value, +$('band').value),
+    fromUs: samples.at(-1)?.us ?? 0, waitUs: +$('wait').value * 1e6, holdUs: +$('secs').value * 1e6, done: false,
+  };
+  $('holdres').textContent = ''; audio ??= new AudioContext();
+});
+$('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([forceCsv(samples)], { type: 'text/csv' }));
+  a.download = `open-crimp-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+function drawChart() {
+  const c = $('chart'), ctx = c.getContext('2d'), w = (c.width = c.clientWidth * devicePixelRatio), h = (c.height = c.clientHeight * devicePixelRatio);
+  ctx.clearRect(0, 0, w, h);
+  if (!samples.length) return;
+  const end = samples.at(-1).us, from = end - 15e6;
+  let i = samples.length - 1;
+  while (i > 0 && samples[i - 1].us >= from) i--;
+  const view = samples.slice(i);
+  const t = hold?.tracker;
+  const top = Math.max(5, ...view.map((s) => s.kg), t ? t.highKg * 1.1 : 0) * 1.1, y = (kg) => h - (Math.max(kg, 0) / top) * h;
+  if (t) { ctx.fillStyle = 'rgba(34,197,94,.18)'; ctx.fillRect(0, y(t.highKg), w, y(t.lowKg) - y(t.highKg)); }
+  // one min–max bar per pixel column: peaks stay visible at 1000 Hz
+  ctx.strokeStyle = '#ff8ab3'; ctx.lineWidth = 2 * devicePixelRatio; ctx.beginPath();
+  let col = -1, lo, hi;
+  for (const s of view) {
+    const x = Math.round(((s.us - from) / 15e6) * w);
+    if (x !== col) { if (col >= 0) { ctx.lineTo(col, y(lo)); ctx.lineTo(col, y(hi)); } col = x; lo = hi = s.kg; } else { lo = Math.min(lo, s.kg); hi = Math.max(hi, s.kg); }
+  }
+  ctx.lineTo(col, y(lo)); ctx.lineTo(col, y(hi)); ctx.stroke();
+}
+
+function render() {
+  requestAnimationFrame(render);
+  if (!dirty) return;
+  dirty = false;
+  const last = samples.at(-1);
+  $('now').textContent = fmt(last?.kg);
+  $('max').textContent = fmt(maxKg);
+  const p = pulls?.current ?? pulls?.pulls.at(-1);
+  $('peak').textContent = fmt(p?.peakKg);
+  $('ttp').textContent = p ? Math.round((p.peakUs - p.startUs) / 1000) : '–';
+  const q = streamQuality(samples.slice(-3000));
+  $('quality').textContent = q ? `${Math.round(q.samplesPerSec)} samples/s · gaps ${q.gaps} · dropped ${stream.dropped}` : '';
+  $('pulls').replaceChildren(...(pulls?.pulls ?? []).map((x, i) => {
+    const tr = document.createElement('tr');
+    for (const v of [i + 1, fmt(x.peakKg, 2), Math.round(x.timeToPeakMs), fmt(x.averageKg, 2), fmt(x.heldSec, 2)]) tr.insertCell().textContent = v;
+    return tr;
+  }).reverse());
+  if (hold && last) {
+    const t = hold.tracker, started = t.startUs !== null;
+    $('disc').className = 'disc ' + (hold.done ? '' : t.status);
+    $('dl').textContent = hold.done ? 'Done' : started ? (t.status === 'out' ? (last.kg < t.lowKg ? 'Too low · pull more' : 'Too high · ease off') : 'In band') : `Pull to ${fmt((t.lowKg + t.highKg) / 2)} kg`;
+    const left = started ? Math.max(0, hold.holdUs - (last.us - t.startUs)) : hold.holdUs;
+    $('dt').textContent = hold.done ? '✓' : Math.ceil(left / 1e6);
+    $('dk').textContent = started || hold.done ? `${fmt(last.kg)} kg` : `${fmt(last.kg)} kg · auto-start in ${Math.ceil(Math.max(0, hold.waitUs - (last.us - hold.fromUs)) / 1e6)} s`;
+  }
+  enable();
+  drawChart();
+}
+render();
+</script>
+</body>
+</html>
