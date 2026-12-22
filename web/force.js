@@ -92,6 +92,61 @@ export function pullStats(samples, startKg, releaseSec) {
   return t.pulls[0] ?? null;
 }
 
+/** Index of the first sample at or after us. */
+export function indexAt(samples, us) {
+  let lo = 0, hi = samples.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (samples[m].us < us) lo = m + 1; else hi = m; }
+  return lo;
+}
+
+/** Force at a time, linear between samples; null past the last one. */
+export function forceAt(samples, us) {
+  const i = indexAt(samples, us);
+  if (i >= samples.length) return null;
+  if (i === 0 || samples[i].us === us) return samples[i].kg;
+  const a = samples[i - 1], b = samples[i];
+  return a.kg + ((b.kg - a.kg) * (us - a.us)) / (b.us - a.us);
+}
+
+export const PRE_US = 300_000; // curve kept before the pull start, for the 20 % crossing and the detail
+export const RFD_WINDOW_US = 50_000; // as the Crimpdeq app: shorter windows amplify the ADC noise
+
+/**
+ * Explosive metrics of one pull, from its start (≥ 2 kg) to endUs; while it runs, endUs = now and the values
+ * are provisional. RFD in kg/s (uncalibrated): 20–80 % of the peak; the highest slope over 50 ms up to the peak;
+ * 0–100 / 0–200 ms from the pull start. Impulse = area under the curve, kg·s.
+ */
+export function pullMetrics(samples, startUs, endUs) {
+  const from = indexAt(samples, startUs - PRE_US), s0 = indexAt(samples, startUs), to = indexAt(samples, endUs + 1);
+  const seg = samples.slice(s0, to);
+  if (seg.length < 2) return null;
+  let pi = 0;
+  for (let i = 1; i < seg.length; i++) if (seg[i].kg > seg[pi].kg) pi = i;
+  const peak = seg[pi];
+  // 20–80 %: first sample ≥ 80 % before the peak, and the rise into 20 % just before it (pre-start curve included)
+  const rise = samples.slice(from, s0 + pi + 1);
+  const i80 = rise.findIndex((s) => s.kg >= 0.8 * peak.kg);
+  let i20 = i80;
+  while (i20 > 0 && rise[i20 - 1].kg >= 0.2 * peak.kg) i20--;
+  const a = rise[i20], b = rise[i80];
+  const rfd2080 = b.us > a.us ? (b.kg - a.kg) / ((b.us - a.us) / 1e6) : null;
+  let peakRfd = null, peakRfdUs = null;
+  for (let i = 0, j = 0; i <= pi; i++) {
+    while (j < seg.length && seg[j].us - seg[i].us < RFD_WINDOW_US) j++;
+    if (j >= seg.length || j > pi) break; // windows end at the peak at the latest
+    const r = (seg[j].kg - seg[i].kg) / ((seg[j].us - seg[i].us) / 1e6);
+    if (peakRfd === null || r > peakRfd) { peakRfd = r; peakRfdUs = seg[i].us; }
+  }
+  const f100 = forceAt(seg, startUs + 100_000), f200 = forceAt(seg, startUs + 200_000);
+  let impulse = 0;
+  for (let i = 1; i < seg.length; i++) impulse += ((seg[i].kg + seg[i - 1].kg) / 2) * ((seg[i].us - seg[i - 1].us) / 1e6);
+  return {
+    t20Us: a.us, t80Us: b.us, rfd2080, peakRfd, peakRfdUs, f100, f200,
+    rfd100: f100 === null ? null : (f100 - seg[0].kg) / 0.1, rfd200: f200 === null ? null : (f200 - seg[0].kg) / 0.2,
+    impulse, samples: seg.length, gaps: streamQuality(seg)?.gaps ?? 0,
+  };
+}
+
 /** Effective rate and gaps (intervals longer than factor × the median one). */
 export function streamQuality(samples, factor = 2) {
   if (samples.length < 3) return null;

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { decode, Stream, pullStats, PullTracker, streamQuality, BandTracker, forceCsv } from './force.js';
+import { decode, Stream, pullStats, PullTracker, streamQuality, BandTracker, forceCsv, pullMetrics, forceAt } from './force.js';
 
 const csv = (name) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), 'utf8').trim().split('\n').slice(1)
   .map((l) => { const [t, kg] = l.split(','); return { us: Math.round(Number(t) * 1e6), kg: Math.fround(Number(kg)) }; });
@@ -34,6 +34,39 @@ test('real recording at 1000 SPS', () => {
   s.forEach((x) => t.add(x));
   t.finish();
   assert.ok(t.pulls.some((x) => x.peakKg === p.peakKg && x.startUs === p.startUs));
+});
+
+test('explosive metrics on a 20 kg/s ramp', () => {
+  // 1 ms steps: rest 200 ms, ramp 0 → 10 kg in 500 ms, hold 500 ms, off
+  const s = Array.from({ length: 1600 }, (_, i) => ({ us: i * 1000, kg: i < 200 ? 0 : i < 700 ? (i - 200) * 0.02 : i < 1200 ? 10 : 0 }));
+  const p = pullStats(s);
+  assert.equal(p.startUs, 300_000);
+  assert.equal(p.endUs, 1_199_000);
+  assert.equal(p.timeToPeakMs, 400);
+  const m = pullMetrics(s, p.startUs, p.endUs);
+  near(m.rfd2080, 20, 1e-9);
+  near(m.peakRfd, 20, 1e-6);
+  near(m.f100, 4, 1e-9);
+  near(m.f200, 6, 1e-9);
+  near(m.rfd100, 20, 1e-9);
+  near(m.rfd200, 20, 1e-9);
+  near(m.impulse, 2.4 + 10 * 0.499, 1e-9);
+  assert.equal(m.samples, 900);
+  assert.equal(m.gaps, 0);
+  // provisional, mid-ramp: no force at 200 ms yet
+  const live = pullMetrics(s, 300_000, 450_000);
+  near(live.f100, 4, 1e-9);
+  assert.equal(live.f200, null);
+  assert.equal(forceAt(s, 300_500), 2.01);
+});
+
+test('explosive metrics on the real 1000 SPS pull', () => {
+  const s = csv('crimpdeq-1000sps.csv');
+  const p = pullStats(between(s, 7.5, 8.7));
+  const m = pullMetrics(s, p.startUs, p.endUs);
+  for (const k of ['rfd2080', 'peakRfd', 'f100', 'f200', 'impulse']) assert.ok(Number.isFinite(m[k]) && m[k] > 0, k);
+  assert.ok(m.peakRfd >= m.rfd2080);
+  assert.equal(m.gaps, 0);
 });
 
 test('a pull ends after the release', () => {
