@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · salute dei dati e rumore</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --sf: #1a1c21; --pl: #2c2f36; --tx: #f2f3f5; --pm: #9aa0aa; --pa: #7c3aed; --at: #c4b1ff; --rest: #ffc107; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0c0b10; color: var(--tx); font: 15px/1.45 system-ui, sans-serif; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 22px 16px 50px; }
+h1 { margin: 0; font-size: 28px; } h2 { margin: 34px 0 6px; font-size: 20px; }
+p { color: #c9cdd3; max-width: 82ch; margin: 6px 0 0; } p b { color: var(--tx); }
+.page { background: var(--bg); border: 1px solid #2a2733; border-radius: 18px; padding: 14px; margin-top: 10px; }
+.card { background: var(--sf); border-radius: 16px; padding: 12px 14px; }
+.lbl { color: var(--pm); font-size: 12px; }
+.two { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-block; border: 1px solid var(--pl); border-radius: 18px; padding: 6px 13px; font-weight: 650; }
+.tag { font-size: 12px; font-weight: 700; border-radius: 10px; padding: 3px 9px; background: #0e3b35; color: #a4f5e8; }
+.dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 3px #00000080, 0 0 10px var(--c, transparent); background: var(--c); vertical-align: middle; }
+.dot.big { width: 26px; height: 26px; }
+.scale { height: 18px; border-radius: 9px; margin-top: 10px; background: linear-gradient(90deg, hsl(0 72% 46%), hsl(30 85% 50%), hsl(55 90% 48%), hsl(120 62% 42%)); position: relative; }
+.states { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 14px; }
+.states div { background: var(--sf); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.states b { display: block; margin: 6px 0 2px; }
+.comp { display: grid; grid-template-columns: 18px 150px 1fr 120px; gap: 8px 10px; align-items: center; font-size: 13.5px; margin-top: 8px; }
+.comp b { font-variant-numeric: tabular-nums; text-align: right; }
+.bar { display: block; height: 8px; border-radius: 4px; background: var(--pl); }
+.bar i { display: block; height: 100%; border-radius: 4px; }
+.pop { position: relative; margin: 8px 0 0 auto; width: min(560px, 100%); background: #16181c; border: 1px solid var(--pl); border-radius: 14px; padding: 12px 14px; }
+.pop:before { content: ""; position: absolute; top: -7px; right: 40px; width: 12px; height: 12px; background: #16181c; border-left: 1px solid var(--pl); border-top: 1px solid var(--pl); transform: rotate(45deg); }
+.row { display: flex; gap: 18px; overflow-x: auto; padding: 12px 2px; }
+.ph { width: 300px; height: 600px; flex: none; background: #000; border: 8px solid #26242d; border-radius: 34px; padding: 14px; position: relative; font-size: 13px; overflow: hidden; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #16181c; border-radius: 22px 22px 0 0; padding: 10px 14px 16px; border-top: 1px solid var(--pl); }
+.grab { width: 40px; height: 4px; border-radius: 2px; background: #3a3d45; margin: 0 auto 8px; }
+.phc { display: grid; grid-template-columns: 14px 1fr auto; gap: 7px 8px; align-items: center; font-size: 12.5px; }
+.phc .bar { grid-column: 2 / 4; margin-top: -3px; }
+.n { font-size: 13px; color: #ffdd79; border-left: 2px solid var(--rest); padding-left: 9px; }
+svg { display: block; width: 100%; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+th, td { text-align: right; padding: 6px 5px; border-top: 1px solid var(--pl); }
+th { color: var(--pm); font-weight: 600; font-size: 11.5px; border-top: 0; }
+th:first-child, td:first-child { text-align: left; }
+tr.ghost td { color: #5f646d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Mockup · salute dei dati e rumore</h1>
+ <p>Proposta da approvare. Modulo separato nel codice (<code>noise.js</code> / <code>Noise.kt</code>): non tocca i campioni né le metriche, li osserva soltanto.</p>
+
+ <h2>1 · Il pallino: colore continuo, sempre visibile</h2>
+ <p>Un solo pallino, sempre in vista. Il colore passa <b>in modo continuo</b> dal verde al rosso secondo il problema peggiore del momento, e diventa <b>nero</b> se i dati smettono di arrivare. Grigio solo quando il sensore non è collegato.</p>
+ <div class="scale" role="img" aria-label="Colour scale from red to green"></div>
+ <div class="two lbl" style="margin-top:4px"><span>0 · rosso</span><span>0,5 · giallo</span><span>1 · verde</span></div>
+ <div class="states">
+  <div><span class="dot big" style="--c:hsl(120 62% 42%)"></span><b>Verde · 1,00</b>tutto regolare: dati freschi, velocità ≥ 95 %, nessun buco, rumore normale</div>
+  <div><span class="dot big" style="--c:hsl(80 70% 45%)"></span><b>Verde-giallo · 0,7</b>rumore un po’ sopra il normale, o velocità al 90 %</div>
+  <div><span class="dot big" style="--c:hsl(40 88% 50%)"></span><b>Arancio · 0,35</b>buchi frequenti (~1 % campioni persi) o picchi radio</div>
+  <div><span class="dot big" style="--c:hsl(0 72% 46%)"></span><b>Rosso · 0</b>dati in ritardo (&gt; 1 s) o molti persi</div>
+  <div><span class="dot big" style="--c:#000; box-shadow:0 0 0 2px #ef4444"></span><b>Nero</b>nessun dato da più di 2 s, o collegamento perso</div>
+  <div><span class="dot big" style="--c:#4b5059"></span><b>Grigio</b>sensore non collegato</div>
+ </div>
+
+ <h2>2 · Web: pallino nell’intestazione, clic per il dettaglio</h2>
+ <div class="page">
+  <div class="two">
+   <div class="two" style="justify-content:flex-start"><b style="font-size:22px">Open-Crimp</b><span class="tag">Progressor_7125 · uncalibrated</span><span class="btn">Disconnect</span><span class="btn">Tare</span><span class="btn">1000 Hz ▾</span><span class="btn">■ Stop</span></div>
+   <span><span class="dot big" style="--c:hsl(62 85% 47%)"></span> <span class="lbl">Data 0,52</span></span>
+  </div>
+  <div class="pop">
+   <div class="two"><b>Data health · 0,52</b><span class="lbl">the worst sets the colour</span></div>
+   <div class="comp">
+    <span class="dot" style="--c:hsl(120 62% 42%)"></span><span>Fresh</span><span class="bar"><i style="width:100%;background:hsl(120 62% 42%)"></i></span><b>last 2 ms ago</b>
+    <span class="dot" style="--c:hsl(120 62% 42%)"></span><span>Rate</span><span class="bar"><i style="width:100%;background:hsl(120 62% 42%)"></i></span><b>980/s · 98 %</b>
+    <span class="dot" style="--c:hsl(62 85% 47%)"></span><span>Lost · last 10 s</span><span class="bar"><i style="width:52%;background:hsl(62 85% 47%)"></i></span><b>0,96 % · 96</b>
+    <span class="dot" style="--c:hsl(110 62% 43%)"></span><span>Noise</span><span class="bar"><i style="width:92%;background:hsl(110 62% 43%)"></i></span><b>0,033 kg · in pull</b>
+    <span class="dot" style="--c:hsl(120 62% 42%)"></span><span>Radio spikes</span><span class="bar"><i style="width:100%;background:hsl(120 62% 42%)"></i></span><b>0 %</b>
+   </div>
+   <p class="lbl" style="margin-top:10px">Lost samples come from gaps in the sensor clock. Try moving the PC closer or closing other Bluetooth apps.</p>
+  </div>
+ </div>
+
+ <h2>3 · Intervals: pallino nel player, tocco per il dettaglio</h2>
+ <div class="row">
+  <div class="ph">
+   <div class="two"><span class="lbl">✕</span><span class="lbl">Round 2/4 · 8:12 left</span><span><span class="dot" style="--c:hsl(120 62% 42%)"></span></span></div>
+   <svg viewBox="0 0 214 214" style="width:214px;margin:18px auto" role="img" aria-label="Player disc"><circle cx="107" cy="107" r="100" fill="none" stroke="#2c2f36" stroke-width="8"/><circle cx="107" cy="107" r="100" fill="none" stroke="#e91e63" stroke-width="10" stroke-dasharray="380 249" transform="rotate(-90 107 107)" stroke-linecap="round"/><circle cx="107" cy="107" r="78" fill="#e91e63"/><text x="107" y="82" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Hang · Left</text><text x="107" y="128" text-anchor="middle" fill="#fff" font-size="48" font-weight="700">0:04</text></svg>
+   <div class="card two"><div><span class="lbl">Force now</span><div style="font:700 26px system-ui">16.4 <small class="lbl">kg</small></div></div><div style="text-align:right"><span class="lbl">Peak this hold</span><div style="font:700 26px system-ui">21.3 <small class="lbl">kg</small></div></div></div>
+   <p class="lbl" style="text-align:center">The dot is always at the top right, next to the round.</p>
+  </div>
+  <div class="ph">
+   <div class="two"><span class="lbl">✕</span><span class="lbl">Round 2/4 · 8:12 left</span><span><span class="dot" style="--c:hsl(30 85% 50%)"></span></span></div>
+   <div class="sheet" style="top:120px">
+    <div class="grab"></div>
+    <div class="two" style="margin-bottom:8px"><b>Data health · 0,25</b><span class="dot" style="--c:hsl(30 85% 50%)"></span></div>
+    <div class="phc">
+     <span class="dot" style="--c:hsl(120 62% 42%);width:12px;height:12px"></span><span>Fresh</span><b>4 ms ago</b><span class="bar"><i style="width:100%;background:hsl(120 62% 42%)"></i></span>
+     <span class="dot" style="--c:hsl(95 66% 44%);width:12px;height:12px"></span><span>Rate</span><b>930/s · 93 %</b><span class="bar"><i style="width:80%;background:hsl(95 66% 44%)"></i></span>
+     <span class="dot" style="--c:hsl(30 85% 50%);width:12px;height:12px"></span><span>Lost · last 10 s</span><b>1,5 %</b><span class="bar"><i style="width:25%;background:hsl(30 85% 50%)"></i></span>
+     <span class="dot" style="--c:hsl(120 62% 42%);width:12px;height:12px"></span><span>Noise</span><b>0,029 kg</b><span class="bar"><i style="width:100%;background:hsl(120 62% 42%)"></i></span>
+     <span class="dot" style="--c:hsl(120 62% 42%);width:12px;height:12px"></span><span>Radio spikes</span><b>0 %</b><span class="bar"><i style="width:100%;background:hsl(120 62% 42%)"></i></span>
+    </div>
+    <p class="lbl" style="margin-top:10px">The timer never stops for this. Holds with lost data are marked in the journal.</p>
+   </div>
+  </div>
+  <div class="ph">
+   <div class="two"><span class="lbl">✕</span><span class="lbl">Round 3/4 · 4:05 left</span><span><span class="dot" style="--c:#000;box-shadow:0 0 0 2px #ef4444"></span></span></div>
+   <svg viewBox="0 0 214 214" style="width:214px;margin:18px auto" role="img" aria-label="Player disc, sensor silent"><circle cx="107" cy="107" r="100" fill="none" stroke="#2c2f36" stroke-width="8"/><circle cx="107" cy="107" r="100" fill="none" stroke="#e91e63" stroke-width="10" stroke-dasharray="120 509" transform="rotate(-90 107 107)" stroke-linecap="round"/><circle cx="107" cy="107" r="78" fill="#e91e63"/><text x="107" y="82" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Hang · Right</text><text x="107" y="128" text-anchor="middle" fill="#fff" font-size="48" font-weight="700">0:06</text></svg>
+   <div class="card"><b>No data for 3 s</b><p class="lbl" style="margin:4px 0 0">Black dot: the sensor is silent. Reconnecting…</p></div>
+  </div>
+ </div>
+
+ <h2>4 · Rumore anche durante la trazione</h2>
+ <p>Nel dettaglio della trazione: il rumore <b>a riposo</b> (prima della trazione) e <b>durante la trazione</b>, stimato dalle sole oscillazioni da un campione all’altro. Affidabile ad alta frequenza; a 175 SPS viene indicato come “approximate”, perché i piccoli movimenti veri della mano sembrano rumore.</p>
+ <div class="page">
+  <div class="card">
+   <div class="two"><b>Pull 5 · noise</b><span class="lbl">1000 Hz</span></div>
+   <div class="comp" style="grid-template-columns: 150px 1fr 120px">
+    <span>At rest, before</span><span class="bar"><i style="width:33%;background:#7c3aed"></i></span><b>0,025 kg</b>
+    <span>During the pull</span><span class="bar"><i style="width:38%;background:#c4b1ff"></i></span><b>0,029 kg</b>
+    <span>Radio spikes</span><span class="bar"><i style="width:0%"></i></span><b>0</b>
+   </div>
+   <p class="lbl" style="margin-top:8px">Noise in the pull ≈ at rest: the readings are clean. Peak RFD is reliable above 5 × its noise (≈ 0,8 kg/s here).</p>
+  </div>
+ </div>
+
+ <h2>5 · Inizio vero e tocchi ignorati</h2>
+ <p>Sulla curva, accanto alla linea dei <b>2 kg</b>, la linea del <b>primo movimento</b> (la forza sale oltre 3 volte il rumore). Tempo al picco principale da 2 kg, come Frez e Crimpdeq; sotto, quello dal primo movimento. Le trazioni più brevi di <b>50 ms</b> (un ventesimo di secondo, meno di un battito di ciglia) sono tocchi: grigie, fuori dalle statistiche.</p>
+ <div class="page">
+  <div class="card">
+   <svg viewBox="0 0 900 200" preserveAspectRatio="none" style="height:190px" role="img" aria-label="Pull curve with first movement and 2 kg lines">
+    <path d="M0 170H900M0 100H900M0 30H900" stroke="#2c2f36"/>
+    <path d="M0 188H140 C175 188 190 120 240 60 C262 36 280 28 300 30 C380 40 470 60 560 78 C620 90 650 150 690 188H900" fill="none" stroke="#ff8ab3" stroke-width="3"/>
+    <path d="M150 0V200" stroke="#00bfa5" stroke-dasharray="3 4"/><text x="70" y="16" fill="#00bfa5" font-size="12" font-weight="700">first movement</text>
+    <path d="M186 0V200" stroke="#c4b1ff" stroke-dasharray="5 4"/><text x="192" y="16" fill="#c4b1ff" font-size="12" font-weight="700">2 kg</text>
+    <circle cx="292" cy="29" r="6" fill="#ffc107"/><text x="302" y="24" fill="#ffc107" font-size="12" font-weight="700">peak</text>
+   </svg>
+   <div class="two" style="margin-top:6px"><div><span class="lbl">Time to peak · from 2 kg</span><div style="font:700 26px system-ui">579 ms</div></div><div style="text-align:right"><span class="lbl">from the first movement</span><div style="font:700 26px system-ui">614 ms</div></div></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+   <div class="two"><b>Pulls</b><span class="lbl">2 touches under 50 ms ignored · show ▾</span></div>
+   <table>
+    <thead><tr><th>#</th><th>Peak kg</th><th>To peak ms</th><th>Held s</th><th></th></tr></thead>
+    <tbody>
+     <tr><td>12</td><td>5.19</td><td>885</td><td>1.16</td><td></td></tr>
+     <tr class="ghost"><td>·</td><td>2.14</td><td>10</td><td>0.02</td><td>touch</td></tr>
+     <tr class="ghost"><td>·</td><td>2.06</td><td>1</td><td>0.00</td><td>touch</td></tr>
+     <tr><td>11</td><td>2.77</td><td>400</td><td>1.07</td><td></td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+
+ <h2>Come si calcola il pallino</h2>
+ <p class="n">Ogni voce va da 1 (verde) a 0 (rosso), in modo lineare; il pallino prende <b>la peggiore</b>. <b>Fresh</b>: 1 fino a 3 intervalli tipici dall’ultimo campione, 0 a 1 s, nero oltre 2 s. <b>Rate</b>: 1 dal 95 % della frequenza impostata, 0 al 70 %. <b>Lost</b> (ultimi 10 s): 1 a 0 %, 0 al 2 %. <b>Noise</b>: 1 fino al rumore normale per quella frequenza (misurato: 0,02 kg a 175, 0,03 a 1000), 0 al triplo. <b>Radio spikes</b> (campioni oltre 6 volte il rumore, solo positivi): 1 a 0 %, 0 allo 0,5 %. Tutte le soglie si possono cambiare.</p>
+</div>
+</body>
+</html>

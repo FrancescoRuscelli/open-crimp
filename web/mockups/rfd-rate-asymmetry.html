@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · RFD dal primo movimento, frequenza, asimmetria</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --sf: #1a1c21; --pl: #2c2f36; --tx: #f2f3f5; --pm: #9aa0aa; --pa: #7c3aed; --at: #c4b1ff; --rest: #ffc107; --L: #e91e63; --R: #00bfa5; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0c0b10; color: var(--tx); font: 15px/1.45 system-ui, sans-serif; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 22px 16px 50px; }
+h1 { margin: 0; font-size: 28px; } h2 { margin: 34px 0 6px; font-size: 20px; }
+p { color: #c9cdd3; max-width: 82ch; margin: 6px 0 0; } p b { color: var(--tx); }
+.page { background: var(--bg); border: 1px solid #2a2733; border-radius: 18px; padding: 14px; margin-top: 10px; display: grid; gap: 12px; }
+.card { background: var(--sf); border-radius: 16px; padding: 12px 14px; }
+.lbl { color: var(--pm); font-size: 12px; }
+.two { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-block; border: 1px solid var(--pl); border-radius: 18px; padding: 6px 13px; font-weight: 650; }
+.btn.on { background: var(--pa); border-color: var(--pa); }
+.tag { font-size: 12px; font-weight: 700; border-radius: 10px; padding: 3px 9px; background: #0e3b35; color: #a4f5e8; }
+.menu { width: 300px; background: #16181c; border: 1px solid var(--pl); border-radius: 12px; padding: 6px; margin-left: auto; }
+.menu div { padding: 7px 10px; border-radius: 8px; font-size: 14px; }
+.menu .on { background: #2a2340; color: var(--at); font-weight: 700; }
+.menu .sep { height: 1px; background: var(--pl); padding: 0; margin: 4px 0; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+th, td { text-align: right; padding: 6px 5px; border-top: 1px solid var(--pl); white-space: nowrap; }
+th { color: var(--pm); font-weight: 600; font-size: 11.5px; border-top: 0; }
+th:first-child, td:first-child { text-align: left; }
+tr.ghost td { color: #5f646d; }
+.unc { color: var(--rest); }
+svg { display: block; width: 100%; }
+.row { display: flex; gap: 18px; overflow-x: auto; padding: 12px 2px; }
+.ph { width: 300px; height: 600px; flex: none; background: #000; border: 8px solid #26242d; border-radius: 34px; padding: 14px; position: relative; font-size: 13px; overflow: hidden; }
+.field { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--pl); padding: 9px 0; }
+.chip { border: 1px solid var(--pl); background: var(--sf); border-radius: 15px; padding: 5px 10px; color: #c9cdd3; font-weight: 600; font-size: 12px; }
+.chip.on { background: #2a2340; border-color: var(--pa); color: var(--at); }
+.asy { display: grid; grid-template-columns: 70px 1fr 64px; gap: 6px 8px; align-items: center; font-size: 12.5px; margin-top: 8px; }
+.asy b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { display: block; height: 10px; border-radius: 5px; background: var(--pl); }
+.bar i { display: block; height: 100%; border-radius: 5px; }
+.n { font-size: 13px; color: #ffdd79; border-left: 2px solid var(--rest); padding-left: 9px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Mockup · RFD dal primo movimento, frequenza, asimmetria</h1>
+ <p>Proposta da approvare, valori di esempio. Web app (1–3) e Intervals (4–5).</p>
+
+ <h2>1 · Frequenza: automatica, sempre modificabile</h2>
+ <p>Il menu propone <b>Auto</b>: 175 al secondo per le prese, 1000 per gli strappi e i test massimali. Si può sempre scegliere a mano. Si cambia solo a misura ferma.</p>
+ <div class="page">
+  <div class="two">
+   <div class="two" style="justify-content:flex-start"><b style="font-size:22px">Open-Crimp</b><span class="tag">Progressor_7125</span><span class="btn">Tare</span><span class="btn on">Auto · 1000 Hz ▾</span><span class="btn">● Record</span></div>
+  </div>
+  <div class="menu" role="listbox" aria-label="Sample rate">
+   <div class="on">Auto · picks from what you do</div>
+   <div class="lbl" style="padding-top:0">Hold at load, holds → 175 Hz · pulls and explosive tests → 1000 Hz</div>
+   <div class="sep"></div>
+   <div>175 Hz · holds, less noise</div>
+   <div>330 Hz</div>
+   <div>600 Hz</div>
+   <div>1000 Hz · RFD, explosive</div>
+   <div class="lbl">20 · 45 · 90 Hz</div>
+  </div>
+ </div>
+
+ <h2>2 · Tabella senza duplicati, RFD dal primo movimento</h2>
+ <p>Via “Force @100/@200 ms” (stessa informazione di RFD 0–100/0–200): restano nel dettaglio. RFD 0–100 e 0–200 ms contati dal <b>primo movimento</b>. Tempo al picco con entrambe le partenze. Il picco RFD è secondario e segnato <span class="unc">⚠</span> quando è vicino al rumore. Avviso a 175 Hz.</p>
+ <div class="page">
+  <div class="card">
+   <div class="two"><b>Pulls</b><span class="lbl">2 touches ignored · show ▾</span></div>
+   <table>
+    <thead><tr><th>#</th><th>Peak kg</th><th>To peak ms<br><span class="lbl">from 2 kg</span></th><th>To peak ms<br><span class="lbl">from movement</span></th><th>RFD 0–100 ms<br><span class="lbl">kg/s</span></th><th>RFD 0–200 ms<br><span class="lbl">kg/s</span></th><th>RFD 20–80 %<br><span class="lbl">kg/s</span></th><th>Peak RFD<br><span class="lbl">kg/s</span></th><th>Avg kg</th><th>Impulse<br><span class="lbl">kg·s</span></th><th>Held s</th></tr></thead>
+    <tbody>
+     <tr><td>5</td><td>7.35</td><td>579</td><td>614</td><td>18.3</td><td>15.2</td><td>13.7</td><td>21.2</td><td>4.85</td><td>4.70</td><td>0.97</td></tr>
+     <tr><td>4</td><td>6.71</td><td>1 203</td><td>1 251</td><td>9.1</td><td>8.4</td><td>4.4</td><td>9.9</td><td>4.56</td><td>6.78</td><td>1.49</td></tr>
+     <tr><td>3</td><td>2.77</td><td>400</td><td>462</td><td>4.2</td><td>3.9</td><td>14.6</td><td class="unc">⚠ 3.1</td><td>1.79</td><td>1.91</td><td>1.07</td></tr>
+    </tbody>
+   </table>
+   <p class="lbl" style="margin-top:8px">⚠ peak RFD within 5× its noise: not reliable. At 175 Hz the RFD columns show “≈” (approximate).</p>
+  </div>
+ </div>
+
+ <h2>3 · Dettaglio: dove si misura l’RFD</h2>
+ <div class="page">
+  <div class="card">
+   <svg viewBox="0 0 900 210" preserveAspectRatio="none" style="height:200px" role="img" aria-label="Pull with first movement, 2 kg, the 0–100 and 0–200 ms windows and peak">
+    <rect x="150" y="0" width="70" height="200" fill="#7c3aed" opacity=".16"/>
+    <rect x="150" y="0" width="140" height="200" fill="#7c3aed" opacity=".09"/>
+    <path d="M0 175H900M0 105H900M0 35H900" stroke="#2c2f36"/>
+    <path d="M0 192H140 C175 192 190 120 240 60 C262 36 280 28 300 30 C380 40 470 60 560 78 C620 90 650 150 690 192H900" fill="none" stroke="#ff8ab3" stroke-width="3"/>
+    <path d="M150 0V200" stroke="#00bfa5" stroke-dasharray="3 4"/><text x="60" y="16" fill="#00bfa5" font-size="12" font-weight="700">first movement</text>
+    <path d="M186 0V200" stroke="#c4b1ff" stroke-dasharray="5 4"/><text x="192" y="30" fill="#c4b1ff" font-size="12" font-weight="700">2 kg</text>
+    <path d="M150 190 L220 118" stroke="#ffc107" stroke-width="2"/><path d="M150 190 L290 32" stroke="#ffd54f" stroke-width="2" stroke-dasharray="5 3"/>
+    <text x="158" y="206" fill="#c4b1ff" font-size="11">0–100 ms</text><text x="232" y="206" fill="#c4b1ff" font-size="11">0–200 ms</text>
+    <circle cx="292" cy="29" r="6" fill="#ffc107"/><text x="302" y="24" fill="#ffc107" font-size="12" font-weight="700">7.35 kg</text>
+   </svg>
+   <div class="two" style="margin-top:6px">
+    <div><span class="lbl">RFD 0–100 / 0–200 ms (from movement)</span><div style="font:700 22px system-ui">18.3 / 15.2 kg/s</div></div>
+    <div><span class="lbl">Force @100 / @200 ms</span><div style="font:700 22px system-ui">3.9 / 5.1 kg</div></div>
+    <div style="text-align:right"><span class="lbl">Time to peak · 2 kg / movement</span><div style="font:700 22px system-ui">579 / 614 ms</div></div>
+   </div>
+  </div>
+ </div>
+
+ <h2>4 · Intervals: frequenza nel setup del workout</h2>
+ <p>Una frequenza per tutto il workout, scelta in automatico dalle serie (1000 se c’è almeno una serie esplosiva o un Max pull, altrimenti 175), sempre modificabile.</p>
+ <div class="row">
+  <div class="ph">
+   <div class="two"><b style="font-size:19px">Hangboard</b><span class="lbl">✎</span></div>
+   <div class="card" style="margin-top:10px">
+    <div class="two"><b>Force sensor</b><span class="tag">Connected</span></div>
+    <div class="field" style="border-top:0"><span>Rate</span><span class="chip on">Auto · 175 Hz ▾</span></div>
+    <p class="lbl" style="margin:0">Auto: holds only → 175 Hz, lower noise. Change it any time before Start.</p>
+    <div class="field"><span>Other</span><span><span class="chip">330</span> <span class="chip">600</span> <span class="chip">1000</span></span></div>
+   </div>
+   <div class="card"><div class="two"><span>Hang 20 mm · Hold at load</span><span class="lbl">175</span></div></div>
+   <div class="card"><div class="two"><span>Max pull · both hands</span><span class="lbl">would pick 1000</span></div></div>
+  </div>
+ </div>
+
+ <h2>5 · Intervals: asimmetria nel Finished e nel diario</h2>
+ <p>Stessa serie e stessa presa: per ogni lato il <b>picco migliore</b> (repeaters: media dei picchi). Asimmetria = (forte − debole) ÷ debole × 100, come Frez. Sotto l’errore di misura (≈ 5–6 % per il picco, poi il tuo errore personale) appare <b>within error</b>.</p>
+ <div class="row">
+  <div class="ph">
+   <div class="two"><span class="lbl">Discard</span><b style="font-size:19px">Finished</b><span></span></div>
+   <div class="card" style="margin-top:10px">
+    <div class="two"><b>Left vs right</b><span class="lbl">best peak per side</span></div>
+    <div class="asy">
+     <span style="grid-column:1/4">Hang 20 mm</span>
+     <span class="lbl">Left</span><span class="bar"><i style="width:83%;background:var(--L)"></i></span><b>26.0 kg</b>
+     <span class="lbl">Right</span><span class="bar"><i style="width:100%;background:var(--R)"></i></span><b>31.2 kg</b>
+    </div>
+    <p style="margin:8px 0 0;font-weight:700;color:#a4f5e8">Right 20 % stronger</p>
+   </div>
+   <div class="card">
+    <div class="asy">
+     <span>Repeaters</span><span class="lbl" style="grid-column:2/4">mean of the peaks</span>
+     <span class="lbl">Left</span><span class="bar"><i style="width:97%;background:var(--L)"></i></span><b>18.4 kg</b>
+     <span class="lbl">Right</span><span class="bar"><i style="width:100%;background:var(--R)"></i></span><b>19.0 kg</b>
+    </div>
+    <p style="margin:8px 0 0;color:#9aa0aa;font-weight:700">3 % · within error</p>
+   </div>
+   <p class="lbl">Tap for the history: asymmetry per session, on the Progress graph.</p>
+  </div>
+ </div>
+
+ <p class="n">Domanda: nella <b>web app</b> non ci sono lati. Aggiungo un interruttore <b>Left / Right</b> prima di ogni trazione, così anche lì c’è l’asimmetria?</p>
+</div>
+</body>
+</html>
