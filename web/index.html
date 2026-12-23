@@ -347,7 +347,9 @@ function zoomable(id, extent) { // extent() → {key, from, to, base: {from, to}
     ev.preventDefault();
     const v = get(e) ?? e.base, span = v.to - v.from, f = ev.offsetX / c.clientWidth;
     if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return set(e, v.from + (ev.deltaX / c.clientWidth) * span, span);
-    const k = Math.exp(ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0015)), at = v.from + f * span;
+    // one wheel notch (~100 px, or 3 lines) = ×1.2 at most, however the mouse reports it; pinch (ctrl) in small steps
+    const d = ev.deltaY * (ev.deltaMode === 1 ? 40 : ev.deltaMode === 2 ? 800 : 1) * (ev.ctrlKey ? 5 : 1);
+    const k = Math.exp(Math.max(-120, Math.min(120, d)) * 0.0015), at = v.from + f * span;
     set(e, at - f * span * k, span * k);
   }, { passive: false });
   c.addEventListener('pointerdown', (ev) => { const e = extent(), v = e && get(e); if (v) { drag = { x: ev.clientX, v }; c.setPointerCapture(ev.pointerId); } });
@@ -356,12 +358,16 @@ function zoomable(id, extent) { // extent() → {key, from, to, base: {from, to}
   c.addEventListener('dblclick', () => { delete views[id]; dirty = true; });
 }
 const view = (id, e) => (e && views[id]?.key === e.key ? views[id] : null);
-function fitKg(list, from, to) {
+// zoomed in by f in time: the kg scale (lo0…hi0 unzoomed) shrinks by as much, never below what is visible,
+// so each notch of the wheel is a small step in both directions
+function fitKg(list, from, to, lo0, hi0, f) {
   let lo = Infinity, hi = -Infinity;
   for (let i = indexAt(list, from); i < list.length && list[i].us <= to; i++) { lo = Math.min(lo, list[i].kg); hi = Math.max(hi, list[i].kg); }
-  if (lo === Infinity) return null;
-  const pad = Math.max(0.01, (hi - lo) * 0.08);
-  return { lo: lo - pad, hi: hi + pad };
+  if (lo === Infinity) return { lo: lo0, hi: hi0 };
+  const pad = Math.max(0.01, (hi - lo) * 0.08); lo -= pad; hi += pad;
+  const min = Math.min(lo0, lo), max = Math.max(hi0, hi), span = Math.min(Math.max(hi - lo, (hi0 - lo0) / Math.max(1, f)), max - min);
+  const a = Math.min(Math.max((lo + hi) / 2 - span / 2, min), max - span);
+  return { lo: a, hi: a + span };
 }
 const HINT = 'scroll: zoom · drag: move · double-click: back';
 const mainExtent = () => {
@@ -426,10 +432,11 @@ function curve(canvas, list, from, to, top, marks = () => {}, { fit = null, t0 =
 function drawChart() {
   if (!samples.length) return curve($('chart'), [], 0, 1, 5);
   const ext = mainExtent(), z = view('chart', ext);
-  $('axHint').textContent = ext ? (z ? `${measuring ? 'live view paused · double-click: back to live · ' : `${HINT} · `}kg scale fitted` : HINT) : '';
+  $('axHint').textContent = ext ? (z ? `${measuring ? 'live view paused · double-click: back to live' : HINT}` : HINT) : '';
   const t0 = samples[0].us;
   if (z) {
-    curve($('chart'), samples, z.from, z.to, 0, undefined, { fit: fitKg(samples, z.from, z.to), t0 });
+    const f = (ext.base.to - ext.base.from) / (z.to - z.from);
+    curve($('chart'), samples, z.from, z.to, 0, undefined, { fit: fitKg(samples, z.from, z.to, 0, Math.max(5, maxKg ?? 0) * 1.1, f), t0 });
     $('axFrom').textContent = `${fmt((z.from - t0) / 1e6, 3)} s`; $('axTo').textContent = `${fmt((z.to - t0) / 1e6, 3)} s`;
     return;
   }
@@ -468,7 +475,7 @@ function drawDetail() {
   if (!p) { curve($('pchart'), [], 0, 1, 5); $('pgrid').replaceChildren(); $('pnote').textContent = 'No pull yet: pull above 2 kg.'; return; }
   const ext = detailExtent(), z = view('pchart', ext);
   const from = z ? z.from : p.startUs - PRE_US, to = z ? z.to : Math.max(p.endUs + PRE_US, from + 0.8e6);
-  $('pHint').textContent = ext ? (z ? `${HINT} · kg scale fitted · time from the start at 2 kg` : HINT) : '';
+  $('pHint').textContent = ext ? (z ? `${HINT} · time from the start at 2 kg` : HINT) : '';
   curve($('pchart'), samples, from, to, p.peakKg * 1.15, (ctx, x, y, w, h) => {
     const line = (us, color, label, dash, row) => { ctx.strokeStyle = color; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x(us), 0); ctx.lineTo(x(us), h); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = color; ctx.font = `${11 * devicePixelRatio}px system-ui`; ctx.fillText(label, x(us) + 4, (14 + 14 * row) * devicePixelRatio); };
@@ -493,7 +500,7 @@ function drawDetail() {
     }
     ctx.fillStyle = '#ffc107'; ctx.beginPath(); ctx.arc(x(p.peakUs), y(p.peakKg), 5 * devicePixelRatio, 0, 7); ctx.fill();
     ctx.font = `bold ${11 * devicePixelRatio}px system-ui`; ctx.fillText(`${fmt(p.peakKg, 2)} kg`, x(p.peakUs) + 8 * devicePixelRatio, y(p.peakKg) + 4 * devicePixelRatio);
-  }, z ? { fit: fitKg(samples, from, to), t0: p.startUs } : {});
+  }, z ? { fit: fitKg(samples, from, to, 0, p.peakKg * 1.15, (ext.base.to - ext.base.from) / (to - from)), t0: p.startUs } : {});
   const L = p.live ? ' · live' : '', all = [...done, p];
   // bars: this pull against the best of the session (for time to peak, lower is better)
   // best time to peak = of the strongest pull, as in the table (a tiny tap over 2 kg peaks in 1 ms)
