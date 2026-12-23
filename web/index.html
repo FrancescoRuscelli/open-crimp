@@ -334,22 +334,24 @@ $('pulls').onclick = (e) => { const tr = e.target.closest('tr'); if (!tr) return
 
 // zoom: wheel (or pinch) = time around the pointer, sideways scroll or drag = move, double-click = back.
 // Zoomed in, the kg scale fits what is visible, so the shape of the wave shows. views[id] = {key, from, to}.
-const views = {};
+const views = {}; // {key, span, live} following the newest sample, or {key, from, to} paused
 function zoomable(id, extent) { // extent() → {key, from, to, base: {from, to}}, or null while it cannot zoom
   const c = $(id); let drag = null;
-  const get = (e) => (views[id]?.key === e.key ? views[id] : null);
+  const get = (e) => view(id, e);
+  // a view whose right edge is at the newest sample keeps following it while recording; moved back, it pauses
   const set = (e, from, span) => {
     span = Math.min(e.to - e.from, Math.max(10e3, span)); from = Math.max(e.from, Math.min(e.to - span, from));
-    views[id] = { key: e.key, from, to: from + span }; dirty = true;
+    views[id] = from + span >= e.to - 1 ? { key: e.key, span, live: true } : { key: e.key, from, to: from + span }; dirty = true;
   };
   c.addEventListener('wheel', (ev) => {
     const e = extent(); if (!e) return;
     ev.preventDefault();
-    const v = get(e) ?? e.base, span = v.to - v.from, f = ev.offsetX / c.clientWidth;
+    const v = get(e) ?? { ...e.base, live: e.base.to >= e.to }, span = v.to - v.from;
     if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return set(e, v.from + (ev.deltaX / c.clientWidth) * span, span);
     // one wheel notch (~100 px, or 3 lines) = ×1.2 at most, however the mouse reports it; pinch (ctrl) in small steps
     const d = ev.deltaY * (ev.deltaMode === 1 ? 40 : ev.deltaMode === 2 ? 800 : 1) * (ev.ctrlKey ? 5 : 1);
-    const k = Math.exp(Math.max(-120, Math.min(120, d)) * 0.0015), at = v.from + f * span;
+    const k = Math.exp(Math.max(-120, Math.min(120, d)) * 0.0015);
+    const f = v.live ? 1 : ev.offsetX / c.clientWidth, at = v.from + f * span; // following: zoom on "now"
     set(e, at - f * span * k, span * k);
   }, { passive: false });
   c.addEventListener('pointerdown', (ev) => { const e = extent(), v = e && get(e); if (v) { drag = { x: ev.clientX, v }; c.setPointerCapture(ev.pointerId); } });
@@ -357,7 +359,10 @@ function zoomable(id, extent) { // extent() → {key, from, to, base: {from, to}
   c.addEventListener('pointerup', () => { drag = null; });
   c.addEventListener('dblclick', () => { delete views[id]; dirty = true; });
 }
-const view = (id, e) => (e && views[id]?.key === e.key ? views[id] : null);
+const view = (id, e) => {
+  const v = e && views[id]?.key === e.key ? views[id] : null;
+  return !v ? null : v.live ? { from: Math.max(e.from, e.to - v.span), to: e.to, live: true } : v;
+};
 // zoomed in by f in time: the kg scale (lo0…hi0 unzoomed) shrinks by as much, never below what is visible,
 // so each notch of the wheel is a small step in both directions
 function fitKg(list, from, to, lo0, hi0, f) {
@@ -432,12 +437,12 @@ function curve(canvas, list, from, to, top, marks = () => {}, { fit = null, t0 =
 function drawChart() {
   if (!samples.length) return curve($('chart'), [], 0, 1, 5);
   const ext = mainExtent(), z = view('chart', ext);
-  $('axHint').textContent = ext ? (z ? `${measuring ? 'live view paused · double-click: back to live' : HINT}` : HINT) : '';
+  $('axHint').textContent = ext ? (z ? `${measuring ? (z.live ? 'zoomed · following live · drag right to look back · double-click: back' : 'paused · drag to the end to follow again · double-click: back to live') : HINT}` : HINT) : '';
   const t0 = samples[0].us;
   if (z) {
     const f = (ext.base.to - ext.base.from) / (z.to - z.from);
     curve($('chart'), samples, z.from, z.to, 0, undefined, { fit: fitKg(samples, z.from, z.to, 0, Math.max(5, maxKg ?? 0) * 1.1, f), t0 });
-    $('axFrom').textContent = `${fmt((z.from - t0) / 1e6, 3)} s`; $('axTo').textContent = `${fmt((z.to - t0) / 1e6, 3)} s`;
+    $('axFrom').textContent = `${fmt((z.from - t0) / 1e6, 3)} s`; $('axTo').textContent = `${z.live && measuring ? 'now · ' : ''}${fmt((z.to - t0) / 1e6, 3)} s`;
     return;
   }
   const end = samples.at(-1).us, from = end - 15e6, t = hold?.tracker;
