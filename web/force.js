@@ -114,9 +114,10 @@ export const RFD_WINDOW_US = 50_000; // as the Crimpdeq app: shorter windows amp
 /**
  * Explosive metrics of one pull, from its start (≥ 2 kg) to endUs; while it runs, endUs = now and the values
  * are provisional. RFD in kg/s (uncalibrated): 20–80 % of the peak; the highest slope over 50 ms up to the peak;
- * 0–100 / 0–200 ms from the pull start. Impulse = area under the curve, kg·s.
+ * 0–100 / 0–200 ms from `fromUs` (the first movement, see noise.js; the pull start if not known).
+ * Impulse = area under the curve, kg·s.
  */
-export function pullMetrics(samples, startUs, endUs) {
+export function pullMetrics(samples, startUs, endUs, fromUs = startUs) {
   const from = indexAt(samples, startUs - PRE_US), s0 = indexAt(samples, startUs), to = indexAt(samples, endUs + 1);
   const seg = samples.slice(s0, to);
   if (seg.length < 2) return null;
@@ -137,12 +138,13 @@ export function pullMetrics(samples, startUs, endUs) {
     const r = (seg[j].kg - seg[i].kg) / ((seg[j].us - seg[i].us) / 1e6);
     if (peakRfd === null || r > peakRfd) { peakRfd = r; peakRfdUs = seg[i].us; }
   }
-  const f100 = forceAt(seg, startUs + 100_000), f200 = forceAt(seg, startUs + 200_000);
+  const last = seg.at(-1).us, at = (us) => (us <= last ? forceAt(samples, us) : null); // not past the end, while it runs
+  const f0 = forceAt(samples, fromUs), f100 = at(fromUs + 100_000), f200 = at(fromUs + 200_000);
   let impulse = 0;
   for (let i = 1; i < seg.length; i++) impulse += ((seg[i].kg + seg[i - 1].kg) / 2) * ((seg[i].us - seg[i - 1].us) / 1e6);
   return {
     t20Us: a.us, t80Us: b.us, rfd2080, peakRfd, peakRfdUs, f100, f200,
-    rfd100: f100 === null ? null : (f100 - seg[0].kg) / 0.1, rfd200: f200 === null ? null : (f200 - seg[0].kg) / 0.2,
+    rfd100: f100 === null ? null : (f100 - f0) / 0.1, rfd200: f200 === null ? null : (f200 - f0) / 0.2,
     impulse, samples: seg.length, gaps: streamQuality(seg)?.gaps ?? 0,
   };
 }
