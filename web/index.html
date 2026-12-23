@@ -272,6 +272,9 @@ async function toggleRecord(forHold = false) {
 
 const run = (f) => async () => { try { await f(); } catch (e) { $('msg').textContent = e.message; enable(); } };
 $('connect').onclick = run(async () => { if (control) device.gatt.disconnect(); else await connect(); });
+// the sensor takes one connection and stops advertising while connected: let it go when the page is closed or reloaded,
+// or the next Connect will not find it (Linux keeps the old link until Bluetooth is switched off and on)
+addEventListener('pagehide', () => { if (device?.gatt?.connected) device.gatt.disconnect(); });
 $('tare').onclick = run(async () => { await send(CMD.tare); tareFrom = (samples.at(-1)?.us ?? 0) + 500_000; tareZero = null; });
 $('rate').onchange = run(async () => { if (autoRate()) return showRate(); const r = +$('rate').value; await send(CMD.setRate, r & 255, r >> 8); deviceRate = r; showRate(); });
 $('record').onclick = run(() => toggleRecord(false));

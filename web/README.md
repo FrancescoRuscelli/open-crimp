@@ -11,7 +11,7 @@ python3 -m http.server 8741 -b 127.0.0.1 -d ~/open-crimp/web
 ```
 
 Open **http://localhost:8741** in Chrome. Web Bluetooth needs `localhost` or https (not `file://`); on Linux enable
-`chrome://flags/#enable-web-bluetooth`. The sensor takes **one connection at a time**: close the Crimpdeq app first.
+`chrome://flags/#enable-web-bluetooth`. The sensor takes **one connection at a time** and stops advertising while connected: close the Crimpdeq app first. If Connect does not find it, an old link is still open: `bluetoothctl disconnect F5:32:31:37:5F:72` (your sensor's address from `bluetoothctl devices`), or switch Bluetooth off and on.
 Values are **uncalibrated** until calibrated with known weights.
 
 ## Test
