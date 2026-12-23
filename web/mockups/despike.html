@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · filtro dei picchi radio e tempo al 95 %</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --sf: #1a1c21; --pl: #2c2f36; --tx: #f2f3f5; --pm: #9aa0aa; --pa: #7c3aed; --at: #c4b1ff; --rest: #ffc107; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0c0b10; color: var(--tx); font: 15px/1.45 system-ui, sans-serif; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 22px 16px 50px; }
+h1 { margin: 0; font-size: 28px; } h2 { margin: 34px 0 6px; font-size: 20px; }
+p { color: #c9cdd3; max-width: 82ch; margin: 6px 0 0; } p b { color: var(--tx); }
+.page { background: var(--bg); border: 1px solid #2a2733; border-radius: 18px; padding: 14px; margin-top: 10px; display: grid; gap: 12px; }
+.card { background: var(--sf); border-radius: 16px; padding: 12px 14px; }
+.lbl { color: var(--pm); font-size: 12px; }
+.two { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-block; border: 1px solid var(--pl); border-radius: 18px; padding: 6px 13px; font-weight: 650; }
+.btn.on { background: var(--pa); border-color: var(--pa); }
+.menu { width: 330px; background: #16181c; border: 1px solid var(--pl); border-radius: 12px; padding: 6px; }
+.menu div { padding: 7px 10px; border-radius: 8px; font-size: 14px; }
+.menu .on { background: #2a2340; color: var(--at); font-weight: 700; }
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: middle; }
+.comp { display: grid; grid-template-columns: 14px 140px 1fr 190px; gap: 7px 10px; align-items: center; font-size: 13.5px; }
+.comp b { text-align: right; font-variant-numeric: tabular-nums; }
+.bar { display: block; height: 8px; border-radius: 4px; background: var(--pl); }
+.bar i { display: block; height: 100%; border-radius: 4px; }
+svg { display: block; width: 100%; }
+.row { display: flex; gap: 18px; overflow-x: auto; padding: 12px 2px; }
+.ph { width: 300px; height: 560px; flex: none; background: #000; border: 8px solid #26242d; border-radius: 34px; padding: 14px; font-size: 13px; }
+.sw { display: inline-block; width: 40px; height: 22px; border-radius: 11px; background: var(--pa); position: relative; vertical-align: middle; }
+.sw:after { content: ""; position: absolute; right: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.field { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--pl); padding: 10px 0; gap: 10px; }
+.n { font-size: 13px; color: #ffdd79; border-left: 2px solid var(--rest); padding-left: 9px; }
+.unc { color: var(--rest); }
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Mockup · filtro dei picchi radio e tempo al 95 %</h1>
+ <p>Proposta da approvare, valori illustrativi (le percentuali dei picchi vengono dalle tue registrazioni del 23/12). Il grezzo resta sempre salvato ed esportabile.</p>
+
+ <h2>1 · Web: il filtro è un’opzione</h2>
+ <p>Nuovo menu <b>Filter</b> accanto alla frequenza. <b>Radio spikes</b> (proposta: acceso di default) toglie solo i tratti verso l’alto più brevi di 6 ms e più alti di 0,2 kg. <b>Off</b> mostra e misura il grezzo, come oggi. Si può cambiare anche a registrazione finita: le metriche si ricalcolano.</p>
+ <div class="page">
+  <div class="two" style="justify-content:flex-start"><b style="font-size:22px">Open-Crimp</b><span class="btn">Tare</span><span class="btn on">Auto · 1000 Hz ▾</span><span class="btn on">Filter: Radio spikes ▾</span><span class="btn">● Record</span></div>
+  <div class="menu" role="listbox" aria-label="Filter">
+   <div class="on">Radio spikes · removes short upward spikes</div>
+   <div class="lbl" style="padding-top:0">under 6 ms and over 0.2 kg, replaced by the line between their neighbours</div>
+   <div>Off · raw samples</div>
+  </div>
+ </div>
+
+ <h2>2 · Grafico: dove ha lavorato il filtro</h2>
+ <p>Linea rosa = curva usata per le misure. In grigio chiaro, i picchi grezzi tolti dal filtro, così si vede sempre cosa è stato corretto.</p>
+ <div class="page">
+  <div class="card">
+   <div class="two"><b>Live</b><span class="lbl">grey = raw spikes removed · 2.3 % of samples</span></div>
+   <svg viewBox="0 0 900 170" preserveAspectRatio="none" style="height:170px" role="img" aria-label="Force with removed radio spikes in grey">
+    <path d="M0 40H900M0 95H900M0 150H900" stroke="#24262c"/><text x="4" y="36" fill="#9aa0aa" font-size="11">6 kg</text><text x="4" y="91" fill="#9aa0aa" font-size="11">3 kg</text>
+    <g stroke="#6b7079" stroke-width="2">
+     <path d="M60 150V134M90 150V138M120 150V131M150 150V136M180 150V133M210 150V135M240 150V132"/>
+     <path d="M430 52V36M460 51V38M490 52V35M520 54V40M550 56V41"/>
+    </g>
+    <path d="M0 150H300 C340 150 360 70 400 54 C450 48 520 50 580 60 C620 66 640 130 680 150H900" fill="none" stroke="#ff8ab3" stroke-width="2.6"/>
+    <path d="M700 150V136M730 150V133M760 150V137" stroke="#6b7079" stroke-width="2"/>
+   </svg>
+   <div class="two lbl"><span>0 s</span><span>now · 12.4 s</span></div>
+  </div>
+ </div>
+
+ <h2>3 · Salute dei dati: riparati e rimasti</h2>
+ <div class="page">
+  <div class="card" style="max-width:640px">
+   <div class="two"><b>Data health · 0.78</b><span class="lbl">the worst sets the colour</span></div>
+   <div class="comp" style="margin-top:8px">
+    <span class="dot" style="background:hsl(120 62% 42%)"></span><span>Rate</span><span class="bar"><i style="width:100%;background:hsl(120 62% 42%)"></i></span><b>980/s · 98 %</b>
+    <span class="dot" style="background:hsl(94 66% 44%)"></span><span>Radio spikes</span><span class="bar"><i style="width:78%;background:hsl(94 66% 44%)"></i></span><b>repaired 2.3 % · left 0.2 %</b>
+   </div>
+   <p class="lbl" style="margin-top:8px">The colour counts the spikes left after the filter. With the filter off it counts all of them (red at 2.3 %).</p>
+  </div>
+ </div>
+
+ <h2>4 · Tempo al picco e tempo al 95 %</h2>
+ <p>Il massimo spesso cade su un tratto quasi piatto: pochi grammi di rumore lo spostano di centinaia di ms. Il <b>95 % del picco</b> si raggiunge sulla salita ripida: il rumore lo sposta di pochi ms. Il tempo al picco classico resta, per il confronto con Frez e Crimpdeq.</p>
+ <div class="page">
+  <div class="card">
+   <svg viewBox="0 0 900 200" preserveAspectRatio="none" style="height:190px" role="img" aria-label="Pull with the 95 percent line reached on the rise and the maximum later on the flat part">
+    <path d="M0 185H900" stroke="#2c2f36"/>
+    <path d="M0 47H900" stroke="#ffd54f" stroke-dasharray="4 4"/><text x="6" y="42" fill="#ffd54f" font-size="12">95 % of the peak · 6.98 kg</text>
+    <path d="M0 185H120 C170 185 200 90 250 50 C270 38 290 36 320 36 C380 35 440 37 480 34 C520 33 540 36 600 40 C640 46 660 140 700 185H900" fill="none" stroke="#ff8ab3" stroke-width="3"/>
+    <path d="M130 0V200" stroke="#00bfa5" stroke-dasharray="3 4"/><text x="60" y="14" fill="#00bfa5" font-size="12">first movement</text>
+    <circle cx="248" cy="47" r="6" fill="#ffd54f"/><path d="M248 0V200" stroke="#ffd54f" stroke-dasharray="2 4"/><text x="254" y="200" fill="#ffd54f" font-size="12" font-weight="700">95 % · 236 ms</text>
+    <circle cx="482" cy="34" r="6" fill="#ffc107"/><text x="490" y="28" fill="#ffc107" font-size="12" font-weight="700">max 7.35 kg · 579 ms</text>
+    <text x="330" y="70" fill="#9aa0aa" font-size="11">flat: 7.30–7.35 kg, the max could fall anywhere here</text>
+   </svg>
+   <div class="two" style="margin-top:6px">
+    <div><span class="lbl">Time to 95 % · from movement</span><div style="font:700 24px system-ui">236 ms</div></div>
+    <div><span class="lbl">Time to peak · 2 kg / movement</span><div style="font:700 24px system-ui">579 / 614 ms</div></div>
+    <div><span class="lbl">Peak</span><div style="font:700 24px system-ui">7.35 kg</div></div>
+   </div>
+   <p class="lbl" style="margin-top:8px"><span class="unc">⚠ peak in a repaired stretch</span> appears when the maximum falls where the filter worked.</p>
+  </div>
+ </div>
+
+ <h2>5 · Intervals: stessa opzione nelle impostazioni</h2>
+ <div class="row">
+  <div class="ph">
+   <div class="two"><span class="lbl">‹</span><b style="font-size:19px">Force sensor</b><span></span></div>
+   <div class="card" style="margin-top:10px">
+    <div class="field" style="border-top:0"><span>Radio spike filter<br><span class="lbl">removes upward spikes under 6 ms and over 0.2 kg</span></span><span class="sw" aria-label="On"></span></div>
+    <div class="field"><span>Rate</span><span class="lbl">Auto · 175 Hz ▾</span></div>
+    <div class="field"><span>Pull start</span><span class="lbl">2.0 kg</span></div>
+   </div>
+   <p class="lbl">Raw samples are always saved; turning the filter off later recomputes the numbers from them.</p>
+  </div>
+ </div>
+
+ <p class="n">Da decidere: filtro <b>acceso di default</b>? Export: un solo CSV grezzo (come oggi) o anche il CSV filtrato? Aggiungo il <b>tempo al 95 %</b> in tabella e nel dettaglio?</p>
+</div>
+</body>
+</html>
