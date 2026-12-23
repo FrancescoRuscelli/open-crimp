@@ -365,12 +365,12 @@ function fitKg(list, from, to) {
 }
 const HINT = 'scroll: zoom · drag: move · double-click: back';
 const mainExtent = () => {
-  if (measuring || samples.length < 2) return null;
+  if (samples.length < 2) return null; // also while recording: zoomed in, the view stops scrolling
   const a = samples[0].us, b = samples.at(-1).us;
   return { key: `rec${a}`, from: a, to: b, base: { from: Math.max(a, b - 15e6), to: b } };
 };
 const detailExtent = () => {
-  const p = shownPull(); if (!p || p.live) return null;
+  const p = shownPull(); if (!p) return null;
   const from = p.startUs - PRE_US, to = Math.max(p.endUs + PRE_US, from + 0.8e6);
   return { key: `pull${p.startUs}`, from, to, base: { from, to } };
 };
@@ -426,7 +426,7 @@ function curve(canvas, list, from, to, top, marks = () => {}, { fit = null, t0 =
 function drawChart() {
   if (!samples.length) return curve($('chart'), [], 0, 1, 5);
   const ext = mainExtent(), z = view('chart', ext);
-  $('axHint').textContent = ext ? (z ? `${HINT} · kg scale fitted` : HINT) : '';
+  $('axHint').textContent = ext ? (z ? `${measuring ? 'live view paused · double-click: back to live · ' : `${HINT} · `}kg scale fitted` : HINT) : '';
   const t0 = samples[0].us;
   if (z) {
     curve($('chart'), samples, z.from, z.to, 0, undefined, { fit: fitKg(samples, z.from, z.to), t0 });
