@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PullTracker, pullMetrics } from './force.js';
-import { robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, health, healthColor, asymmetry, rfdNoise } from './noise.js';
+import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, health, healthColor, asymmetry, rfdNoise } from './noise.js';
 
 const csv = (name) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), 'utf8').trim().split('\n').slice(1)
   .map((l) => { const [t, kg] = l.split(','); return { us: Math.round(Number(t) * 1e6), kg: Math.fround(Number(kg)) }; });
@@ -58,6 +58,14 @@ test('pretension: a pull starting from 1 kg already held', () => {
   assert.equal(pretension(fm), true);
   assert.ok(fm.us >= 900_000 && fm.us <= 915_000, `onset ${fm.us}`); // the final rise, not the step to 1 kg
   assert.ok(Math.abs(fm.preloadKg - 1) < 0.1);
+});
+
+test('rest is still rest with radio spikes in it; a pull is not', () => {
+  const n = noise(11);
+  const spiky = Array.from({ length: 1000 }, (_, i) => 0.03 * n() + (i % 30 < 2 ? 0.6 : 0)); // 6.7 % of samples at +0.6 kg
+  assert.ok(atRest(spiky));
+  assert.ok(spikeShare(spiky) > 0.05);
+  assert.equal(atRest(Array.from({ length: 1000 }, (_, i) => (i < 500 ? 0 : 8))), null);
 });
 
 test('radio spikes: +0.9 kg every 15 ms are seen', () => {

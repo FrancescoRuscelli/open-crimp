@@ -63,6 +63,16 @@ export function noiseInPull(samples, fromUs, toUs) {
   return w.length < 10 ? null : fastSigma(w);
 }
 
+/**
+ * At rest: the median of the window is near zero and its robust σ small. Median and MAD ignore the radio spikes, so
+ * a window full of +0.6 kg spikes still counts as rest (a test "all samples under 0.5 kg" would not).
+ */
+export const REST_MEDIAN_KG = 0.3, REST_SIGMA_KG = 0.1;
+export function atRest(values) {
+  const r = robust(values);
+  return !!r && values.length > 5 && Math.abs(r.median) < REST_MEDIAN_KG && r.sigma < REST_SIGMA_KG ? r : null;
+}
+
 /** Share of samples above median + 6σ: the radio adds positive spikes (crimpdeq-firmware#86). */
 export function spikeShare(values) {
   const r = robust(values);

@@ -139,7 +139,7 @@ tr.ghost td { color: #5f646d; }
 
 <script type="module">
 import { SERVICE, DATA, CONTROL, CMD, RATES, PRE_US, decode, Stream, PullTracker, BandTracker, forceCsv, pullMetrics, indexAt, forceAt } from './force.js';
-import { robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, rfdNoise, health, healthColor, asymmetry, MIN_PULL_MS } from './noise.js';
+import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, rfdNoise, health, healthColor, asymmetry, MIN_PULL_MS } from './noise.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)); // no “-0.0”
@@ -309,6 +309,13 @@ function curve(canvas, list, from, to, top, marks = () => {}) {
   const ctx = canvas.getContext('2d'), w = (canvas.width = canvas.clientWidth * devicePixelRatio), h = (canvas.height = canvas.clientHeight * devicePixelRatio);
   ctx.clearRect(0, 0, w, h);
   const x = (us) => ((us - from) / (to - from)) * w, y = (kg) => h - (Math.max(kg, 0) / top) * h;
+  // kg scale: a round step (1, 2 or 5 × 10ⁿ), 3–6 lines
+  const raw = top / 5, mag = 10 ** Math.floor(Math.log10(raw)), stepKg = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw);
+  ctx.font = `${10 * devicePixelRatio}px system-ui`; ctx.lineWidth = devicePixelRatio;
+  for (let kg = stepKg; kg < top; kg += stepKg) {
+    ctx.strokeStyle = '#24262c'; ctx.beginPath(); ctx.moveTo(0, y(kg)); ctx.lineTo(w, y(kg)); ctx.stroke();
+    if (y(kg) > 16 * devicePixelRatio) { ctx.fillStyle = '#9aa0aa'; ctx.fillText(`${+kg.toFixed(2)} kg`, 4 * devicePixelRatio, y(kg) - 3 * devicePixelRatio); }
+  }
   marks(ctx, x, y, w, h);
   ctx.strokeStyle = '#ff8ab3'; ctx.lineWidth = 2 * devicePixelRatio; ctx.beginPath();
   let col = -1, lo, hi;
@@ -480,8 +487,9 @@ function drawLink() {
   let rest = null;
   if (last) {
     const w = samples.slice(indexAt(samples, last.us - 1e6));
-    if (w.length > 5 && w.every((s) => s.kg < 0.5)) {
-      const v = w.map((s) => s.kg), r = robust(v), m = r.median;
+    const v = w.map((s) => s.kg), r = atRest(v);
+    if (r) {
+      const m = r.median;
       rest = { m, sd: r.sigma, pp: Math.max(...v) - Math.min(...v), spikes: spikeShare(v) };
       lastRest = rest;
       if (tareFrom !== null && tareZero === null && w[0].us >= tareFrom) tareZero = m;
@@ -500,7 +508,7 @@ function drawLink() {
       ['Lost (estimated)', good(rec.lost, !rec.lost)], ['Gaps > 2× interval', good(rec.gaps, !rec.gaps)],
       ['Interval', `<b>${rec.typDt ? fmt(rec.typDt / 1000, 2) : '–'} ms <span class="lbl">p99 ${rec.dts.length ? fmt(pct(rec.dts, 0.99) / 1000, 2) : '–'}</span></b>`],
       ['Longest interval', `<b>${rec.maxDt ? fmt(rec.maxDt / 1000, 2) : '–'} ms</b>`], ['Repeated / backwards', good(stream.dropped, !stream.dropped)]]],
-    ['Sensor at rest <span class="lbl">(last 1 s under 0.5 kg)</span>', rest ? [['Zero offset', `<b>${rest.m >= 0 ? '+' : ''}${fmt(rest.m, 3)} kg</b>`], ['Noise (σ, robust)', `<b>${fmt(rest.sd, 3)} kg</b>`], ['Radio spikes', good(`${fmt(rest.spikes * 100, 2)} %`, rest.spikes < 0.005)],
+    ['Sensor at rest <span class="lbl">(last 1 s, median near 0)</span>', rest ? [['Zero offset', `<b>${rest.m >= 0 ? '+' : ''}${fmt(rest.m, 3)} kg</b>`], ['Noise (σ, robust)', `<b>${fmt(rest.sd, 3)} kg</b>`], ['Radio spikes', good(`${fmt(rest.spikes * 100, 2)} %`, rest.spikes < 0.005)],
       ['Peak to peak', `<b>${fmt(rest.pp, 2)} kg</b>`], ['Drift since tare', `<b>${tareZero === null ? '–' : (rest.m - tareZero >= 0 ? '+' : '') + fmt(rest.m - tareZero, 3) + ' kg'}</b>`]]
       : [['State', `<b>${last ? 'loaded' : '–'}</b>`]]],
   ];
@@ -567,7 +575,7 @@ function drawHealth() {
   const recent = last ? samples.slice(indexAt(samples, last.us - 3e6)) : [];
   const rate = recent.length > 2 ? (recent.length - 1) / ((recent.at(-1).us - recent[0].us) / 1e6) : null;
   let noise = lastRest?.sd ?? null, spikes = lastRest?.spikes ?? 0;
-  if (last && deviceRate >= 600 && !recent.slice(-300).every((s) => s.kg < 0.5)) noise = noiseInPull(samples, last.us - 500_000, last.us) ?? noise; // under load, fast jitter
+  if (last && deviceRate >= 600 && !atRest(recent.slice(-300).map((s) => s.kg))) noise = noiseInPull(samples, last.us - 500_000, last.us) ?? noise; // under load, fast jitter
   const h = !control ? health({ connected: false }) : !measuring ? { state: 'grey', score: null, parts: [] }
     : health({ connected: true, ageMs, typMs: rec.typDt ? rec.typDt / 1000 : 1, rate, setRate: deviceRate, lostShare: got + lost ? lost / (got + lost) : 0, noise, spikes });
   $('hdot').className = 'dot' + (h.state === 'black' ? ' black' : '');
