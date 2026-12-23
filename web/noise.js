@@ -90,9 +90,9 @@ const lin = (v, good, bad) => Math.min(1, Math.max(0, (v - bad) / (good - bad)))
 
 /**
  * Data health, 1 = green … 0 = red; the worst part sets it. 'grey' = not connected, 'black' = no data for over 2 s.
- * in: { connected, ageMs, typMs, rate, setRate, lostShare, noise, spikes }
+ * in: { connected, ageMs, typMs, rate, setRate, lostShare, noise, spikes, repaired (share fixed by the radio filter, or null) }
  */
-export function health({ connected, ageMs, typMs, rate, setRate, lostShare, noise, spikes }) {
+export function health({ connected, ageMs, typMs, rate, setRate, lostShare, noise, spikes, repaired = null }) {
   if (!connected) return { state: 'grey', score: null, parts: [] };
   if (ageMs === null || ageMs > 2000) return { state: 'black', score: 0, parts: [{ name: 'Fresh', score: 0, text: ageMs === null ? 'no data' : `${(ageMs / 1000).toFixed(1)} s ago` }] };
   const parts = [
@@ -100,7 +100,7 @@ export function health({ connected, ageMs, typMs, rate, setRate, lostShare, nois
     { name: 'Rate', score: rate ? lin(rate / setRate, 0.95, 0.7) : 1, text: rate ? `${Math.round(rate)}/s · ${Math.round((rate / setRate) * 100)} %` : '–' },
     { name: 'Lost · last 10 s', score: lin(lostShare, 0, 0.02), text: `${(lostShare * 100).toFixed(2)} %` },
     { name: 'Noise', score: noise == null ? 1 : lin(noise / expectedNoise(setRate), 1, 3), text: noise == null ? '–' : `${noise.toFixed(3)} kg` },
-    { name: 'Radio spikes', score: lin(spikes, 0, 0.005), text: `${(spikes * 100).toFixed(2)} %` },
+    { name: 'Radio spikes', score: lin(spikes, 0, 0.005), text: repaired === null ? `${(spikes * 100).toFixed(2)} %` : `repaired ${(repaired * 100).toFixed(1)} % · left ${(spikes * 100).toFixed(2)} %` }, // the score counts what the filter left
   ];
   return { state: 'ok', score: Math.min(...parts.map((p) => p.score)), parts };
 }

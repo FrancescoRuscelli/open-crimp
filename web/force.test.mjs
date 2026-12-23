@@ -51,6 +51,8 @@ test('explosive metrics on a 20 kg/s ramp', () => {
   near(m.rfd100, 20, 1e-9);
   near(m.rfd200, 20, 1e-9);
   near(m.impulse, 2.4 + 10 * 0.499, 1e-9);
+  assert.equal(m.t95Us, 675_000); // 9.5 kg on the 20 kg/s ramp
+  assert.equal(m.timeTo95Ms, 375);
   assert.equal(m.samples, 900);
   assert.equal(m.gaps, 0);
   // provisional, mid-ramp: no force at 200 ms yet

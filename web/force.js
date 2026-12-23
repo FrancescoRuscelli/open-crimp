@@ -140,10 +140,14 @@ export function pullMetrics(samples, startUs, endUs, fromUs = startUs) {
   }
   const last = seg.at(-1).us, at = (us) => (us <= last ? forceAt(samples, us) : null); // not past the end, while it runs
   const f0 = forceAt(samples, fromUs), f100 = at(fromUs + 100_000), f200 = at(fromUs + 200_000);
+  // time to 95 % of the peak: the top of a pull is often flat, so noise moves the exact maximum by hundreds of ms;
+  // 95 % sits on the steep rise and moves by a few ms only
+  let t95Us = null;
+  for (let i = indexAt(samples, fromUs); i <= s0 + pi; i++) if (samples[i].kg >= 0.95 * peak.kg) { t95Us = samples[i].us; break; }
   let impulse = 0;
   for (let i = 1; i < seg.length; i++) impulse += ((seg[i].kg + seg[i - 1].kg) / 2) * ((seg[i].us - seg[i - 1].us) / 1e6);
   return {
-    t20Us: a.us, t80Us: b.us, rfd2080, peakRfd, peakRfdUs, f100, f200,
+    t20Us: a.us, t80Us: b.us, t95Us, timeTo95Ms: t95Us === null ? null : (t95Us - startUs) / 1000, rfd2080, peakRfd, peakRfdUs, f100, f200, // time to 95 % from 2 kg, as the time to peak
     rfd100: f100 === null ? null : (f100 - f0) / 0.1, rfd200: f200 === null ? null : (f200 - f0) / 0.2,
     impulse, samples: seg.length, gaps: streamQuality(seg)?.gaps ?? 0,
   };

@@ -81,6 +81,7 @@ tr.ghost td { color: #5f646d; }
   <button id="connect" class="main">Connect</button>
   <button id="tare" disabled>Tare</button>
   <select id="rate" disabled aria-label="Sample rate"></select>
+  <select id="filter" aria-label="Filter"><option value="on">Filter: Radio spikes</option><option value="off">Filter: Off (raw)</option></select>
   <button id="record" disabled>● Record</button>
   <button id="export" disabled>Export CSV</button>
   <span class="side"><span class="lbl">Side</span><button id="sideN" class="sm on" aria-label="No side">—</button><button id="sideL" class="sm" aria-label="Left">L</button><button id="sideR" class="sm" aria-label="Right">R</button></span>
@@ -131,7 +132,7 @@ tr.ghost td { color: #5f646d; }
   <div class="two"><b>Pulls</b><span class="lbl">from 2 kg, end after 0.2 s below · click a row for the detail · <span id="touches"></span> <button id="showTouch" class="sm" hidden>show</button></span></div>
   <div class="viz" id="pviz"></div>
   <div class="scroll"><table>
-   <thead><tr><th>#</th><th>Side</th><th>Peak kg</th><th>To peak ms<br><span class="lbl">from 2 kg</span></th><th>To peak ms<br><span class="lbl">from movement</span></th><th>RFD 0–100 ms<br><span class="lbl">kg/s</span></th><th>RFD 0–200 ms<br><span class="lbl">kg/s</span></th><th>RFD 20–80 %<br><span class="lbl">kg/s</span></th><th>Peak RFD<br><span class="lbl">kg/s</span></th><th>Avg kg</th><th>Impulse<br><span class="lbl">kg·s</span></th><th>Held s</th></tr></thead>
+   <thead><tr><th>#</th><th>Side</th><th>Peak kg</th><th>To peak ms<br><span class="lbl">from 2 kg</span></th><th>To peak ms<br><span class="lbl">from movement</span></th><th title="Time from 2 kg to 95 % of the peak. The top is often flat and noise moves the exact maximum a lot; 95 % is on the steep rise and moves only a few ms.">To 95 % ms<br><span class="lbl">from 2 kg · why?</span></th><th>RFD 0–100 ms<br><span class="lbl">kg/s</span></th><th>RFD 0–200 ms<br><span class="lbl">kg/s</span></th><th>RFD 20–80 %<br><span class="lbl">kg/s</span></th><th>Peak RFD<br><span class="lbl">kg/s</span></th><th>Avg kg</th><th>Impulse<br><span class="lbl">kg·s</span></th><th>Held s</th></tr></thead>
    <tbody id="pulls"></tbody><tfoot id="pfoot"></tfoot>
   </table></div>
  </section>
@@ -139,7 +140,8 @@ tr.ghost td { color: #5f646d; }
 
 <script type="module">
 import { SERVICE, DATA, CONTROL, CMD, RATES, PRE_US, decode, Stream, PullTracker, BandTracker, forceCsv, pullMetrics, indexAt, forceAt } from './force.js';
-import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, rfdNoise, health, healthColor, asymmetry, MIN_PULL_MS } from './noise.js';
+import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, rfdNoise, health, healthColor, asymmetry, expectedNoise, MIN_PULL_MS } from './noise.js';
+import { Despiker, despike, spikeWindow } from './despike.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)); // no “-0.0”
@@ -149,6 +151,7 @@ const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).p
 
 let device, control, measuring = false, stream = new Stream(), samples = [], pulls = new PullTracker(), hold = null, maxKg = null, dirty = true, audio;
 let connectedAt = null, disconnects = 0, rec, done = [], selected = null, follow = true, tableLen = -1, tareFrom = null, tareZero = null;
+let rawAll = [], despiker = null, sideLog = [];
 let side = '', starts = new Map(), showTouches = false, deviceRate = 1000, lastRest = null, hopen = false;
 const SIDE = { '': '—', L: 'L', R: 'R' }, SIDE_COLOR = { '': '#7c3aed', L: '#e91e63', R: '#00bfa5' };
 const newRec = () => ({ t0: performance.now(), bins: [], packets: 0, packetSamples: 0, lastPacket: 0, malformed: 0, arrival: null, notify: [], notifyMax: 0,
@@ -171,6 +174,7 @@ function enable() {
   const on = !!control;
   $('tare').disabled = $('record').disabled = $('hold').disabled = !on;
   $('rate').disabled = !on || measuring;
+  $('filter').disabled = measuring;
   $('export').disabled = measuring || !samples.length;
   $('record').textContent = measuring ? '■ Stop' : '● Record';
   $('connect').textContent = on ? 'Disconnect' : 'Connect';
@@ -197,7 +201,9 @@ function onData(e) {
   bin.p++;
   if (rec.arrival !== null) { const dt = now - rec.arrival; rec.notify.push(dt); if (rec.notify.length > 300) rec.notify.shift(); rec.notifyMax = Math.max(rec.notifyMax, dt); }
   rec.arrival = now;
-  for (const s of stream.add(d.samples)) {
+  const fresh = stream.add(d.samples);
+  for (const s of fresh) {
+    rawAll.push(s);
     if (rec.lastUs >= 0) {
       const dt = s.us - rec.lastUs;
       rec.dts.push(dt); if (rec.dts.length > 3000) rec.dts.shift();
@@ -206,12 +212,8 @@ function onData(e) {
     }
     rec.lastUs = s.us;
     bin.s++;
-    samples.push(s);
-    pulls.add(s);
-    if (pulls.current && !starts.has(pulls.current.startUs)) starts.set(pulls.current.startUs, side); // side at the pull start
-    if (maxKg === null || s.kg > maxKg) maxKg = s.kg;
-    if (hold && !hold.done) holdSample(s);
   }
+  for (const s of despiker ? despiker.push(fresh) : fresh) use(s);
   while (done.length < pulls.pulls.length) done.push(describe(pulls.pulls[done.length], false));
   dirty = true;
 }
@@ -220,10 +222,22 @@ function onData(e) {
 function describe(p, live) {
   const fm = firstMovement(samples, p.startUs), m = pullMetrics(samples, p.startUs, p.endUs, fm?.us ?? p.startUs);
   const pullNoise = noiseInPull(samples, p.startUs, p.endUs), sigma = fm?.sigma ?? null;
-  return { ...p, ...m, live, side: starts.get(p.startUs) ?? '', touch: !live && isTouch(p), fmUs: fm?.us ?? null, restNoise: sigma, pullNoise,
+  const W = spikeWindow(deviceRate), k = indexAt(samples, p.peakUs);
+  const peakRepaired = samples.slice(Math.max(0, k - W), k + W + 1).some((q) => q.raw !== undefined);
+  return { ...p, ...m, live, peakRepaired, side: sideAt(p.startUs), touch: !live && isTouch(p), fmUs: fm?.us ?? null, restNoise: sigma, pullNoise,
     preload: pretension(fm) ? fm.preloadKg : null, ttpMoveMs: fm ? (p.peakUs - fm.us) / 1000 : null,
     rfdUncertain: sigma !== null && m && m.peakRfd !== null && m.peakRfd < 5 * rfdNoise(sigma), approx: deviceRate < 600 };
 }
+
+// one final sample (filtered, or raw with the filter off) through the pipeline; .raw is kept where the filter repaired it
+function use(s) {
+  const x = s.repaired ? { us: s.us, kg: s.kg, raw: s.raw } : { us: s.us, kg: s.kg };
+  samples.push(x);
+  pulls.add(x);
+  if (maxKg === null || x.kg > maxKg) maxKg = x.kg;
+  if (hold && !hold.done) holdSample(x);
+}
+const sideAt = (us) => { let v = ''; for (const e of sideLog) if (e.us <= us) v = e.side; return v; };
 
 function holdSample(s) {
   const t = hold.tracker;
@@ -261,10 +275,21 @@ async function connect() {
   enable();
 }
 
+// filter on: the same top-hat as despike.js on the stream (2W late); off: the raw samples
+const newDespiker = () => ($('filter').value === 'on' ? new Despiker(deviceRate, expectedNoise(deviceRate)) : null);
+// the filter changed after a recording: everything again from the raw samples
+function rebuild() {
+  samples = []; pulls = new PullTracker(); done = []; maxKg = null; selected = null;
+  if ($('filter').value === 'on') { const d = despike(rawAll, deviceRate, expectedNoise(deviceRate)); d.clean.forEach((c, i) => use({ ...c, raw: rawAll[i].kg, repaired: !!d.repaired[i] })); }
+  else rawAll.forEach(use);
+  pulls.finish(); while (done.length < pulls.pulls.length) done.push(describe(pulls.pulls[done.length], false));
+  tableLen = -1; dirty = true;
+}
+
 async function toggleRecord(forHold = false) {
-  if (measuring) { await send(CMD.stop); measuring = false; pulls.finish(); while (done.length < pulls.pulls.length) done.push(describe(pulls.pulls[done.length], false)); dirty = true; enable(); return; }
+  if (measuring) { await send(CMD.stop); measuring = false; if (despiker) despiker.flush().forEach(use); pulls.finish(); while (done.length < pulls.pulls.length) done.push(describe(pulls.pulls[done.length], false)); dirty = true; enable(); return; }
   if (autoRate()) { const want = forHold ? 175 : 1000; if (deviceRate !== want) { await send(CMD.setRate, want & 255, want >> 8); deviceRate = want; showRate(); } }
-  stream = new Stream(); samples = []; pulls = new PullTracker(); done = []; starts = new Map(); maxKg = null; hold = null; selected = null; rec = newRec(); tareZero = null;
+  stream = new Stream(); samples = []; rawAll = []; despiker = newDespiker(); sideLog = [{ us: 0, side }]; pulls = new PullTracker(); done = []; starts = new Map(); maxKg = null; hold = null; selected = null; rec = newRec(); tareZero = null;
   $('holdres').textContent = ''; $('msg').textContent = '';
   measuring = true;
   await send(CMD.start);
@@ -279,7 +304,8 @@ addEventListener('pagehide', () => { if (device?.gatt?.connected) device.gatt.di
 $('tare').onclick = run(async () => { await send(CMD.tare); tareFrom = (samples.at(-1)?.us ?? 0) + 500_000; tareZero = null; });
 $('rate').onchange = run(async () => { if (autoRate()) return showRate(); const r = +$('rate').value; await send(CMD.setRate, r & 255, r >> 8); deviceRate = r; showRate(); });
 $('record').onclick = run(() => toggleRecord(false));
-for (const [id, v] of [['sideN', ''], ['sideL', 'L'], ['sideR', 'R']]) $(id).onclick = () => { side = v; for (const b of ['sideN', 'sideL', 'sideR']) $(b).className = 'sm' + (b === id ? ' on' : ''); };
+$('filter').onchange = () => { if (rawAll.length && !measuring) rebuild(); };
+for (const [id, v] of [['sideN', ''], ['sideL', 'L'], ['sideR', 'R']]) $(id).onclick = () => { side = v; sideLog.push({ us: rawAll.at(-1)?.us ?? 0, side: v }); for (const b of ['sideN', 'sideL', 'sideR']) $(b).className = 'sm' + (b === id ? ' on' : ''); };
 $('health').onclick = () => { hopen = !hopen; $('hpop').hidden = !hopen; $('health').setAttribute('aria-expanded', hopen); drawHealth(); };
 $('showTouch').onclick = () => { showTouches = !showTouches; tableLen = -1; dirty = true; };
 $('hold').onclick = run(async () => {
@@ -297,7 +323,7 @@ function download(list, name) {
   a.click();
   URL.revokeObjectURL(a.href);
 }
-$('export').onclick = () => download(samples, '');
+$('export').onclick = () => download(rawAll, ''); // always the raw samples
 $('follow').onclick = () => { follow = !follow; if (follow) selected = null; else selected ??= done.length - 1; dirty = true; };
 const step = (k) => () => { if (!done.length) return; follow = false; selected = Math.min(done.length - 1, Math.max(0, (selected ?? done.length - 1) + k)); dirty = true; };
 $('prev').onclick = step(-1);
@@ -324,6 +350,10 @@ function curve(canvas, list, from, to, top, marks = () => {}) {
     if (c !== col) { if (col >= 0) { ctx.lineTo(col, y(lo)); ctx.lineTo(col, y(hi)); } col = c; lo = hi = s.kg; } else { lo = Math.min(lo, s.kg); hi = Math.max(hi, s.kg); }
   }
   if (col >= 0) { ctx.lineTo(col, y(lo)); ctx.lineTo(col, y(hi)); }
+  ctx.stroke();
+  // grey: the raw spikes the filter removed
+  ctx.strokeStyle = '#80858f'; ctx.lineWidth = 1.5 * devicePixelRatio; ctx.beginPath();
+  for (let i = indexAt(list, from); i < list.length && list[i].us <= to; i++) if (list[i].raw !== undefined) { ctx.moveTo(x(list[i].us), y(list[i].kg)); ctx.lineTo(x(list[i].us), y(list[i].raw)); }
   ctx.stroke();
 }
 
@@ -381,6 +411,11 @@ function drawDetail() {
       ctx.strokeStyle = '#ffc107'; ctx.setLineDash([5, 3]); ctx.lineWidth = 1.6 * devicePixelRatio; ctx.beginPath();
       ctx.moveTo(x(p.t20Us), y(forceAt(samples, p.t20Us))); ctx.lineTo(x(p.t80Us), y(forceAt(samples, p.t80Us))); ctx.stroke(); ctx.setLineDash([]);
     }
+    if (p.t95Us) { // 95 % of the peak, reached on the rise
+      ctx.strokeStyle = '#ffd54f'; ctx.setLineDash([4, 4]); ctx.lineWidth = devicePixelRatio; ctx.beginPath(); ctx.moveTo(0, y(0.95 * p.peakKg)); ctx.lineTo(w, y(0.95 * p.peakKg)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#ffd54f'; ctx.beginPath(); ctx.arc(x(p.t95Us), y(0.95 * p.peakKg), 4 * devicePixelRatio, 0, 7); ctx.fill();
+      ctx.font = `${11 * devicePixelRatio}px system-ui`; ctx.fillText('95 %', x(p.t95Us) + 6 * devicePixelRatio, y(0.95 * p.peakKg) + 14 * devicePixelRatio);
+    }
     ctx.fillStyle = '#ffc107'; ctx.beginPath(); ctx.arc(x(p.peakUs), y(p.peakKg), 5 * devicePixelRatio, 0, 7); ctx.fill();
     ctx.font = `bold ${11 * devicePixelRatio}px system-ui`; ctx.fillText(`${fmt(p.peakKg, 2)} kg`, x(p.peakUs) + 8 * devicePixelRatio, y(p.peakKg) + 4 * devicePixelRatio);
   });
@@ -396,13 +431,15 @@ function drawDetail() {
     + row('Impulse', 'impulse', `${fmt(p.impulse, 2)} kg·s${L}`, '#c4b1ff') + row('Held', 'heldSec', `${fmt(p.heldSec, 2)} s${L}`, '#9aa0aa')
     + '<h4>Explosive · the rise</h4>' + `<span class="full">${riseSvg(p)}</span>`
     + row('Time to peak · 2 kg', 'timeToPeakMs', `${Math.round(p.timeToPeakMs)} ms${L}`, '#ffc107', true)
-    + row('… from movement', 'ttpMoveMs', `${p.ttpMoveMs === null ? '–' : Math.round(p.ttpMoveMs)} ms${L}`, '#ffd54f', true)
+    + row('Time to 95 % of peak · 2 kg', 'timeTo95Ms', `${p.timeTo95Ms === null ? '–' : Math.round(p.timeTo95Ms)} ms${L}`, '#ffe082', true)
+    + row('Time to peak · from movement', 'ttpMoveMs', `${p.ttpMoveMs === null ? '–' : Math.round(p.ttpMoveMs)} ms${L}`, '#ffd54f', true)
     + row('RFD 20–80 %', 'rfd2080', `${fmt(p.rfd2080)} kg/s${L}`, '#ffc107') + row('Peak RFD (50 ms)', 'peakRfd', `${p.rfdUncertain ? '⚠ ' : ''}${fmt(p.peakRfd)} kg/s${L}`, '#ffc107')
     + row('RFD 0–100 / 0–200 ms', 'rfd100', `${p.approx ? '≈ ' : ''}${fmt(p.rfd100)} / ${fmt(p.rfd200)} kg/s`, '#ffd54f')
     + `<span>Force @100 / @200 ms</span><span class="lbl">from the first movement</span><b>${fmt(p.f100, 2)} / ${fmt(p.f200, 2)} kg</b>`
     + '<h4>Noise</h4>' + row('At rest, before', 'restNoise', `${fmt(p.restNoise, 3)} kg`, '#7c3aed', true)
     + row('During the pull', 'pullNoise', `${fmt(p.pullNoise, 3)} kg${p.approx ? ' · approx.' : ''}`, '#c4b1ff', true)
-    + `<span class="full">${p.preload !== null ? `<span class="unc">started from ${fmt(p.preload, 2)} kg already held: the first movement is not a clean start</span> · ` : ''}${p.side ? `side ${SIDE[p.side]} · ` : ''}${p.samples ?? '–'} samples · gaps ${ok(p.gaps)}</span>`;
+    + `<span class="full lbl">Why 95 %: the top of a pull is often almost flat, so a few grams of noise move the exact maximum by hundreds of ms. 95 % of the peak is reached on the steep rise, where it moves by a few ms only: it shows how fast you get close to your maximum.</span>`
+    + `<span class="full">${p.peakRepaired ? '<span class="unc">⚠ peak in a stretch repaired by the radio filter</span> · ' : ''}${p.preload !== null ? `<span class="unc">started from ${fmt(p.preload, 2)} kg already held: the first movement is not a clean start</span> · ` : ''}${p.side ? `side ${SIDE[p.side]} · ` : ''}${p.samples ?? '–'} samples · gaps ${ok(p.gaps)}</span>`;
   $('pnote').textContent = (p.live ? 'Live values are provisional until you let go. ' : '') + 'RFD in kg/s (uncalibrated); 0–100 / 0–200 ms from the first movement (force over rest + 3 × noise); peak RFD = steepest 50 ms up to the peak, ⚠ within 5 × its noise.'
     + (p.touch ? ` Touch: under ${MIN_PULL_MS} ms, left out of the statistics.` : '');
 }
@@ -437,10 +474,11 @@ function drawTable() {
     if (x.touch && !showTouches) return null;
     const tr = document.createElement('tr'), ap = x.approx ? '≈ ' : '';
     tr.dataset.i = i; tr.className = (x.touch ? 'ghost' : '') + (i === sel ? ' sel' : '');
-    const cells = [x.touch ? '·' : n, SIDE[x.side], fmt(x.peakKg, 2), Math.round(x.timeToPeakMs), x.ttpMoveMs === null ? '–' : Math.round(x.ttpMoveMs),
+    const cells = [x.touch ? '·' : n, SIDE[x.side], `${x.peakRepaired ? '⚠ ' : ''}${fmt(x.peakKg, 2)}`, Math.round(x.timeToPeakMs), x.ttpMoveMs === null ? '–' : Math.round(x.ttpMoveMs), x.timeTo95Ms === null ? '–' : Math.round(x.timeTo95Ms),
       ap + fmt(x.rfd100), ap + fmt(x.rfd200), ap + fmt(x.rfd2080), `${x.rfdUncertain ? '⚠ ' : ''}${fmt(x.peakRfd)}`, fmt(x.averageKg, 2), fmt(x.impulse, 2), x.touch ? 'touch' : fmt(x.heldSec, 2)];
     for (const v of cells) tr.insertCell().textContent = v;
-    if (x.rfdUncertain) tr.cells[8].className = 'unc';
+    if (x.rfdUncertain) tr.cells[9].className = 'unc';
+    if (x.peakRepaired) tr.cells[2].className = 'unc';
     return tr;
   }).filter(Boolean);
   $('pulls').replaceChildren(...rows.reverse());
@@ -448,10 +486,10 @@ function drawTable() {
   const ba = (k, best, d = 1) => { const a = col(k); return a.length ? `${fmt(best(...a), d)} / ${fmt(avg(a), d)}` : ''; };
   // time to peak: of the strongest pull (a short tap peaks in a few ms)
   const strongest = valid.reduce((a, x) => (x.peakKg > a.peakKg ? x : a), valid[0]);
-  $('pfoot').innerHTML = valid.length ? `<tr><td class="lbl">Best / avg</td>${'<td></td>'.repeat(11)}</tr>` : '';
+  $('pfoot').innerHTML = valid.length ? `<tr><td class="lbl">Best / avg</td>${'<td></td>'.repeat(12)}</tr>` : '';
   if (valid.length) {
     const ms = (k) => `${Math.round(strongest[k] ?? NaN) || '–'} / ${fmt(avg(col(k)), 0)}`;
-    [[2, ba('peakKg', Math.max, 2)], [3, ms('timeToPeakMs')], [4, ms('ttpMoveMs')], [5, ba('rfd100', Math.max)], [6, ba('rfd200', Math.max)], [7, ba('rfd2080', Math.max)], [8, ba('peakRfd', Math.max)]]
+    [[2, ba('peakKg', Math.max, 2)], [3, ms('timeToPeakMs')], [4, ms('ttpMoveMs')], [5, ms('timeTo95Ms')], [6, ba('rfd100', Math.max)], [7, ba('rfd200', Math.max)], [8, ba('rfd2080', Math.max)], [9, ba('peakRfd', Math.max)]]
       .forEach(([i, v]) => { $('pfoot').rows[0].cells[i].textContent = v; });
   }
   drawPullCharts(valid, strongest);
@@ -576,8 +614,10 @@ function drawHealth() {
   const rate = recent.length > 2 ? (recent.length - 1) / ((recent.at(-1).us - recent[0].us) / 1e6) : null;
   let noise = lastRest?.sd ?? null, spikes = lastRest?.spikes ?? 0;
   if (last && deviceRate >= 600 && !atRest(recent.slice(-300).map((s) => s.kg))) noise = noiseInPull(samples, last.us - 500_000, last.us) ?? noise; // under load, fast jitter
+  const recentAll = last ? samples.slice(indexAt(samples, last.us - 10e6)) : [];
+  const repaired = despiker && recentAll.length ? recentAll.filter((q) => q.raw !== undefined).length / recentAll.length : null;
   const h = !control ? health({ connected: false }) : !measuring ? { state: 'grey', score: null, parts: [] }
-    : health({ connected: true, ageMs, typMs: rec.typDt ? rec.typDt / 1000 : 1, rate, setRate: deviceRate, lostShare: got + lost ? lost / (got + lost) : 0, noise, spikes });
+    : health({ connected: true, ageMs, typMs: rec.typDt ? rec.typDt / 1000 : 1, rate, setRate: deviceRate, lostShare: got + lost ? lost / (got + lost) : 0, noise, spikes, repaired });
   $('hdot').className = 'dot' + (h.state === 'black' ? ' black' : '');
   $('hdot').style.background = h.state === 'ok' ? healthColor(h.score) : '';
   $('hlabel').textContent = h.state === 'ok' ? `Data ${fmt(h.score, 2)}` : h.state === 'black' ? 'No data' : control ? 'idle' : 'not connected';
@@ -587,7 +627,7 @@ function drawHealth() {
     + '<p class="lbl" style="margin-top:8px">Green 1 … red 0, black = no data for over 2 s. Lost = gaps in the sensor clock (move closer, close other Bluetooth apps); noise ≈ 0.02 kg at 175 Hz and 0.03 at 1000 is normal; radio spikes = samples over 6 × the noise at rest.</p>';
 }
 
-$('pexport').onclick = () => { const p = shownPull(); if (p) download(samples.slice(indexAt(samples, p.startUs - PRE_US), indexAt(samples, p.endUs + PRE_US)), `-pull${p.n}`); };
+$('pexport').onclick = () => { const p = shownPull(); if (p) download(rawAll.slice(indexAt(rawAll, p.startUs - PRE_US), indexAt(rawAll, p.endUs + PRE_US)), `-pull${p.n}`); };
 setInterval(() => { drawLink(); }, 1000);
 setInterval(drawHealth, 250);
 drawLink();
