@@ -27,7 +27,7 @@ button:disabled { opacity: .4; cursor: default; }
 input { width: 76px; padding: 5px 10px; border-radius: 10px; }
 .tag { font-size: 12px; font-weight: 700; border-radius: 10px; padding: 3px 9px; background: #2a2340; color: var(--at); }
 .tag.ok { background: #0e3b35; color: #a4f5e8; } .tag.bad { background: #3b1212; color: #ff8a80; }
-canvas { display: block; width: 100%; height: 190px; margin-top: 8px; }
+canvas { display: block; width: 100%; height: 190px; margin-top: 8px; touch-action: pan-y; cursor: zoom-in; }
 .ax { display: flex; justify-content: space-between; color: var(--pm); font-size: 11px; }
 .fields { display: grid; grid-template-columns: auto auto; gap: 6px 12px; align-items: center; margin: 8px 0; }
 .disc { width: 190px; aspect-ratio: 1; border-radius: 50%; margin: 6px auto 10px; display: grid; place-content: center; text-align: center;
@@ -99,7 +99,7 @@ tr.ghost td { color: #5f646d; }
    <div class="r"><span class="lbl">Time</span><div class="big"><span id="elapsed">–</span> <small>s</small></div></div>
   </div>
   <canvas id="chart" aria-label="Force, last 15 seconds, with the seconds since the recording started"></canvas>
-  <div class="ax"><span id="axFrom">−15 s</span><span id="axTo">now</span></div>
+  <div class="ax"><span id="axFrom">−15 s</span><span id="axHint" class="lbl"></span><span id="axTo">now</span></div>
  </section>
 
  <section class="card">
@@ -118,6 +118,7 @@ tr.ghost td { color: #5f646d; }
   <div class="two"><b id="dtitle">Pull detail</b>
    <span><button id="follow" class="sm on">● Follow live</button> <button id="prev" class="sm">‹</button> <button id="next" class="sm">›</button> <button id="pexport" class="sm" disabled>Export pull</button></span></div>
   <canvas id="pchart" aria-label="Selected pull with start, 20 and 80 percent, peak and peak RFD"></canvas>
+  <div class="ax"><span></span><span id="pHint" class="lbl"></span><span></span></div>
   <div class="mk" id="pgrid"></div>
   <p class="lbl" id="pnote" style="margin:8px 0 0"></p>
  </section>
@@ -279,10 +280,11 @@ async function connect() {
 const newDespiker = () => ($('filter').value === 'on' ? new Despiker(deviceRate, expectedNoise(deviceRate)) : null);
 // the filter changed after a recording: everything again from the raw samples
 function rebuild() {
-  samples = []; pulls = new PullTracker(); done = []; maxKg = null; selected = null;
+  samples = []; pulls = new PullTracker(); done = []; maxKg = null; // the selected pull stays
   if ($('filter').value === 'on') { const d = despike(rawAll, deviceRate, expectedNoise(deviceRate)); d.clean.forEach((c, i) => use({ ...c, raw: rawAll[i].kg, repaired: !!d.repaired[i] })); }
   else rawAll.forEach(use);
   pulls.finish(); while (done.length < pulls.pulls.length) done.push(describe(pulls.pulls[done.length], false));
+  if (selected !== null) selected = Math.min(selected, done.length - 1);
   tableLen = -1; dirty = true;
 }
 
@@ -330,17 +332,75 @@ $('prev').onclick = step(-1);
 $('next').onclick = step(1);
 $('pulls').onclick = (e) => { const tr = e.target.closest('tr'); if (!tr) return; follow = false; selected = +tr.dataset.i; dirty = true; };
 
+// zoom: wheel (or pinch) = time around the pointer, sideways scroll or drag = move, double-click = back.
+// Zoomed in, the kg scale fits what is visible, so the shape of the wave shows. views[id] = {key, from, to}.
+const views = {};
+function zoomable(id, extent) { // extent() → {key, from, to, base: {from, to}}, or null while it cannot zoom
+  const c = $(id); let drag = null;
+  const get = (e) => (views[id]?.key === e.key ? views[id] : null);
+  const set = (e, from, span) => {
+    span = Math.min(e.to - e.from, Math.max(10e3, span)); from = Math.max(e.from, Math.min(e.to - span, from));
+    views[id] = { key: e.key, from, to: from + span }; dirty = true;
+  };
+  c.addEventListener('wheel', (ev) => {
+    const e = extent(); if (!e) return;
+    ev.preventDefault();
+    const v = get(e) ?? e.base, span = v.to - v.from, f = ev.offsetX / c.clientWidth;
+    if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return set(e, v.from + (ev.deltaX / c.clientWidth) * span, span);
+    const k = Math.exp(ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0015)), at = v.from + f * span;
+    set(e, at - f * span * k, span * k);
+  }, { passive: false });
+  c.addEventListener('pointerdown', (ev) => { const e = extent(), v = e && get(e); if (v) { drag = { x: ev.clientX, v }; c.setPointerCapture(ev.pointerId); } });
+  c.addEventListener('pointermove', (ev) => { const e = extent(); if (drag && e) { const span = drag.v.to - drag.v.from; set(e, drag.v.from - ((ev.clientX - drag.x) / c.clientWidth) * span, span); } });
+  c.addEventListener('pointerup', () => { drag = null; });
+  c.addEventListener('dblclick', () => { delete views[id]; dirty = true; });
+}
+const view = (id, e) => (e && views[id]?.key === e.key ? views[id] : null);
+function fitKg(list, from, to) {
+  let lo = Infinity, hi = -Infinity;
+  for (let i = indexAt(list, from); i < list.length && list[i].us <= to; i++) { lo = Math.min(lo, list[i].kg); hi = Math.max(hi, list[i].kg); }
+  if (lo === Infinity) return null;
+  const pad = Math.max(0.01, (hi - lo) * 0.08);
+  return { lo: lo - pad, hi: hi + pad };
+}
+const HINT = 'scroll: zoom · drag: move · double-click: back';
+const mainExtent = () => {
+  if (measuring || samples.length < 2) return null;
+  const a = samples[0].us, b = samples.at(-1).us;
+  return { key: `rec${a}`, from: a, to: b, base: { from: Math.max(a, b - 15e6), to: b } };
+};
+const detailExtent = () => {
+  const p = shownPull(); if (!p || p.live) return null;
+  const from = p.startUs - PRE_US, to = Math.max(p.endUs + PRE_US, from + 0.8e6);
+  return { key: `pull${p.startUs}`, from, to, base: { from, to } };
+};
+zoomable('chart', mainExtent);
+zoomable('pchart', detailExtent);
+
 // one min–max bar per pixel column, so peaks stay visible at 1000 Hz
-function curve(canvas, list, from, to, top, marks = () => {}) {
+// fit = {lo, hi}: the kg scale fits what is visible (zoomed in), negatives shown; t0: a time grid in s from t0
+function curve(canvas, list, from, to, top, marks = () => {}, { fit = null, t0 = null } = {}) {
   const ctx = canvas.getContext('2d'), w = (canvas.width = canvas.clientWidth * devicePixelRatio), h = (canvas.height = canvas.clientHeight * devicePixelRatio);
   ctx.clearRect(0, 0, w, h);
-  const x = (us) => ((us - from) / (to - from)) * w, y = (kg) => h - (Math.max(kg, 0) / top) * h;
+  const bottom = fit ? fit.lo : 0; if (fit) top = fit.hi;
+  const x = (us) => ((us - from) / (to - from)) * w, y = (kg) => h - (((fit ? kg : Math.max(kg, 0)) - bottom) / (top - bottom)) * h;
   // kg scale: a round step (1, 2 or 5 × 10ⁿ), 3–6 lines
-  const raw = top / 5, mag = 10 ** Math.floor(Math.log10(raw)), stepKg = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw);
+  const raw = (top - bottom) / 5, mag = 10 ** Math.floor(Math.log10(raw)), stepKg = [1, 2, 5, 10].map((k) => k * mag).find((k) => k >= raw);
+  const dec = Math.max(0, -Math.floor(Math.log10(stepKg) + 1e-9));
   ctx.font = `${10 * devicePixelRatio}px system-ui`; ctx.lineWidth = devicePixelRatio;
-  for (let kg = stepKg; kg < top; kg += stepKg) {
+  for (let k = Math.floor(bottom / stepKg + 1e-9) + 1; k * stepKg < top; k++) {
+    const kg = k * stepKg;
     ctx.strokeStyle = '#24262c'; ctx.beginPath(); ctx.moveTo(0, y(kg)); ctx.lineTo(w, y(kg)); ctx.stroke();
-    if (y(kg) > 16 * devicePixelRatio) { ctx.fillStyle = '#9aa0aa'; ctx.fillText(`${+kg.toFixed(2)} kg`, 4 * devicePixelRatio, y(kg) - 3 * devicePixelRatio); }
+    if (y(kg) > 16 * devicePixelRatio) { ctx.fillStyle = '#9aa0aa'; ctx.fillText(`${kg.toFixed(dec)} kg`, 4 * devicePixelRatio, y(kg) - 3 * devicePixelRatio); }
+  }
+  if (t0 !== null) { // about 8 lines at a round step (1, 2 or 5 × 10ⁿ s, down to 1 ms)
+    const r = (to - from) / 8, m = 10 ** Math.floor(Math.log10(r)), st = Math.max(1000, [1, 2, 5, 10].map((k) => k * m).find((k) => k >= r));
+    const td = Math.max(0, -Math.floor(Math.log10(st / 1e6) + 1e-9));
+    for (let k = Math.ceil((from - t0) / st); t0 + k * st <= to; k++) {
+      const gx = x(t0 + k * st);
+      ctx.strokeStyle = '#2c2f36'; ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      if (gx < w - 44 * devicePixelRatio) { ctx.fillStyle = '#c9cdd3'; ctx.fillText(`${((k * st) / 1e6).toFixed(td)} s`, gx + 4 * devicePixelRatio, h - 4 * devicePixelRatio); }
+    }
   }
   marks(ctx, x, y, w, h);
   ctx.strokeStyle = '#ff8ab3'; ctx.lineWidth = 2 * devicePixelRatio; ctx.beginPath();
@@ -351,6 +411,12 @@ function curve(canvas, list, from, to, top, marks = () => {}) {
   }
   if (col >= 0) { ctx.lineTo(col, y(lo)); ctx.lineTo(col, y(hi)); }
   ctx.stroke();
+  // zoomed in to over 5 px per sample: a dot on each one
+  const a = indexAt(list, from), b = indexAt(list, to);
+  if (b - a > 1 && w / (b - a) >= 5 * devicePixelRatio) {
+    ctx.fillStyle = '#ff8ab3';
+    for (let i = a; i < b; i++) { ctx.beginPath(); ctx.arc(x(list[i].us), y(list[i].kg), 2.5 * devicePixelRatio, 0, 7); ctx.fill(); }
+  }
   // grey: the raw spikes the filter removed
   ctx.strokeStyle = '#80858f'; ctx.lineWidth = 1.5 * devicePixelRatio; ctx.beginPath();
   for (let i = indexAt(list, from); i < list.length && list[i].us <= to; i++) if (list[i].raw !== undefined) { ctx.moveTo(x(list[i].us), y(list[i].kg)); ctx.lineTo(x(list[i].us), y(list[i].raw)); }
@@ -359,10 +425,17 @@ function curve(canvas, list, from, to, top, marks = () => {}) {
 
 function drawChart() {
   if (!samples.length) return curve($('chart'), [], 0, 1, 5);
+  const ext = mainExtent(), z = view('chart', ext);
+  $('axHint').textContent = ext ? (z ? `${HINT} · kg scale fitted` : HINT) : '';
+  const t0 = samples[0].us;
+  if (z) {
+    curve($('chart'), samples, z.from, z.to, 0, undefined, { fit: fitKg(samples, z.from, z.to), t0 });
+    $('axFrom').textContent = `${fmt((z.from - t0) / 1e6, 3)} s`; $('axTo').textContent = `${fmt((z.to - t0) / 1e6, 3)} s`;
+    return;
+  }
   const end = samples.at(-1).us, from = end - 15e6, t = hold?.tracker;
   let top = Math.max(5, t ? t.highKg * 1.1 : 0);
   for (let i = indexAt(samples, from); i < samples.length; i++) top = Math.max(top, samples[i].kg);
-  const t0 = samples[0].us;
   curve($('chart'), samples, from, end, top * 1.1, (ctx, x, y, w, h) => {
     if (t) { ctx.fillStyle = 'rgba(34,197,94,.18)'; ctx.fillRect(0, y(t.highKg), w, y(t.lowKg) - y(t.highKg)); }
     // a line every second of the recording, labelled every 5 s
@@ -393,7 +466,9 @@ function drawDetail() {
   $('pexport').disabled = !p || p.live;
   $('dtitle').textContent = p ? `Pull ${p.n}${p.live ? ' · live' : ''}` : 'Pull detail';
   if (!p) { curve($('pchart'), [], 0, 1, 5); $('pgrid').replaceChildren(); $('pnote').textContent = 'No pull yet: pull above 2 kg.'; return; }
-  const from = p.startUs - PRE_US, to = Math.max(p.endUs + PRE_US, from + 0.8e6);
+  const ext = detailExtent(), z = view('pchart', ext);
+  const from = z ? z.from : p.startUs - PRE_US, to = z ? z.to : Math.max(p.endUs + PRE_US, from + 0.8e6);
+  $('pHint').textContent = ext ? (z ? `${HINT} · kg scale fitted · time from the start at 2 kg` : HINT) : '';
   curve($('pchart'), samples, from, to, p.peakKg * 1.15, (ctx, x, y, w, h) => {
     const line = (us, color, label, dash, row) => { ctx.strokeStyle = color; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x(us), 0); ctx.lineTo(x(us), h); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = color; ctx.font = `${11 * devicePixelRatio}px system-ui`; ctx.fillText(label, x(us) + 4, (14 + 14 * row) * devicePixelRatio); };
@@ -418,7 +493,7 @@ function drawDetail() {
     }
     ctx.fillStyle = '#ffc107'; ctx.beginPath(); ctx.arc(x(p.peakUs), y(p.peakKg), 5 * devicePixelRatio, 0, 7); ctx.fill();
     ctx.font = `bold ${11 * devicePixelRatio}px system-ui`; ctx.fillText(`${fmt(p.peakKg, 2)} kg`, x(p.peakUs) + 8 * devicePixelRatio, y(p.peakKg) + 4 * devicePixelRatio);
-  });
+  }, z ? { fit: fitKg(samples, from, to), t0: p.startUs } : {});
   const L = p.live ? ' · live' : '', all = [...done, p];
   // bars: this pull against the best of the session (for time to peak, lower is better)
   // best time to peak = of the strongest pull, as in the table (a tiny tap over 2 kg peaks in 1 ms)
