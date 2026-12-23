@@ -95,9 +95,10 @@ tr.ghost td { color: #5f646d; }
    <div><span class="lbl">Peak this pull</span><div class="big"><span id="peak">–</span> <small>kg</small></div></div>
    <div><span class="lbl">Time to peak</span><div class="big"><span id="ttp">–</span> <small>ms</small></div></div>
    <div class="r"><span class="lbl">Max</span><div class="big"><span id="max">–</span> <small>kg</small></div></div>
+   <div class="r"><span class="lbl">Time</span><div class="big"><span id="elapsed">–</span> <small>s</small></div></div>
   </div>
-  <canvas id="chart" aria-label="Force, last 15 seconds"></canvas>
-  <div class="ax"><span>−15 s</span><span>now</span></div>
+  <canvas id="chart" aria-label="Force, last 15 seconds, with the seconds since the recording started"></canvas>
+  <div class="ax"><span id="axFrom">−15 s</span><span id="axTo">now</span></div>
  </section>
 
  <section class="card">
@@ -324,9 +325,19 @@ function drawChart() {
   const end = samples.at(-1).us, from = end - 15e6, t = hold?.tracker;
   let top = Math.max(5, t ? t.highKg * 1.1 : 0);
   for (let i = indexAt(samples, from); i < samples.length; i++) top = Math.max(top, samples[i].kg);
-  curve($('chart'), samples, from, end, top * 1.1, (ctx, x, y, w) => {
+  const t0 = samples[0].us;
+  curve($('chart'), samples, from, end, top * 1.1, (ctx, x, y, w, h) => {
     if (t) { ctx.fillStyle = 'rgba(34,197,94,.18)'; ctx.fillRect(0, y(t.highKg), w, y(t.lowKg) - y(t.highKg)); }
+    // a line every second of the recording, labelled every 5 s
+    ctx.font = `${10 * devicePixelRatio}px system-ui`; ctx.lineWidth = devicePixelRatio;
+    for (let sec = Math.ceil(Math.max(0, from - t0) / 1e6); t0 + sec * 1e6 <= end; sec++) {
+      const gx = x(t0 + sec * 1e6), label = sec % 5 === 0;
+      ctx.strokeStyle = label ? '#3a3d45' : '#24262c'; ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      if (label && gx < w - 34 * devicePixelRatio) { ctx.fillStyle = '#c9cdd3'; ctx.fillText(`${sec} s`, gx + 4 * devicePixelRatio, 12 * devicePixelRatio); }
+    }
   });
+  $('axFrom').textContent = `${fmt(Math.max(0, from - t0) / 1e6, 1)} s`;
+  $('axTo').textContent = `now · ${fmt((end - t0) / 1e6, 1)} s`;
 }
 
 function shownPull() {
@@ -533,6 +544,7 @@ function render() {
   const last = samples.at(-1), p = pulls.current ?? pulls.pulls.at(-1);
   $('now').textContent = fmt(last?.kg);
   $('max').textContent = fmt(maxKg);
+  $('elapsed').textContent = last ? fmt((last.us - samples[0].us) / 1e6, 1) : '–';
   $('peak').textContent = fmt(p?.peakKg);
   $('ttp').textContent = p ? Math.round((p.peakUs - p.startUs) / 1000) : '–';
   if (hold && last) {
