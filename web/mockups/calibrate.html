@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup · calibrazione con pesi noti</title>
+<style>
+:root { color-scheme: dark; --bg: #000; --sf: #1a1c21; --pl: #2c2f36; --tx: #f2f3f5; --pm: #9aa0aa; --pa: #7c3aed; --at: #c4b1ff; --rest: #ffc107; --ok: #22c55e; --bad: #ff8a80; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0c0b10; color: var(--tx); font: 15px/1.45 system-ui, sans-serif; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 22px 16px 50px; }
+h1 { margin: 0; font-size: 28px; } h2 { margin: 34px 0 6px; font-size: 20px; }
+p { color: #c9cdd3; max-width: 84ch; margin: 6px 0 0; } p b { color: var(--tx); }
+.page { background: var(--bg); border: 1px solid #2a2733; border-radius: 18px; padding: 14px; margin-top: 10px; display: grid; gap: 12px; }
+.card { background: var(--sf); border-radius: 16px; padding: 14px; }
+.lbl { color: var(--pm); font-size: 12.5px; }
+.two { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-block; border: 1px solid var(--pl); border-radius: 18px; padding: 6px 13px; font-weight: 650; }
+.btn.on { background: var(--pa); border-color: var(--pa); }
+.btn.dis { color: #6e747e; }
+.btn.danger { color: var(--bad); }
+.tag { font-size: 12px; font-weight: 700; border-radius: 10px; padding: 2px 8px; }
+.tag.def { background: #2e2410; color: var(--rest); } .tag.ok { background: #0e3b2a; color: #86efac; }
+.steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.step { border: 1px solid var(--pl); border-radius: 14px; padding: 12px; display: grid; gap: 8px; align-content: start; }
+.step.done { border-color: #1f6b45; } .step.now { border-color: var(--pa); }
+.n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pl); font-size: 12px; font-weight: 800; margin-right: 6px; }
+.done .n { background: var(--ok); color: #04140b; } .now .n { background: var(--pa); }
+input { background: #0f1013; color: var(--tx); border: 1px solid var(--pl); border-radius: 10px; padding: 7px 10px; font: inherit; width: 110px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th { color: var(--pm); font-weight: 600; text-align: right; padding: 5px 8px; border-bottom: 1px solid var(--pl); }
+td { text-align: right; padding: 6px 8px; border-bottom: 1px solid #23262c; }
+th:first-child, td:first-child { text-align: left; }
+.big { font: 700 30px system-ui; }
+.bar { height: 6px; border-radius: 3px; background: var(--pl); overflow: hidden; } .bar i { display: block; height: 100%; width: 60%; background: var(--pa); }
+.note { font-size: 13px; color: #ffdd79; border-left: 2px solid var(--rest); padding-left: 9px; }
+.err { font-size: 13px; color: var(--bad); border-left: 2px solid var(--bad); padding-left: 9px; }
+svg { display: block; width: 100%; }
+@media (max-width: 800px) { .steps { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Mockup · calibrazione con pesi noti</h1>
+ <p>Proposta da approvare. Usa i comandi di calibrazione già presenti nel firmware (v4.1.0): <b>il sensore misura e salva</b>, l’app guida e mostra. La calibrazione resta nel sensore e vale per app web e Intervals. Modello <b>lineare</b> (una retta): con questa cella basta.</p>
+
+ <h2>1 · Dove si apre</h2>
+ <p>Nuovo bottone <b>Calibrate</b> nella barra, attivo da connessi e a registrazione ferma. Accanto al nome del sensore: <b>uncalibrated</b> finché è quella di fabbrica, <b>calibrated · 20 kg</b> dopo.</p>
+ <div class="page">
+  <div class="two" style="justify-content:flex-start"><b style="font-size:22px">Open-Crimp</b><span class="tag def">Progressor_7125 · uncalibrated</span><span class="btn on">Disconnect</span><span class="btn">Tare</span><span class="btn on">Calibrate</span><span class="btn">● Record</span></div>
+ </div>
+
+ <h2>2 · Il pannello, a metà procedura</h2>
+ <p>Tre passi. Ogni “Add point” chiede al sensore di fare la media per circa 1 s: durante la misura il sensore va tenuto fermo, e la barra mostra l’attesa.</p>
+ <div class="page">
+  <div class="card">
+   <div class="two"><b style="font-size:18px">Calibrate</b><span><span class="tag def">factory default · readings not in real kg</span> <span class="btn">✕ Close</span></span></div>
+   <div class="steps" style="margin-top:12px">
+    <div class="step done">
+     <b><span class="n">✓</span>Zero</b>
+     <span class="lbl">Hang the sensor with nothing on it and keep it still.</span>
+     <span>Point added: <b>0 kg</b></span>
+    </div>
+    <div class="step now">
+     <b><span class="n">2</span>Known weight</b>
+     <span class="lbl">Hang a weight you know, as heavy as you can (20 kg is good). Weigh it on a scale first: the calibration is as exact as this number.</span>
+     <span class="two" style="justify-content:flex-start"><input value="20.00" aria-label="Known weight in kg"> kg <span class="btn on">Add point</span></span>
+     <span class="lbl">Measuring… keep it still</span><div class="bar"><i></i></div>
+    </div>
+    <div class="step">
+     <b><span class="n">3</span>Check</b>
+     <span class="lbl">Hang another weight (e.g. 10 kg) and compare with the reading below. Close if it matches.</span>
+     <span class="lbl">Now</span><span class="big">–</span>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <h2>3 · Fatto: punti, retta ed errore</h2>
+ <p>Dopo il secondo punto il sensore calcola la retta e la usa subito. La tabella mostra, per ogni peso, quanto <b>legge ora</b> e lo scarto. Si può aggiungere un terzo peso per controllo (es. 10 kg) o togliere un punto sbagliato con ✕.</p>
+ <div class="page">
+  <div class="card">
+   <div class="two"><b style="font-size:18px">Calibrate</b><span><span class="tag ok">calibrated · 3 points · up to 20 kg · max error 0.03 kg</span> <span class="btn">✕ Close</span></span></div>
+   <div class="two" style="align-items:flex-start;margin-top:10px">
+    <div style="flex:1.3;min-width:320px">
+     <table>
+      <thead><tr><th>Point</th><th>Known</th><th>Reads now</th><th>Error</th><th>Raw</th><th></th></tr></thead>
+      <tbody>
+       <tr><td>1</td><td>0.00 kg</td><td>0.00 kg</td><td style="color:#86efac">0.00</td><td class="lbl">−12 410</td><td class="lbl">✕</td></tr>
+       <tr><td>2</td><td>10.00 kg</td><td>10.03 kg</td><td style="color:#86efac">+0.03</td><td class="lbl">−53 300</td><td class="lbl">✕</td></tr>
+       <tr><td>3</td><td>20.00 kg</td><td>19.98 kg</td><td style="color:#86efac">−0.02</td><td class="lbl">−94 180</td><td class="lbl">✕</td></tr>
+      </tbody>
+     </table>
+     <p class="lbl" style="margin-top:8px">Factor 0.245 g per count (factory 0.109) · readings past 20 kg follow the same line, marked “beyond the calibrated range”.</p>
+    </div>
+    <div style="flex:1;min-width:260px">
+     <svg viewBox="0 0 300 170" role="img" aria-label="Known weight against raw reading: three points on a straight line">
+      <path d="M30 150H290M30 10V150" stroke="#2c2f36"/>
+      <path d="M30 150L285 18" stroke="#c4b1ff" stroke-width="2"/>
+      <circle cx="30" cy="150" r="5" fill="#ff8ab3"/><circle cx="157" cy="84.5" r="5" fill="#ff8ab3"/><circle cx="285" cy="18" r="5" fill="#ff8ab3"/>
+      <text x="36" y="164" fill="#9aa0aa" font-size="10">raw reading →</text><text x="2" y="16" fill="#9aa0aa" font-size="10">kg</text>
+      <text x="236" y="40" fill="#f2f3f5" font-size="11">20 kg</text><text x="165" y="100" fill="#f2f3f5" font-size="11">10 kg</text>
+     </svg>
+    </div>
+   </div>
+   <div class="two" style="margin-top:12px">
+    <span class="two" style="justify-content:flex-start"><span class="lbl">Add another weight:</span><input value="" placeholder="kg" aria-label="Another known weight in kg"><span class="btn on">Add point</span></span>
+    <span class="btn danger">Reset to factory…</span>
+   </div>
+   <p class="lbl" style="margin-top:8px">Saved in the sensor: the web app, Intervals and any other app read in these kg.</p>
+  </div>
+ </div>
+
+ <h2>4 · Quando qualcosa non va</h2>
+ <p>Il firmware rifiuta i punti incoerenti e dice perché; l’app lo traduce in parole semplici. Esempi:</p>
+ <div class="page">
+  <div class="card" style="display:grid;gap:8px">
+   <span class="err">Point rejected: the reading barely changed from the zero point. Is the weight really hanging on the sensor?</span>
+   <span class="err">Point rejected: this weight does not fit the line of the others (over 50 % off). Check the number you typed.</span>
+   <span class="note">One point stored: hang a known weight to finish. Until then the previous calibration stays in use.</span>
+  </div>
+ </div>
+
+ <p class="note" style="margin-top:24px">Da decidere: va bene così con 2 punti minimi (zero + un peso) e il terzo facoltativo per controllo? Dopo l’app web, stesso pannello in Intervals (⚙ → Force sensor → Calibrate).</p>
+</div>
+</body>
+</html>
