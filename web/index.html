@@ -71,6 +71,17 @@ tbody tr { cursor: pointer; } tbody tr:hover td { background: #22242a; } tr.sel 
 tr.ghost td { color: #5f646d; }
 .unc { color: var(--rest); }
 .side { display: inline-flex; gap: 4px; align-items: center; }
+.tag.warn { background: #2e2410; color: var(--rest); }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px; }
+@media (max-width: 800px) { .steps { grid-template-columns: 1fr; } }
+.step { border: 1px solid var(--pl); border-radius: 14px; padding: 12px; display: grid; gap: 8px; align-content: start; justify-items: start; }
+.step.done { border-color: #1f6b45; } .step.now { border-color: var(--pa); }
+.n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--pl); font-size: 12px; font-weight: 800; margin-right: 6px; }
+.step.done .n { background: #22c55e; color: #04140b; } .step.now .n { background: var(--pa); }
+#calBar { width: 0; background: var(--pa); }
+#calBar.go { width: 100%; transition: width 1.4s linear; }
+#calMsg.ok { color: #86efac; } #calMsg.pending { color: #ffdd79; } #calMsg.bad { color: #ff8a80; }
+button.danger { color: #ff8a80; }
 </style>
 </head>
 <body>
@@ -80,6 +91,7 @@ tr.ghost td { color: #5f646d; }
   <span id="state" class="tag">Not connected</span>
   <button id="connect" class="main">Connect</button>
   <button id="tare" disabled>Tare</button>
+  <button id="calib" disabled>Calibrate</button>
   <select id="rate" disabled aria-label="Sample rate"></select>
   <select id="filter" aria-label="Filter"><option value="on">Filter: Radio spikes</option><option value="off">Filter: Off (raw)</option></select>
   <button id="record" disabled>● Record</button>
@@ -89,6 +101,28 @@ tr.ghost td { color: #5f646d; }
   <button id="health" class="hdot" aria-label="Data health, click for the detail" aria-expanded="false"><span id="hdot" class="dot"></span><span id="hlabel" class="lbl">idle</span></button>
  </header>
  <div id="hpop" hidden></div>
+
+ <section class="card wide" id="cal" hidden>
+  <div class="two"><b style="font-size:18px">Calibrate</b><span><span id="calTag" class="tag"></span> <button id="calClose" class="sm">✕ Close</button></span></div>
+  <div class="steps">
+   <div class="step" id="calS1"><b><span class="n">1</span>Zero</b><span class="lbl">Hang the sensor with nothing on it and keep it still.</span><button id="calZero">Add 0 kg point</button></div>
+   <div class="step" id="calS2"><b><span class="n">2</span>Known weights</b>
+    <span class="lbl">Hang a weight you know, as heavy as you can, and keep it still. Weigh it on a scale first: the calibration is as exact as this number. Add as many as you like: 0, 10 and 20 kg is a good set; a wrong one shows as a large error.</span>
+    <span><input id="calKg" type="number" min="0.1" step="0.01" placeholder="kg" aria-label="Known weight in kg"> kg <button id="calAdd">Add point</button></span></div>
+   <div class="step" id="calS3"><b><span class="n">3</span>Check</b><span class="lbl">Tare with nothing on it, then hang another weight and compare.</span>
+    <span class="lbl">Now, average of 0.3 s</span><span class="big"><span id="calNow">–</span> <small>kg</small></span><button id="calTare" class="sm">Tare</button></div>
+  </div>
+  <div id="calBusy" hidden style="margin-top:10px"><span class="lbl">Measuring… keep it still</span><span class="bar" style="margin-top:4px"><i id="calBar"></i></span></div>
+  <p id="calMsg" style="margin:10px 0 0"></p>
+  <div class="two" style="align-items:flex-start;margin-top:8px">
+   <div style="flex:1.3;min-width:300px">
+    <table><thead><tr><th>Point</th><th>Known</th><th>Reads now</th><th>Error</th><th>Raw</th><th></th></tr></thead><tbody id="calRows"></tbody></table>
+    <p class="lbl" id="calFactor"></p>
+   </div>
+   <div style="flex:1;min-width:240px" id="calPlot"></div>
+  </div>
+  <div class="two" style="margin-top:8px"><span class="lbl">Saved in the sensor when you close this panel: the web app, Intervals and any other app read in these kg.</span><button id="calReset" class="sm danger">Reset to factory…</button></div>
+ </section>
 
  <section class="card wide">
   <div class="two">
@@ -143,6 +177,7 @@ tr.ghost td { color: #5f646d; }
 import { SERVICE, DATA, CONTROL, CMD, RATES, PRE_US, decode, Stream, PullTracker, BandTracker, forceCsv, pullMetrics, indexAt, forceAt } from './force.js';
 import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, rfdNoise, health, healthColor, asymmetry, expectedNoise, MIN_PULL_MS } from './noise.js';
 import { Despiker, despike, spikeWindow } from './despike.js';
+import { CAL, DETAIL, addPointBytes, parseDetail, Details, outcome, summary, factor, FACTORY_FACTOR } from './calib.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)); // no “-0.0”
@@ -173,7 +208,8 @@ if (!navigator.bluetooth) {
 function setState(text, cls = '') { $('state').textContent = text; $('state').className = 'tag ' + cls; }
 function enable() {
   const on = !!control;
-  $('tare').disabled = $('record').disabled = $('hold').disabled = !on;
+  $('tare').disabled = $('record').disabled = $('hold').disabled = !on || calStream;
+  $('calib').disabled = !on || measuring;
   $('rate').disabled = !on || measuring;
   $('filter').disabled = measuring;
   $('export').disabled = measuring || !samples.length;
@@ -193,8 +229,10 @@ function beep(times = 1) {
 }
 
 function onData(e) {
+  if (e.target.value.getUint8(0) === DETAIL) return onCal(e.target.value);
   const now = performance.now(), d = decode(e.target.value);
   if (!d) { rec.malformed++; return; }
+  if (calStream && d.samples) { calLive.push(...d.samples.map((x) => x.kg)); calLive.splice(0, Math.max(0, calLive.length - Math.ceil(0.3 * deviceRate))); return; }
   if (d.rate) { deviceRate = d.rate; showRate(); return; }
   if (!d.samples || !measuring) return;
   rec.packets++; rec.packetSamples += d.samples.length; rec.lastPacket = d.samples.length;
@@ -259,7 +297,7 @@ async function connect() {
     filters: [{ services: [SERVICE] }, { namePrefix: 'Progressor' }, { namePrefix: 'Crimpdeq' }], optionalServices: [SERVICE],
   });
   device.addEventListener('gattserverdisconnected', () => {
-    control = null; measuring = false; disconnects++; connectedAt = null;
+    control = null; measuring = false; disconnects++; connectedAt = null; calStream = false; $('cal').hidden = true; cal = null;
     pulls.finish();
     if (hold && !hold.done) { hold.done = true; $('holdres').textContent = 'Sensor lost · hold incomplete'; }
     setState('Disconnected', 'bad'); enable(); dirty = true;
@@ -271,7 +309,8 @@ async function connect() {
   await data.startNotifications();
   control = await svc.getCharacteristic(CONTROL);
   connectedAt = performance.now();
-  setState(`${device.name ?? 'Sensor'} · uncalibrated`, 'ok');
+  setState(`${device.name ?? 'Sensor'} · …`, 'ok');
+  await askCal();
   await send(CMD.getRate);
   enable();
 }
@@ -288,6 +327,51 @@ function rebuild() {
   tableLen = -1; dirty = true;
 }
 
+// ---- calibration: the firmware measures, fits and stores; this panel guides and shows (calib.js)
+let cal = null, calCollect = new Details(), calStream = false, calLive = [], calWait = null;
+const askCal = () => { calCollect = new Details(); return send(CAL.details); };
+function onCal(v) {
+  const c = calCollect.add(parseDetail(v));
+  if (!c) return;
+  cal = c;
+  if (calWait) { clearTimeout(calWait); calWait = null; $('calBusy').hidden = true; const o = outcome(c); $('calMsg').textContent = o?.text ?? ''; $('calMsg').className = o?.kind ?? ''; }
+  setState(`${device?.name ?? 'Sensor'} · ${cal.fitted ? `calibrated · ${+cal.fit.loadMaxKg.toFixed(1)} kg` : 'uncalibrated'}`, 'ok');
+  drawCal(); enable();
+}
+// a command, then the details: the firmware runs them in order, so they arrive after the point is measured
+async function calCommand(...bytes) {
+  $('calMsg').textContent = ''; $('calBusy').hidden = bytes[0] !== CAL.addPoint;
+  $('calBar').className = ''; void $('calBar').offsetWidth; $('calBar').className = 'go';
+  calWait = setTimeout(() => { calWait = null; $('calBusy').hidden = true; $('calMsg').textContent = 'No answer from the sensor. This needs the Crimpdeq firmware v4.1 or newer.'; $('calMsg').className = 'bad'; drawCal(); }, 6000);
+  drawCal();
+  await send(...bytes); await askCal();
+}
+function drawCal() {
+  if ($('cal').hidden) return;
+  const c = cal ?? { points: [] }, busy = !!calWait, pts = [...c.points].sort((a, b) => a.kg - b.kg);
+  $('calTag').textContent = summary(c); $('calTag').className = 'tag ' + (c.fitted ? 'ok' : 'warn');
+  const hasZero = pts.some((q) => q.kg === 0), steps = [hasZero, c.fitted, false];
+  ['calS1', 'calS2', 'calS3'].forEach((id, i) => { $(id).className = 'step' + (steps[i] ? ' done' : i === steps.indexOf(false) ? ' now' : ''); $(id).querySelector('.n').textContent = steps[i] ? '✓' : i + 1; });
+  for (const id of ['calZero', 'calAdd', 'calReset', 'calTare']) $(id).disabled = busy;
+  $('calRows').innerHTML = pts.length ? pts.map((q, i) => {
+    const err = q.fittedKg - q.kg, ok = Math.abs(err) <= Math.max(0.05, 0.005 * q.kg);
+    return `<tr><td>${i + 1}</td><td>${fmt(q.kg, 2)} kg</td><td>${Number.isFinite(q.fittedKg) ? `${fmt(q.fittedKg, 2)} kg` : '–'}</td>`
+      + `<td class="${Number.isFinite(err) ? (ok ? 'good' : 'warn') : ''}">${!Number.isFinite(err) ? '–' : Math.abs(err) < 0.005 ? '0.00' : `${err > 0 ? '+' : '−'}${fmt(Math.abs(err), 2)}`}</td>`
+      + `<td class="lbl">${Math.round(q.raw).toLocaleString('en').replace(/,/g, ' ')}</td><td><button class="sm" data-i="${q.index}" aria-label="Remove the ${fmt(q.kg, 2)} kg point"${busy ? ' disabled' : ''}>✕</button></td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="lbl">No points yet: the sensor uses its factory calibration.</td></tr>';
+  const f = factor(c);
+  $('calFactor').textContent = Number.isFinite(f) ? `Factor ${f.toFixed(4)} g per count (factory ${FACTORY_FACTOR})${c.fitted ? ` · past ${fmt(c.fit.loadMaxKg, 1)} kg the same line goes on` : ''}` : '';
+  // known kg against the raw reading, the load growing to the right whatever the wiring
+  if (pts.length < 2) { $('calPlot').innerHTML = ''; return; }
+  const sgn = Math.sign(pts.at(-1).raw - pts[0].raw) || 1, xs = pts.map((q) => q.raw * sgn), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const top = Math.max(...pts.map((q) => Math.max(q.kg, q.fittedKg || 0))) || 1;
+  const X = (r) => 30 + ((r * sgn - x0) / (x1 - x0 || 1)) * 255, Y = (kg) => 150 - (kg / top) * 122;
+  const line = c.fitted ? `<path d="${pts.map((q, i) => `${i ? 'L' : 'M'}${X(q.raw)} ${Y(q.fittedKg)}`).join('')}" stroke="#c4b1ff" stroke-width="2" fill="none"/>` : '';
+  $('calPlot').innerHTML = `<svg viewBox="0 0 300 170" role="img" aria-label="Known weight against raw reading"><path d="M30 150H290M30 10V150" stroke="#2c2f36"/>${line}`
+    + pts.map((q) => `<circle cx="${X(q.raw)}" cy="${Y(q.kg)}" r="5" fill="#ff8ab3"/><text x="${X(q.raw) - 8}" y="${Y(q.kg) - 9}" fill="#f2f3f5" font-size="11" text-anchor="end">${fmt(q.kg, 1)} kg</text>`).join('')
+    + '<text x="36" y="164" fill="#9aa0aa" font-size="10">raw reading →</text><text x="2" y="16" fill="#9aa0aa" font-size="10">kg</text></svg>';
+}
+
 async function toggleRecord(forHold = false) {
   if (measuring) { await send(CMD.stop); measuring = false; if (despiker) despiker.flush().forEach(use); pulls.finish(); while (done.length < pulls.pulls.length) done.push(describe(pulls.pulls[done.length], false)); dirty = true; enable(); return; }
   if (autoRate()) { const want = forHold ? 175 : 1000; if (deviceRate !== want) { await send(CMD.setRate, want & 255, want >> 8); deviceRate = want; showRate(); } }
@@ -298,7 +382,24 @@ async function toggleRecord(forHold = false) {
   enable();
 }
 
-const run = (f) => async () => { try { await f(); } catch (e) { $('msg').textContent = e.message; enable(); } };
+const run = (f) => async (ev) => { try { await f(ev); } catch (e) { $('msg').textContent = e.message; enable(); } };
+$('calib').onclick = run(async () => {
+  $('cal').hidden = false; calLive = []; drawCal();
+  if (!measuring) { calStream = true; enable(); await send(CMD.start); } // the live reading of step 3
+  await askCal();
+});
+$('calClose').onclick = run(async () => { $('cal').hidden = true; if (calStream) { calStream = false; await send(CMD.stop); } enable(); }); // stopped, the firmware writes its flash
+$('calZero').onclick = run(() => calCommand(...addPointBytes(0)));
+$('calAdd').onclick = run(async () => {
+  const kg = +$('calKg').value;
+  if (!(kg > 0)) { $('calMsg').textContent = 'Type the known weight in kg first.'; $('calMsg').className = 'bad'; return; }
+  await calCommand(...addPointBytes(kg));
+});
+$('calRows').onclick = run(async (e) => { const b = e?.target?.closest?.('button[data-i]'); if (b) await calCommand(CAL.remove, +b.dataset.i); });
+$('calReset').onclick = run(async () => { if (confirm('Back to the factory calibration? All the points in the sensor are deleted.')) await calCommand(CAL.reset); });
+$('calTare').onclick = run(() => send(CMD.tare));
+setInterval(() => { if (calStream && calLive.length) $('calNow').textContent = fmt(calLive.reduce((a, b) => a + b, 0) / calLive.length, 2); }, 200);
+
 $('connect').onclick = run(async () => { if (control) device.gatt.disconnect(); else await connect(); });
 // the sensor takes one connection and stops advertising while connected: let it go when the page is closed or reloaded,
 // or the next Connect will not find it (Linux keeps the old link until Bluetooth is switched off and on)
