@@ -117,6 +117,8 @@ Rosso per 3.3, nero per G.
 
 ### B4 · Cella → ADS1220, 4 fili
 Da sotto, lasciando le coppie intrecciate fino ai pin: **E+ → REFP0**, **E− → AIN3**, **S+ → AIN0**, **S− → AIN1**.
+
+Percorsi lontano dall’antenna della SuperMini (capo opposto alla USB-C): [case/fili-antenna.png](case/fili-antenna.png). Il filo GPIO5 (SCLK) attraversa la SuperMini dal lato della USB-C, dove sta il suo pin, non sopra l’antenna.
 AIN2 resta libero. **Non collegare E− a GND**: lo fa l'ADS1220 al suo interno mentre misura.
 
 ✓ Tra REFP0 e AIN3, e tra AIN0 e AIN1: di nuovo 300–1500 Ω. ✓ Tra 3.3 e G della SuperMini **non** c'è un corto
