@@ -183,6 +183,43 @@ Diversi sono violazioni o finiture e non architetture: guaine ristrette, colata 
 11. Quanto vuoi spendere per esemplare, e quanti esemplari?
 12. Deve servire anche come blocco o presa in mano (#26)?
 
+## Risposte dell’utente (sottogoal 6)
+
+1. Piccola, piatta e stretta: non grossa, comoda da portare.
+2. Cordino, moschettone, carrucola: un po’ per tutto → occhielli liberi da tutti i lati, forme arrotondate.
+3. Resistente e compatta, sempre nello zaino; niente pezzi appesi a fili (il pod a cavo è scomodo).
+4. Magnesite sì; si apre con un cacciavite, ma deve restare chiusa e resistente.
+5. Da non aprire mai, ma apribile.
+6. Stampa: Stratasys F170, ABS-M30/ASA, supporti solubili (come da indicazioni precedenti).
+7. Pezzi extra solo se facili da comprare o stampare.
+8. Una cella ora, altre due dopo: ogni cella ha la sua elettronica; un disegno comune per tutte è un vantaggio, la cartuccia non serve.
+9. Uso vicino al telefono → la portata non è un problema; si può valutare la radio a potenza ridotta (0 dBm) che toglie i picchi alla fonte.
+10. LED da decidere; USB dati da decidere (spiegazione nella risposta).
+12. Da chiarire: “presa in mano” = usare la scocca stessa come blocco da stringere con le dita.
+
+**Esclusi dalle risposte:**
+- 22 Pod a cavo e 27 Stazione a muro: cavi, postazione fissa;
+- 26 Blocco, 28 Fodero, 29 Scocca originale, 30 Scatola da negozio: grandi o non robusti;
+- 10 Pinna e 14 Gabbia: si impigliano;
+- 15 Lunchbox, 20 Magneti, 21 O-ring: pensati per aprire spesso;
+- 23 Cartuccia e 24 Mattone: connettori non necessari;
+- 12 Sci, 13 Chiglia, 16 Torta: giunzioni aperte alla magnesite;
+- 25 Duplex: alta.
+
+**Rosa proposta:**
+- **01 Capsula flottante**: riferimento provato;
+- **02 Carta piatta**: la più piatta;
+- **03 Ciottolo**: comoda in tasca, senza spigoli;
+- **05 Monoscocca a tunnel**: chiusa, poche giunzioni, sfrutta i supporti solubili della F170;
+- **07 Mezza calotta v2**: riusa il CAD.
+
+**Confermata dall’utente (+ una separabile, la più stabile: 23 Cartuccia con coda di rondine, 2 viti e JST-PH 7 poli con aggancio).** Tavole: [`case/concetti/tavole/index.html`](../case/concetti/tavole/index.html) (01b, 02b, 03b, 05b, 07b, 23b), generate da `case/concetti/tavole.py`.
+
+Varianti da applicare a tutte:
+- una sola USB-C esterna (carica), la USB dati della SuperMini interna;
+- LiPo piatta 602535 come opzione per abbassare;
+- radio a 0 dBm come opzione per stringere la zona antenna.
+
 ## Sottogoal in ordine
 
 1. **Conferma della forma della cella.**
