@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 OUT = Path(__file__).parent
 F = '/usr/share/fonts/truetype/dejavu/DejaVuSans'
 font = lambda s, b=False: ImageFont.truetype(F + ('-Bold' if b else '') + '.ttf', s)
-CW, CH = 2100, 1400
+CW, CH = 2860, 1400
 PANEL = 1440
 S, TOP, SIDE, SEC = 5.0, (0, 0), (0, 0), (0, 0)   # scala e origini: calcolate per ogni scheda in layout()
 
@@ -271,7 +271,7 @@ def sheet(n, c):
     sh.text((bx + 10 * S + 14, by), '10 mm', 19, True, (25, 30, 40), 'lm')
     if c.get('gap'): sh.text(sh.P('sec', 0, -16), c['gap'], 17, True, (20, 110, 60), 'mm')
     # pannello
-    x, y, W = PANEL, 150, CW - PANEL - 40
+    x, y, W = PANEL, 150, 2070 - PANEL
     L, Wd, H = x1 - x0, y1 - y0, z1 - z0
     sh.text((x, y), f'{L:.0f} × {Wd:.0f} × {H:.0f} mm', 34, True); y += 52
     def flag(lbl, ok, note):
@@ -300,8 +300,82 @@ def sheet(n, c):
     d.ellipse([lx + 2, ly + 2, lx + 18, ly + 18], outline=(20, 30, 40), width=3); sh.text((lx + 28, ly - 2), 'flottante', 18)
     sh.text((50, CH - 40), 'Schema di scelta: parti come scatole, quote stimate. Le misure vere vengono dopo la cella misurata e le specifiche.', 18, False, (110, 116, 126))
     sh.flush()
+    # colonna 3D a destra: due viste, scocca trasparente
+    dr = ImageDraw.Draw(sh.im); x3 = 2110
+    dr.line([(x3 - 25, 130), (x3 - 25, CH - 110)], fill=(215, 218, 224), width=2)
+    for k, (suf, t, y3) in enumerate((('', 'VISTA 3D · davanti (lato fili −Y)', 140), ('b', 'VISTA 3D · dietro', 700))):
+        p3 = OUT / '3d' / f'{n:02d}{suf}.png'
+        if not p3.exists(): continue
+        im3 = Image.open(p3).convert('RGBA'); bb = im3.convert('L').point(lambda v: 255 if v < 240 else 0).getbbox()
+        if bb: im3 = im3.crop((max(0, bb[0] - 10), max(0, bb[1] - 10), bb[2] + 10, bb[3] + 10))
+        im3.thumbnail((720, 510))
+        dr.text((x3, y3), t, fill=(70, 78, 90), font=font(20, True))
+        sh.im.alpha_composite(im3, (x3 + (720 - im3.width) // 2, y3 + 34 + (510 - im3.height) // 2))
     sh.im.convert('RGB').save(OUT / f'{n:02d}.png', optimize=True)
     return {'n': n, 'name': c['name'], 'fam': c['fam'], 'size': f'{L:.0f} × {Wd:.0f} × {H:.0f}', 'ant': ant_d, 'ads': ads_d, 'load': lf[0], 'idea': c['idea']}
+
+
+# ---------------------------------------------------------------- vista 3D (OpenSCAD)
+SC = {'shell': '[0.62,0.68,0.78,0.30]', 'tpu': '[0.25,0.25,0.30,0.35]', 'fabric': '[0.66,0.52,0.38,0.35]', 'host': '[0.85,0.78,0.62,0.22]', 'metal': '[0.7,0.72,0.75,0.5]',
+      'sm': '"royalblue"', 'ads': '"purple"', 'tp': '"crimson"', 'bat': '"orange"', 'sw': '"#222"', 'flt': '"seagreen"', 'conn': '"grey"'}
+
+
+def scad(c):
+    """Il concetto in OpenSCAD: stesse scatole delle viste 2D; i gusci 'poly' come intersezione delle tre estrusioni."""
+    L = ['$fn = 48;',
+         'module rbox(x0, x1, y0, y1, z0, z1, r) { r2 = max(0.01, min(r, (x1 - x0) / 2 - 0.01, (y1 - y0) / 2 - 0.01)); hull() for (x = [x0 + r2, x1 - r2], y = [y0 + r2, y1 - r2]) translate([x, y, z0]) cylinder(r = r2, h = z1 - z0); }',
+         'module pr(pts, a, b, h0, h1) { if (a == "top") translate([0, 0, h0]) linear_extrude(h1 - h0) polygon(pts); '
+         'else if (a == "side") rotate([90, 0, 0]) translate([0, 0, -h1]) linear_extrude(h1 - h0) polygon(pts); '
+         'else rotate([90, 0, 90]) translate([0, 0, h0]) linear_extrude(h1 - h0) polygon(pts); }']
+    ex = extents(c)
+    S3 = []   # gusci per ultimi: la trasparenza di OpenSCAD mostra solo ciò che è già disegnato
+    for g in c['shell']:
+        col = SC[g['st']]; t = g['t']
+        if t == 'box': x0, x1, y0, y1, z0, z1 = g['v']; S3.append(f'color({col}) rbox({x0},{x1},{y0},{y1},{z0},{z1},{g["r"]});')
+        elif t == 'tube': x0, x1, yc, zc, R = g['v']; S3.append(f'color({col}) translate([{x0},{yc},{zc}]) rotate([0,90,0]) cylinder(r={R}, h={x1 - x0});')
+        elif t == 'disc': xc, yc, R, z0, z1 = g['v']; S3.append(f'color({col}) translate([{xc},{yc},{z0}]) cylinder(r={R}, h={z1 - z0});')
+        elif t == 'oval': xc, yc, rx, ry, z0, z1 = g['v']; S3.append(f'color({col}) translate([{xc},{yc},{z0}]) scale([{rx},{ry},1]) cylinder(r=1, h={z1 - z0});')
+        elif t == 'poly':
+            parts = []
+            for v, (h0, h1) in (('top', (ex[4] - 1, ex[5] + 1)), ('side', (ex[2] - 1, ex[3] + 1)), ('sec', (ex[0] - 1, ex[1] + 1))):
+                if g[v]:
+                    polys = g[v] if isinstance(g[v][0][0], (tuple, list)) else [g[v]]
+                    parts.append('union() {' + ' '.join(f'pr({[list(p) for p in q]}, "{v}", 0, {h0}, {h1});' for q in polys) + '}')
+            S3.append(f'color({col}) intersection() {{ {" ".join(parts)} }}')
+    # cella, occhielli, tacche, estensimetri
+    L.append('color("#8a8f96") difference() { translate([-40,-20,0]) cube([80,40,4]); for (x = [-25.5, 25.5]) translate([x,0,-1]) cylinder(r=8.5, h=6); '
+             'for (x = [-20, 20], y = [-20, 20]) translate([x,y,-1]) cylinder(r=3, h=6); }')
+    L.append('color("gold") translate([-7,-14.8,-2.5]) cube([14,21,2.5]);')
+    for p in c['parts']:
+        x, y, z, dx, dy, dz = p['b']; L.append(f'color({SC[p["k"]]}) translate([{x},{y},{z}]) cube([{dx},{dy},{dz}]);')
+        u = p.get('usb')
+        if u and p['k'] in ('sm', 'tp'):
+            out = 1.9 if p['k'] == 'sm' else 1.0; uz = z + dz - 3.3
+            if u == '+x': b = (x + dx - 7.35 + out, y + dy / 2 - 4.5, uz, 7.35, 9, 3.3)
+            elif u == '-x': b = (x - out, y + dy / 2 - 4.5, uz, 7.35, 9, 3.3)
+            elif u == '+y': b = (x + dx / 2 - 4.5, y + dy - 7.35 + out, uz, 9, 7.35, 3.3)
+            else: b = (x + dx / 2 - 4.5, y - out, uz, 9, 7.35, 3.3)
+            L.append(f'color("silver") translate([{b[0]},{b[1]},{b[2]}]) cube([{b[3]},{b[4]},{b[5]}]);')
+    sm = [p for p in c['parts'] if p['k'] == 'sm' and p.get('usb')]
+    if sm: a = antenna(sm[0]); L.append(f'color([0.15,0.6,0.9]) translate([{a[0]},{a[1]},{a[2]}]) sphere(r=2.2); color([0.15,0.6,0.9,0.12]) translate([{a[0]},{a[1]},{a[2]}]) sphere(r=15);')
+    ads = [p for p in c['parts'] if p['k'] == 'ads']
+    if ads:
+        x, y, z, dx, dy, dz = ads[0]['b']; t = (min(max(0, x), x + dx), min(max(-21.5, y), y + dy), z)
+        L.append(f'color("darkorange") for (s = [[[0,-14.8,-1.2],[0,-21.5,-1.2]], [[0,-21.5,-1.2],[{t[0]},{min(-21.5, t[1])},{t[2]}]], [[{t[0]},{min(-21.5, t[1])},{t[2]}],[{t[0]},{t[1]},{t[2]}]]]) hull() for (q = s) translate(q) sphere(r=0.9, $fn=10);')
+    for sgn in (-1, 1):
+        tip = (ex[1] if sgn > 0 else -ex[0]) + 8
+        L.append(f'color("forestgreen") {{ translate([{sgn * 25.5},0,2]) rotate([0,{90 * sgn},0]) cylinder(r=1.2, h={tip - 25.5 - 4}); translate([{sgn * (tip - 4)},0,2]) rotate([0,{90 * sgn},0]) cylinder(r1=3, r2=0, h=5); }}')
+    return '\n'.join(L + S3) + '\n'
+
+
+def render3d(n, c):
+    import subprocess
+    (OUT / '3d').mkdir(exist_ok=True)
+    f = OUT / '3d' / f'{n:02d}.scad'; f.write_text(scad(c))
+    for suf, rz in (('', 28), ('b', 208)):   # davanti-sinistra (lato fili, -Y) e dietro-destra
+        png = OUT / '3d' / f'{n:02d}{suf}.png'
+        subprocess.run(['openscad', '-o', str(png), '--imgsize=1300,1000', f'--camera=0,0,0,55,0,{rz},0', '--viewall', '--autocenter',
+                        '--projection=perspective', '--colorscheme=Tomorrow', str(f)], check=True, capture_output=True)
 
 
 # ---------------------------------------------------------------- i 30 concetti
@@ -555,20 +629,22 @@ assert len(C) == 30, len(C)
 
 def index(rows):
     fl = lambda v, good: '–' if v is None else (f'<b class="ok">{v:.0f}</b>' if good(v) else f'<b class="wa">{v:.0f}</b>')
-    tr = ''.join(f'<tr><td><a href="{r["n"]:02d}.png"><img src="{r["n"]:02d}.png" alt="Scheda {r["n"]:02d} {r["name"]}"></a></td><td><b>{r["n"]:02d} · {r["name"]}</b><br><span>{r["fam"]}</span><p>{r["idea"]}</p></td>'
+    tr = ''.join(f'<tr><td><a href="{r["n"]:02d}.png"><img src="{r["n"]:02d}.png" alt="Scheda {r["n"]:02d} {r["name"]}"></a></td><td><a href="3d/{r["n"]:02d}.png"><img class="d" src="3d/{r["n"]:02d}.png" alt="3D {r["n"]:02d} {r["name"]}"></a></td><td><b>{r["n"]:02d} · {r["name"]}</b><br><span>{r["fam"]}</span><p>{r["idea"]}</p></td>'
                  f'<td>{r["size"]}</td><td>{fl(r["ant"], lambda v: v >= 15)}</td><td>{fl(r["ads"], lambda v: v <= 15)}</td><td>{"✓" if r["load"] == 1 else "⚠"}</td></tr>' for r in rows)
     html = f'''<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open-Crimp · 30 concetti di scocca WH-C100</title>
 <style>body{{font:15px/1.4 system-ui,sans-serif;margin:0;background:#f5f5f3;color:#1d232b}} .w{{max-width:1300px;margin:auto;padding:20px}}
-table{{border-collapse:collapse;width:100%}} td,th{{border-bottom:1px solid #d9dbe0;padding:8px;vertical-align:top;text-align:left}} img{{width:330px;border:1px solid #ccc}}
+table{{border-collapse:collapse;width:100%}} td,th{{border-bottom:1px solid #d9dbe0;padding:8px;vertical-align:top;text-align:left}} img{{width:380px;border:1px solid #ccc}} img.d{{width:230px;border:0}}
 span{{color:#6b7380;font-size:13px}} p{{margin:6px 0 0;max-width:60ch}} .ok{{color:#14864a}} .wa{{color:#b57600}}</style>
 <div class="w"><h1>30 concetti di scocca · cella WH-C100 (presunta 80 × 40 × 4)</h1>
-<p>Schede rapide in scala, stesso stile per tutte. Piano: <code>tasks/brainstorming-scocche-30-concetti.md</code>. Generate da <code>case/concetti/genera.py</code>. Antenna→metallo: regola ≥ 15 mm; ADS1220→uscita fili: regola ≤ 15 mm.</p>
-<table><tr><th>Scheda</th><th>Concetto</th><th>L × W × H mm</th><th>Antenna→metallo</th><th>ADS→fili</th><th>Carico</th></tr>{tr}</table></div></html>'''
+<p>Schede rapide in scala con due viste 3D, stesso stile per tutte; i file <code>3d/NN.scad</code> si aprono in OpenSCAD e si girano a mano. Piano: <code>tasks/brainstorming-scocche-30-concetti.md</code>. Generate da <code>case/concetti/genera.py</code>. Antenna→metallo: regola ≥ 15 mm; ADS1220→uscita fili: regola ≤ 15 mm.</p>
+<table><tr><th>Scheda</th><th>3D</th><th>Concetto</th><th>L × W × H mm</th><th>Antenna→metallo</th><th>ADS→fili</th><th>Carico</th></tr>{tr}</table></div></html>'''
     (OUT / 'index.html').write_text(html)
 
 
 if __name__ == '__main__':
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(6) as ex: list(ex.map(lambda a: render3d(*a), [(i + 1, c) for i, c in enumerate(C)]))
     rows = [sheet(i + 1, c) for i, c in enumerate(C)]
     index(rows)
     for r in rows: print(f'{r["n"]:02d} {r["name"]:28s} {r["size"]:16s} ant {r["ant"]} ads {r["ads"]}')
