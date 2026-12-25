@@ -659,11 +659,23 @@ C.append(dict(name='I tuoi studi di forma: fascia centrale', fam='G · i tuoi di
     cell='fissata alle tacche −X; la fascia passa attorno al centro della piastra con ≥ 1 mm d’aria (mai appoggiata sugli estensimetri).', elec='batteria al centro, ADS1220 e TP4056 sul lato −Y, SuperMini in alto verso +Y.', open='due metà a viti o a scatto.', print='superfici curve: supporti o stampa in due metà.',
     pro='gli occhielli sono completamente liberi; la più corta (40 mm); bella in mano.', risk='alta e larga (90 mm); l’antenna resta sopra il bordo della piastra; la fascia attorno agli estensimetri non deve toccarli.', fav='occhielli liberi, estetica.', excl='larghezza < 80.'))
 
-assert len(C) == 34, len(C)
+C.append(dict(name='Impilata sopra la piastra', fam='H · stretta, tutto sopra e sotto la piastra',
+    shell=[box(-44, 44, -25, 25, -8.5, 23.5, 6)],
+    parts=[part('ads', -10, -11, -6.3), part('bat', -12.5, -16, 4, rot=True), part('tp', -14, -22.5, 14.6, usb='+x'), part('sm', -11.25, 4.5, 14.6, usb='-x'), part('sw', -42, 12, 4.6)],
+    float=[(-20, -20), (-20, 20), (20, -20), (20, 20)], ant_note=(11.6, 'antenna a ~12 mm sopra la piastra: serve la radio a 0 dBm (o un’antenna a filo)'),
+    notes=[('side', 0, -7.5, 'ADS1220 sotto la piastra, sopra l’uscita dei fili')],
+    gap='sotto: ADS1220 a 1 mm dagli estensimetri · sopra: piano a 0,6 dalla LiPo',
+    idea='Larga quanto la cella più le pareti (~50 mm), come la Crimpdeq: l’ADS1220 sotto la piastra proprio dove escono i fili, la LiPo appoggiata sulla piastra tra le due fessure, SuperMini e TP4056 su un piano sopra la LiPo.',
+    cell='flottante come la 01: pattini, colonnine nelle tacche con 0,1 di gioco, niente che prema.', elec='tre piani: ADS1220 sotto, LiPo sulla piastra, schede sopra; fili della cella cortissimi.',
+    open='4 viti M2 svasate nelle colonnine; coperchio dall’alto.', print='base e coperchio piatti; F170 o PETG.',
+    pro='la più stretta e comoda in tasca; fili della cella cortissimi.', risk='più alta (~32, ~28 con la LiPo piatta); antenna sopra il metallo: va abbassata la potenza radio; la USB-C di carica si apre nella fessura +X.',
+    fav='tasca, larghezza minima, uso vicino al telefono.', excl='radio a piena potenza lontano dal telefono.'))
+
+assert len(C) == 35, len(C)
 
 
 # dopo le risposte dell'utente (tasks/brainstorming-scocche-30-concetti.md): la rosa e perché gli altri sono esclusi
-ROSA = {1, 2, 3, 5, 7, 23}
+ROSA = {1, 2, 3, 5, 7, 23, 35}
 ESCLUSI = {4: 'tubo: alto 52, i tappi ostacolano il moschettone', 6: 'tonda: larga 94, nessun vantaggio sulla 03',
            9: 'sidecar: larga 92 e asimmetrica', 10: 'pinna: si impiglia', 12: 'sci: giunzioni aperte alla magnesite', 13: 'chiglia: trattiene sporco sotto',
            14: 'gabbia: si impiglia, magnesite tra le costole', 15: 'lunchbox: pensata per aprire spesso', 16: 'torta a strati: molte giunzioni',
@@ -689,7 +701,7 @@ table{{border-collapse:collapse;width:100%}} td,th{{border-bottom:1px solid #d9d
 span{{color:#6b7380;font-size:13px}} p{{margin:6px 0 0;max-width:60ch}} .ok{{color:#14864a;font-weight:700}} .wa{{color:#b57600}} tr.x{{opacity:.45}} tr.x:hover{{opacity:1}}</style>
 <div class="w"><h1>Concetti di scocca · cella WH-C100 (presunta 80 × 40 × 4)</h1>
 <p>Schede rapide in scala con due viste 3D, stesso stile per tutte; i file <code>3d/NN.scad</code> si aprono in OpenSCAD e si girano a mano. Piano: <code>tasks/brainstorming-scocche-30-concetti.md</code>. Generate da <code>case/concetti/genera.py</code>. Antenna→metallo: regola ≥ 15 mm; ADS1220→uscita fili: regola ≤ 15 mm. Tutte hanno le fessure a U per gli occhielli: nessuna scocca o scheda copre i fori del moschettone. 31–34 sono i tuoi disegni portati sulla WH-C100.</p>
-<p><b>Rosa scelta (6): 01, 02, 03, 05, 07, 23</b> · tavole complete: <a href="tavole/index.html">tavole/index.html</a>. Gli altri concetti restano sotto, sbiaditi, con il motivo dell’esclusione.</p><table><tr><th>Scheda</th><th>3D</th><th>Concetto</th><th>L × W × H mm</th><th>Antenna→metallo</th><th>ADS→fili</th><th>Carico</th></tr>{tr}</table></div></html>'''
+<p><b>Rosa scelta (7): 01, 02, 03, 05, 07, 23 e 35 impilata</b> · tavole complete: <a href="tavole/index.html">tavole/index.html</a>. Gli altri concetti restano sotto, sbiaditi, con il motivo dell’esclusione.</p><table><tr><th>Scheda</th><th>3D</th><th>Concetto</th><th>L × W × H mm</th><th>Antenna→metallo</th><th>ADS→fili</th><th>Carico</th></tr>{tr}</table></div></html>'''
     (OUT / 'index.html').write_text(html)
 
 

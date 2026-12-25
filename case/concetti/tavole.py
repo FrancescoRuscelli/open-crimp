@@ -284,6 +284,13 @@ ROSA.append((23, 'b', v(23,
     open='2 viti M2 del cassetto; il supporto sulla cella resta montato.', bom=BOM + '; connettore JST-PH 7 poli (maschio + femmina); 4 viti M2.',
     opt='stesso cassetto su tutte e tre le tue celle: cambia solo il supporto stampato.')))
 
+ROSA.append((35, 'b', v(35,
+    leds=[(0, 13.5, 'acceso'), (6, -14, 'in carica'), (0, -14, 'carica')],
+    change='Variante stretta: ~50 mm di larghezza come la Crimpdeq. La piastra corta lascia libera solo l’altezza: ADS1220 sotto la piastra, LiPo sopra, SuperMini e TP4056 su un piano in cima. La USB-C di carica si apre nella fessura +X (si carica quando non è appesa).',
+    open='4 viti M2 svasate nelle colonnine delle tacche; il piano delle schede si toglie senza toccare la cella.',
+    bom=BOM + '; 4 viti M2 × 10; firmware con radio a 0 dBm (una riga: TxPower::P9 → P0).',
+    opt='LiPo piatta 602535 → H circa 28; antenna a filo da 31 mm invece di 0 dBm se serve portata.')))
+
 
 if __name__ == '__main__':
     from concurrent.futures import ThreadPoolExecutor

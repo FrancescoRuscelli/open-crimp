@@ -213,6 +213,8 @@ Diversi sono violazioni o finiture e non architetture: guaine ristrette, colata 
 - **05 Monoscocca a tunnel**: chiusa, poche giunzioni, sfrutta i supporti solubili della F170;
 - **07 Mezza calotta v2**: riusa il CAD.
 
+**Aggiunta dopo (35 Impilata, 88 × 50 × 32):** larga come la Crimpdeq; ADS1220 sotto la piastra, LiPo sopra, SuperMini e TP4056 su un piano in cima; richiede la radio a 0 dBm (`crimpdeq-firmware` v4.1.0 `src/main.rs:272`, `TxPower::P9` → `P0`) o un’antenna a filo; LiPo piatta → H circa 28.
+
 **Confermata dall’utente (+ una separabile, la più stabile: 23 Cartuccia con coda di rondine, 2 viti e JST-PH 7 poli con aggancio).** Tavole: [`case/concetti/tavole/index.html`](../case/concetti/tavole/index.html) (01b, 02b, 03b, 05b, 07b, 23b), generate da `case/concetti/tavole.py`.
 
 Varianti da applicare a tutte:
