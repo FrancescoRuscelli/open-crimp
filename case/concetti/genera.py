@@ -662,18 +662,34 @@ C.append(dict(name='I tuoi studi di forma: fascia centrale', fam='G · i tuoi di
 assert len(C) == 34, len(C)
 
 
+# dopo le risposte dell'utente (tasks/brainstorming-scocche-30-concetti.md): la rosa e perché gli altri sono esclusi
+ROSA = {1, 2, 3, 5, 7, 23}
+ESCLUSI = {4: 'tubo: alto 52, i tappi ostacolano il moschettone', 6: 'tonda: larga 94, nessun vantaggio sulla 03',
+           9: 'sidecar: larga 92 e asimmetrica', 10: 'pinna: si impiglia', 12: 'sci: giunzioni aperte alla magnesite', 13: 'chiglia: trattiene sporco sotto',
+           14: 'gabbia: si impiglia, magnesite tra le costole', 15: 'lunchbox: pensata per aprire spesso', 16: 'torta a strati: molte giunzioni',
+           17: 'paraurti: più grande (104 × 102)', 18: 'stivale TPU: la pelle può stringere la cella', 19: 'cassaforte: larga 92, membrana sui fili',
+           20: 'magneti: pensata per aprire spesso, si apre cadendo', 21: 'O-ring: precarico sulla cella', 22: 'pod a cavo: cavo che si impiglia',
+           24: 'mattone: contatti di potenza, più ingombro', 25: 'duplex: alta', 26: 'blocco: grande, plastica nella catena di carico',
+           27: 'stazione: non si porta in giro', 28: 'fodero: trattiene magnesite', 29: 'scocca originale: grande, antenna vicina al metallo',
+           30: 'scatola da negozio: grande', 31: 'tuo kit così com’è: antenna a 3 mm (migliorato nella 07)', 32: 'tuo slitta: antenna come la 31',
+           33: 'tuo sottile: antenna come la 31 (la LiPo piatta resta un’opzione)', 34: 'tuoi studi a fascia: larga 90, antenna a 12 mm'}
+
+
 def index(rows):
     fl = lambda v, good: '–' if v is None else (f'<b class="ok">{v:.0f}</b>' if good(v) else f'<b class="wa">{v:.0f}</b>')
-    tr = ''.join((f'<tr><td colspan="2"></td><td><b>{r["n"]:02d} · {r["name"]}</b><p>{r["removed"]}</p></td><td colspan="4"></td></tr>' if r.get('removed') else f'<tr><td><a href="{r["n"]:02d}.png"><img src="{r["n"]:02d}.png" alt="Scheda {r["n"]:02d} {r["name"]}"></a></td><td><a href="3d/{r["n"]:02d}.png"><img class="d" src="3d/{r["n"]:02d}.png" alt="3D {r["n"]:02d} {r["name"]}"></a></td><td><b>{r["n"]:02d} · {r["name"]}</b><br><span>{r["fam"]}</span><p>{r["idea"]}</p></td>'
+    rows = sorted(rows, key=lambda r: (r['n'] not in ROSA, bool(r.get('removed')), r['n']))
+    tag = lambda r: '<span class="ok">● ROSA</span> · ' if r['n'] in ROSA else (f'<span class="wa">esclusa: {ESCLUSI[r["n"]]}</span> · ' if r['n'] in ESCLUSI else '')
+    cls = lambda r: '' if r['n'] in ROSA else ' class="x"'
+    tr = ''.join((f'<tr{cls(r)}><td colspan="2"></td><td><b>{r["n"]:02d} · {r["name"]}</b><p>{r["removed"]}</p></td><td colspan="4"></td></tr>' if r.get('removed') else f'<tr{cls(r)}><td><a href="{r["n"]:02d}.png"><img src="{r["n"]:02d}.png" alt="Scheda {r["n"]:02d} {r["name"]}"></a></td><td><a href="3d/{r["n"]:02d}.png"><img class="d" src="3d/{r["n"]:02d}.png" alt="3D {r["n"]:02d} {r["name"]}"></a></td><td>{tag(r)}<b>{r["n"]:02d} · {r["name"]}</b><br><span>{r["fam"]}</span><p>{r["idea"]}</p></td>'
                  f'<td>{r["size"]}</td><td>{fl(r["ant"], lambda v: v >= 15)}</td><td>{fl(r["ads"], lambda v: v <= 15)}</td><td>{"✓" if r["load"] == 1 else "⚠"}</td></tr>') for r in rows)
     html = f'''<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open-Crimp · 30 concetti di scocca WH-C100</title>
 <style>body{{font:15px/1.4 system-ui,sans-serif;margin:0;background:#f5f5f3;color:#1d232b}} .w{{max-width:1300px;margin:auto;padding:20px}}
 table{{border-collapse:collapse;width:100%}} td,th{{border-bottom:1px solid #d9dbe0;padding:8px;vertical-align:top;text-align:left}} img{{width:380px;border:1px solid #ccc}} img.d{{width:230px;border:0}}
-span{{color:#6b7380;font-size:13px}} p{{margin:6px 0 0;max-width:60ch}} .ok{{color:#14864a}} .wa{{color:#b57600}}</style>
+span{{color:#6b7380;font-size:13px}} p{{margin:6px 0 0;max-width:60ch}} .ok{{color:#14864a;font-weight:700}} .wa{{color:#b57600}} tr.x{{opacity:.45}} tr.x:hover{{opacity:1}}</style>
 <div class="w"><h1>Concetti di scocca · cella WH-C100 (presunta 80 × 40 × 4)</h1>
 <p>Schede rapide in scala con due viste 3D, stesso stile per tutte; i file <code>3d/NN.scad</code> si aprono in OpenSCAD e si girano a mano. Piano: <code>tasks/brainstorming-scocche-30-concetti.md</code>. Generate da <code>case/concetti/genera.py</code>. Antenna→metallo: regola ≥ 15 mm; ADS1220→uscita fili: regola ≤ 15 mm. Tutte hanno le fessure a U per gli occhielli: nessuna scocca o scheda copre i fori del moschettone. 31–34 sono i tuoi disegni portati sulla WH-C100.</p>
-<table><tr><th>Scheda</th><th>3D</th><th>Concetto</th><th>L × W × H mm</th><th>Antenna→metallo</th><th>ADS→fili</th><th>Carico</th></tr>{tr}</table></div></html>'''
+<p><b>Rosa scelta (6): 01, 02, 03, 05, 07, 23</b> · tavole complete: <a href="tavole/index.html">tavole/index.html</a>. Gli altri concetti restano sotto, sbiaditi, con il motivo dell’esclusione.</p><table><tr><th>Scheda</th><th>3D</th><th>Concetto</th><th>L × W × H mm</th><th>Antenna→metallo</th><th>ADS→fili</th><th>Carico</th></tr>{tr}</table></div></html>'''
     (OUT / 'index.html').write_text(html)
 
 
