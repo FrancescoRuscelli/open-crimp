@@ -13,4 +13,4 @@ color([0.15,0.6,0.9]) translate([-30.75,22,13]) sphere(r=2.2); color([0.15,0.6,0
 color("darkorange") for (s = [[[0,-14.8,-1.2],[0,-21.5,-1.2]], [[0,-21.5,-1.2],[0,-21.5,-6]], [[0,-21.5,-6],[0,-21.5,-6]]]) hull() for (q = s) translate(q) sphere(r=0.9, $fn=10);
 color("forestgreen") { translate([-25.5,0,2]) rotate([0,-90,0]) cylinder(r=1.2, h=30.5); translate([-56,0,2]) rotate([0,-90,0]) cylinder(r1=3, r2=0, h=5); }
 color("forestgreen") { translate([25.5,0,2]) rotate([0,90,0]) cylinder(r=1.2, h=30.5); translate([56,0,2]) rotate([0,90,0]) cylinder(r1=3, r2=0, h=5); }
-color([0.62,0.68,0.78,0.30]) rbox(-52,52,-40,45,-12,28,10);
+difference() { color([0.62,0.68,0.78,0.30]) rbox(-52,52,-40,45,-12,28,10); for (sg = [-1, 1]) { translate([sg * 25.5, 0, -60]) cylinder(r = 11, h = 120); translate([sg > 0 ? 25.5 : -125.5, -11, -60]) cube([100, 22, 120]); } }

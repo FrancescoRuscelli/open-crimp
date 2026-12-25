@@ -37,12 +37,23 @@ COL = {
     'cell': ((150, 155, 160, 255), (80, 85, 90)), 'gauge': ((255, 215, 60, 255), (170, 130, 0)),
     'sm': ((60, 100, 210, 235), (25, 50, 130)), 'ads': ((120, 50, 160, 235), (70, 20, 100)),
     'tp': ((200, 40, 60, 235), (120, 15, 30)), 'bat': ((245, 175, 70, 235), (170, 100, 20)),
-    'sw': ((35, 35, 40, 235), (0, 0, 0)), 'flt': ((40, 140, 80, 235), (10, 80, 40)),
+    'sw': ((35, 35, 40, 235), (0, 0, 0)), 'bat6': ((245, 175, 70, 235), (170, 100, 20)), 'flt': ((40, 140, 80, 235), (10, 80, 40)),
     'conn': ((120, 120, 120, 235), (40, 40, 40)),
 }
-PART = {'sm': (22.5, 18, 4.3), 'ads': (20, 22, 2.8), 'tp': (28, 17.3, 4.5), 'bat': (32, 25, 10), 'sw': (13.6, 10.5, 8.7), 'flt': (12.7, 12.7, 4.6)}
-NAMES = {'sm': 'SuperMini', 'ads': 'ADS1220', 'tp': 'TP4056', 'bat': 'LiPo', 'sw': 'interr.', 'flt': 'filtro', 'conn': 'conn.'}
+PART = {'bat6': (35, 25, 6), 'sm': (22.5, 18, 4.3), 'ads': (20, 22, 2.8), 'tp': (28, 17.3, 4.5), 'bat': (32, 25, 10), 'sw': (13.6, 10.5, 8.7), 'flt': (12.7, 12.7, 4.6)}
+NAMES = {'bat6': 'LiPo 602535', 'sm': 'SuperMini', 'ads': 'ADS1220', 'tp': 'TP4056', 'bat': 'LiPo', 'sw': 'interr.', 'flt': 'filtro', 'conn': 'conn.'}
 EXIT = (0.0, -20.0, 0.0)                  # dove i fili della cella girano attorno al bordo -Y
+EYE_X, SLOT_R = 25.5, 11.0                # fessura a U per ogni occhiello (Crimpdeq: 2,5 mm attorno a Ø17), aperta verso l'estremità
+
+
+def in_slot(b):
+    """La scatola b (x, y, z, dx, dy, dz) entra nella fessura di un occhiello (a qualunque altezza)?"""
+    x, y, z, dx, dy, dz = b
+    for sgn in (-1, 1):
+        cx = sgn * EYE_X
+        if hypot(max(x - cx, 0, cx - (x + dx)), max(y, 0, -(y + dy))) < SLOT_R: return True
+        if (x + dx > cx if sgn > 0 else x < cx) and y < SLOT_R and y + dy > -SLOT_R: return True
+    return False
 
 
 def part(kind, x, y, z, rot=False, usb=None):
@@ -194,6 +205,10 @@ def sheet(n, c):
     sh.text((SEC[0] + ex[2] * S - 10 * S, 140), 'SEZIONE A-A a x = 0', 20, True, (70, 78, 90))
     # host / gusci
     for g in c['shell']: draw_shell(sh, g)
+    bg = (250, 250, 248, 255)
+    for sgn in (-1, 1):   # fessure a U degli occhielli: la scocca non copre mai i fori
+        sh.ell('top', sgn * EYE_X, 0, SLOT_R, SLOT_R, (bg, bg), 1)
+        sh.rect('top', min(sgn * EYE_X, sgn * 90), -SLOT_R, max(sgn * EYE_X, sgn * 90), SLOT_R, (bg, bg), 0, 1)
     sh.flush(); d = sh.d
     # cella
     sh.rect('top', -40, -20, 40, 20, 'cell', 1.5)
@@ -316,7 +331,7 @@ def sheet(n, c):
 
 
 # ---------------------------------------------------------------- vista 3D (OpenSCAD)
-SC = {'shell': '[0.62,0.68,0.78,0.30]', 'tpu': '[0.25,0.25,0.30,0.35]', 'fabric': '[0.66,0.52,0.38,0.35]', 'host': '[0.85,0.78,0.62,0.22]', 'metal': '[0.7,0.72,0.75,0.5]',
+SC = {'bat6': '"orange"', 'shell': '[0.62,0.68,0.78,0.30]', 'tpu': '[0.25,0.25,0.30,0.35]', 'fabric': '[0.66,0.52,0.38,0.35]', 'host': '[0.85,0.78,0.62,0.22]', 'metal': '[0.7,0.72,0.75,0.5]',
       'sm': '"royalblue"', 'ads': '"purple"', 'tp': '"crimson"', 'bat': '"orange"', 'sw': '"#222"', 'flt': '"seagreen"', 'conn': '"grey"'}
 
 
@@ -365,6 +380,8 @@ def scad(c):
     for sgn in (-1, 1):
         tip = (ex[1] if sgn > 0 else -ex[0]) + 8
         L.append(f'color("forestgreen") {{ translate([{sgn * 25.5},0,2]) rotate([0,{90 * sgn},0]) cylinder(r=1.2, h={tip - 25.5 - 4}); translate([{sgn * (tip - 4)},0,2]) rotate([0,{90 * sgn},0]) cylinder(r1=3, r2=0, h=5); }}')
+    slots = 'for (sg = [-1, 1]) { translate([sg * 25.5, 0, -60]) cylinder(r = 11, h = 120); translate([sg > 0 ? 25.5 : -125.5, -11, -60]) cube([100, 22, 120]); }'
+    S3 = [f'difference() {{ {x} {slots} }}' for x in S3]
     return '\n'.join(L + S3) + '\n'
 
 
@@ -386,7 +403,7 @@ def deck_three(z, ant='+y', y_ads=-22):   # SuperMini, TP4056, ADS1220 su un pia
 C = []
 C.append(dict(name='Capsula flottante', fam='A · scocca intera, cella flottante',
     shell=[box(-44, 44, -46, 48, -5.5, 18, 6)],
-    parts=[part('bat', -16, -12.5, 4), part('ads', -10, -44, -2), part('tp', 14, -44, -2, usb='+x'), part('sm', -42, 27, 0, usb='-x'), part('sw', -32, -44, -2)],
+    parts=[part('bat', -12.5, -16, 4, rot=True), part('ads', -10, -44, -2), part('tp', 14, -44, -2, usb='+x'), part('sm', -42, 27, 0, usb='-x'), part('sw', -32, -44, -2)],
     fix=[], float=[(-20, -20), (-20, 20), (20, -20), (20, 20)],
     gap='pattini 0,3 · colonnine nelle tacche ±0,1 · coperchio +0,6',
     idea='Erede Crimpdeq: la piastra appoggia su 4 pattini, colonnine nelle 4 tacche con 0,1 mm di gioco; batteria sulla faccia nuda, non premuta; occhielli fuori da fessure a U.',
@@ -405,14 +422,14 @@ C.append(dict(name='Carta piatta', fam='A · scocca intera, cella flottante',
     fav='piatta, da tasca.', excl='larghezza massima < 60 mm.'))
 C.append(dict(name='Ciottolo', fam='A · scocca intera, cella flottante',
     shell=[oval(50, 46, -6, 20, 0, 2)],
-    parts=[part('bat', -16, -12.5, 4.6), part('sm', -11, 27, 0, usb='+x'), part('tp', 14, -38, -2, usb='+x'), part('ads', -10, -42, -2)],
+    parts=[part('bat', -12.5, -16, 4.6, rot=True), part('sm', -11, 27, 0, usb='+x'), part('tp', 14, -38, -2, usb='+x'), part('ads', -10, -42, -2)],
     float=[(-20, -20), (-20, 20), (20, -20), (20, 20)], gap='flottante come la 01',
     idea='Guscio ovale senza spigoli, occhielli da due fessure assiali. In mano è morbido, nello zaino non si impiglia.',
     cell='flottante su pattini e colonnine.', elec='SuperMini nella bombatura +Y, ADS1220 nella bombatura −Y sopra l’uscita fili.', open='baionetta ¼ di giro o 2 viti.',
     print='cupola: supporti o stampa in due metà; ASA/PETG.', pro='cadute e zaino; bello in mano.', risk='fessure grandi: entra magnesite; baionetta da tarare.', fav='cadute, estetica.', excl='tempo di stampa ridotto.'))
 C.append(dict(name='Tubo con tappi', fam='A · scocca intera, cella flottante',
     shell=[tube(-46, 46, 26, 0, 4)],
-    parts=[part('bat', -16, -12.5, 4.6), part('sm', -11, -9, 15.2, usb='+x'), part('tp', 14, -8.6, 15, usb='+x'), part('ads', -10, -11, -13.5)],
+    parts=[part('bat', -12.5, -16, 4.6, rot=True), part('sm', -11, -9, 15.2, usb='+x'), part('tp', -14, -8.6, 19.8, usb='+x'), part('ads', -10, -11, -13.5)],
     float=[(-20, -20), (-20, 20), (20, -20), (20, 20)], notes=[('side', -43, 26, 'tappo'), ('side', 43, 26, 'tappo')],
     gap='guide interne, piastra libera',
     idea='Tubo Ø52 coassiale alla cella con tappi filettati; per corde e carrucole, scivola sugli spigoli.',
@@ -421,33 +438,27 @@ C.append(dict(name='Tubo con tappi', fam='A · scocca intera, cella flottante',
     fav='carrucola, blocco con corda.', excl='uso con moschettone diretto.'))
 C.append(dict(name='Monoscocca a tunnel', fam='A · scocca intera, cella flottante',
     shell=[poly(top=[(-47, -40), (47, -40), (47, 48), (-47, 48)], side=[(-47, -6), (47, -6), (47, 16), (30, 22), (-30, 22), (-47, 16)], sec=[(-40, -6), (48, -6), (48, 14), (30, 22), (-25, 22), (-40, 16)])],
-    parts=[part('bat', -16, -12.5, 4.6), part('sm', -11, 27, 4, usb='+x'), part('tp', 14, -38, -3, usb='+x'), part('ads', -10, -38, -3), part('sw', -38, 27, 0)],
+    parts=[part('bat', -12.5, -16, 4.6, rot=True), part('sm', -11, 27, 4, usb='+x'), part('tp', 14, -38, -3, usb='+x'), part('ads', -10, -38, -3), part('sw', -38, 27, 0)],
     float=[(-20, -20), (20, -20), (-20, 20), (20, 20)], notes=[('top', -38, -32, 'botola'), ('top', 0, 36, 'colmo')], gap='inserto con gioco, botola sotto',
     idea='Un corpo solo con due tunnel a U per i moschettoni; si monta da una botola sotto. Poche giunzioni per la magnesite.',
     cell='inserto scorrevole fissato a un’estremità, piastra flottante.', elec='SuperMini alta nel colmo +Y, ADS1220 basso a −Y.', open='botola imperdibile sotto.',
     print='serve F170 con supporti solubili (cavità chiusa).', pro='liscia, poche fessure.', risk='supporti da sciogliere; rimontaggio difficile.', fav='F170 disponibile, chiusura alla polvere.', excl='solo FDM senza supporti solubili.'))
 C.append(dict(name='Tonda a baionetta', fam='A · scocca intera, cella flottante',
     shell=[disc(47, -6, 18)],
-    parts=[part('bat', -16, -12.5, 4.6), part('sm', -11, 26, 0, usb='+x'), part('tp', 12, -40, -2, usb='+x'), part('ads', -10, -42, -2)],
+    parts=[part('bat', -12.5, -16, 4.6, rot=True), part('sm', -11, 26, 0, usb='+x'), part('tp', 12, -40, -2, usb='+x'), part('ads', -10, -42, -2)],
     float=[(-20, -20), (20, -20), (-20, 20), (20, 20)], gap='coperchio girevole, cella flottante',
     idea='Disco Ø92 con coperchio a quarto di giro; giunzione circolare chiusa, fessure per i due occhielli.',
     cell='flottante.', elec='SuperMini sul bordo +Y, ADS1220 e TP4056 sulla mezzaluna −Y.', open='¼ di giro con scatto.', print='alette precise: ideale F170.', pro='giunzione chiusa, gira senza viti.', risk='in che posizione chiude rispetto alle fessure; tolleranze.', fav='F170, aperture frequenti.', excl='FDM grossolana.'))
 # B
 C.append(dict(name='Mezza calotta v2', fam='B · pod fissato a un’estremità',
     shell=[box(-46, 28, -34, 48, -3, 19, 5)],
-    parts=[part('ads', -24, -30, 4.8), part('bat', -20, -8, 5.2), part('sm', 3, 27, 0, usb='+x'), part('tp', -2, -32, 4.8, usb='+x')],
+    parts=[part('ads', -24, -33, 4.8), part('bat', -12.5, -10, 5.2, rot=True), part('sm', 3, 27, 0, usb='+x'), part('tp', -2, -32, 4.8, usb='+x')],
     fix=[(-20, -20), (-20, 20)], float=[], gap='lato libero ≥ 1,0 mm, niente schiuma sulla metà libera',
     idea='Il kit BX migliorato: pod stretto solo sulle tacche a x = −20, guscio rigido sopra estensimetri e metà libera con almeno 1 mm d’aria.',
     cell='rondella/morsa solo alla coppia di tacche −X.', elec='ADS1220 sopra l’uscita fili, SuperMini nella fascia +Y con l’antenna a 16 mm dal bordo della piastra; TP4056 e SuperMini con la USB-C sulla stessa faccia +X.', open='4 M2 svasate, coperchio dall’alto.',
     print='flusso di lavoro esistente, controlli e pezzo di prova.', pro='riusa CAD, controlli e pezzo di prova; prova diretta dell’ipotesi dello zero.', risk='lo zero che si sposta va dimostrato risolto; la fascia +Y allarga il pod.',
     fav='riuso, velocità.', excl='—'))
-C.append(dict(name='Sella a scatto', fam='B · pod fissato a un’estremità',
-    shell=[box(-50, -6, -24, 24, -5, 19, 4)],
-    parts=[part('sm', -69, -9, 6, usb='+x'), part('ads', -40, -23, 5), part('bat', -38, -1, 5), part('tp', -40, -24, -4.6, usb='+x')],
-    fix=[(-20, -20), (-20, 20)], notes=[('top', -60, -16, 'antenna a sbalzo')], ext=(-70, 40, -24, 24, -5, 19), wire_note='fili dall’uscita (x = 0) fino alla sella: ~20 mm, oltre la regola',
-    idea='Una C che si aggancia sull’estremità −X con perni nelle tacche; elettronica sul dorso, antenna a sbalzo oltre l’occhiello.',
-    cell='scatto sulle tacche a x = −20; metà libera scoperta.', elec='batteria e ADS1220 sulla sella, SuperMini a sbalzo verso −X di lato all’occhiello.', open='senza attrezzi, si sgancia.',
-    print='PETG (il PLA cede), stampata di fianco.', pro='minuscola, senza viti.', risk='lo scatto si affatica; estensimetri scoperti; SuperMini vicina al moschettone.', fav='minimo ingombro, senza attrezzi.', excl='cadute frequenti.'))
+C.append(dict(name='Sella a scatto', removed='tolta: la sella sta sull’occhiello −X e copre il foro del moschettone; nei due rebbi ai lati del foro (13 mm) le schede non entrano'))
 C.append(dict(name='Sidecar', fam='B · pod fissato a un’estremità',
     shell=[box(-44, 48, -68, -22, -2, 14, 5), box(-28, -12, -24, 24, -3, 8, 2)],
     parts=[part('ads', -10, -45, 0), part('tp', 16, -40, 0, usb='+x'), part('bat', 14, -66, 0), part('sm', -42, -65, 0, usb='-x'), part('sw', -38, -40, 0)],
@@ -456,21 +467,13 @@ C.append(dict(name='Sidecar', fam='B · pod fissato a un’estremità',
     cell='manicotto su una coppia di tacche.', elec='tutta l’elettronica fuori dalla piastra; ADS1220 proprio davanti all’uscita dei fili, SuperMini nell’angolo lontano con l’antenna a ~40 mm dal metallo.', open='2 viti.',
     print='piatta, ottima su F170.', pro='radio migliore in un pezzo solo; sottile.', risk='asimmetrica; leva sul manicotto.', fav='sottile e radio pulita.', excl='larghezza massima < 90.'))
 C.append(dict(name='Pinna', fam='B · pod fissato a un’estremità',
-    shell=[box(-46, -2, -32, 24, -3, 16, 4), poly(side=[(-40, 16), (-14, 16), (-20, 46), (-36, 46)], sec=[(-6, 16), (6, 16), (4, 46), (-4, 46)], top=[(-40, -6), (-14, -6), (-14, 6), (-40, 6)])],
-    parts=[part('ads', -24, -30, 4.8), part('bat', -45, -1, 4.8), part('sm', -30, -2.2, 18, usb='-x')],
+    shell=[box(-26, 16, -35, 24, -3, 17, 4), poly(side=[(-14, 17), (12, 17), (6, 47), (-8, 47)], sec=[(-6, 17), (6, 17), (4, 47), (-4, 47)], top=[(-14, -6), (12, -6), (12, 6), (-14, 6)])],
+    parts=[part('ads', -10, -33, 4.8), part('bat', -12.5, -10.9, 4.8, rot=True), part('tp', -14, -33, 8.2, usb='+x'), part('sm', -12, -2.2, 20, usb='+x')],
     fix=[(-20, -20), (-20, 20)], ant_note=(26, 'SuperMini in piedi nella pinna: antenna ~26 mm sopra la piastra (schematizzata orizzontale)'),
-    idea='Pod sull’estremità −X con una pinna verticale da ~30 mm che porta la SuperMini in alto, lontana dal metallo.',
+    idea='Pod al centro, fissato alle tacche −X, con una pinna verticale da ~30 mm che porta la SuperMini in alto, lontana dal metallo; gli occhielli restano liberi.',
     cell='morsa a x = −20.', elec='ADS1220 e batteria nel pod basso; SuperMini in piedi nella pinna.', open='2 viti + pinna a incastro.', print='pinna stampata in verticale.',
     pro='grande margine radio, LED ben visibile.', risk='si impiglia; sbilanciata.', fav='problemi radio che non spariscono.', excl='zaino, cadute.'))
-C.append(dict(name='Pod gemelli', fam='B · pod fissato a un’estremità',
-    extra=[('line', 'top', [(-16, 6), (-8, 14), (0, 18), (8, 14), (16, 6)], (235, 120, 20), 4)],
-    shell=[box(-46, -14, -24, 24, -3, 17, 4), box(14, 48, -32, 46, -3, 13, 4)],
-    parts=[part('bat', -42, -12.5, 5), part('ads', 15, -30, 4.8), part('sm', 22, 27, 0, usb='+x'), part('flt', 35.2, -20, 4.8)],
-    fix=[(-20, -20), (-20, 20), (20, -20), (20, 20)], notes=[('top', 0, 27, 'solo un’ansa di fili tra i pod')],
-    load=(0, 'due pod, ognuno sulla propria coppia di tacche: nessuna plastica tra i due, solo fili con ansa'),
-    idea='Batteria su un’estremità, elettronica sull’altra; tra i due solo un’ansa di fili morbida sopra gli estensimetri.',
-    cell='ogni pod stringe la propria coppia di tacche.', elec='SuperMini nel pod +X, in una fascia +Y con l’antenna a 16 mm dal metallo; ADS1220 nel pod +X a ~15 mm dall’uscita.', open='2 viti ciascuno.', print='due pezzi piccoli.',
-    pro='bilanciata, pod piccoli.', risk='ansa di fili esposta; il TP4056 non ci sta (andrebbe nel pod batteria).', fav='aspetto sottile e bilanciato.', excl='magnesite e urti sull’ansa.'))
+C.append(dict(name='Pod gemelli', removed='tolta: i due pod stanno sugli occhielli e li coprono; ai lati dei fori non c’è posto per batteria e schede'))
 C.append(dict(name='Sci', fam='B · pod fissato a un’estremità',
     shell=[box(-44, 44, -42, -18, -3, 14, 4), box(-44, 44, 18, 48, -3, 14, 4), box(-30, -10, -18, 18, 4.5, 8, 1)],
     parts=[part('ads', -10, -42, 0), part('tp', 14, -40, 0, usb='+x'), part('bat', -42, 22, 0), part('sm', 18, 28, 0, usb='+x'), part('sw', -34, -40, 0)],
@@ -480,7 +483,7 @@ C.append(dict(name='Sci', fam='B · pod fissato a un’estremità',
     print='base e coperchio piatti.', pro='bassa, semplice, occhielli liberi.', risk='la vita stretta flette; fili che attraversano la vita.', fav='altezza minima, cordino.', excl='larghezza massima < 85.'))
 C.append(dict(name='Chiglia', fam='B · pod fissato a un’estremità',
     shell=[poly(top=[(-46, -24), (46, -24), (46, 48), (-46, 48)], side=[(-46, 18), (46, 18), (46, 0), (30, -12), (-30, -12), (-46, 0)], sec=[(-24, 18), (48, 18), (48, 4), (20, -12), (0, -12), (-24, 0)])],
-    parts=[part('bat', -16, -12.5, 4.6), part('ads', -10, -23, -10), part('tp', 14, -12, -10, usb='+x'), part('sm', 6, 27, 4, usb='+x')],
+    parts=[part('bat', -12.5, -16, 4.6, rot=True), part('ads', -10, -23, -10), part('tp', -14, 2, -10, usb='+x'), part('sm', 6, 27, 4, usb='+x')],
     fix=[(-20, -20), (-20, 20)], notes=[('side', 0, -9, 'chiglia sacrificabile')],
     idea='Sezione a barca: tetto sottile e una chiglia a V sotto che protegge il fondo e fa da pattino.',
     cell='scarpa fissa a un’estremità; la chiglia non tocca la metà libera.', elec='ADS1220 sotto il bordo −Y, TP4056 nella chiglia, SuperMini su un braccio +Y.', open='slitta sotto con vite imperdibile.',
@@ -490,7 +493,7 @@ C.append(dict(name='Gabbia anti-urto', fam='C · protezione e accesso',
     shell=[poly(top=[[(-50, -44), (50, -44), (50, -38), (-50, -38)], [(-50, 38), (50, 38), (50, 44), (-50, 44)], [(-50, -44), (-44, -44), (-44, 44), (-50, 44)], [(44, -44), (50, -44), (50, 44), (44, 44)]],
                side=[[(-50, -5), (50, -5), (50, -1), (-50, -1)], [(-50, 22), (50, 22), (50, 26), (-50, 26)], [(-50, -5), (-46, -5), (-46, 26), (-50, 26)], [(46, -5), (50, -5), (50, 26), (46, 26)]],
                sec=[[(-44, -5), (44, -5), (44, -1), (-44, -1)], [(-44, 22), (44, 22), (44, 26), (-44, 26)], [(-44, -5), (-40, -5), (-40, 26), (-44, 26)], [(40, -5), (44, -5), (44, 26), (40, 26)]]), box(-30, 10, -36, 30, -3, 20, 3)],
-    parts=[part('ads', -28, -35, 4.8), part('bat', -24, -4, 5), part('tp', 10.5, -38, -3, usb='+x'), part('sm', -22, 20, 15.5, usb='-x')],
+    parts=[part('ads', -28, -35, 4.8), part('bat', -12.5, -12, 5, rot=True), part('tp', 10.5, -38, -3, usb='+x'), part('sm', -22, 20, 15.5, usb='-x')],
     fix=[(-20, -20), (-20, 20)], notes=[('top', 30, 41, 'costole da 4 mm sostituibili')],
     idea='Binari aperti attorno a tutto il dinamometro con costole da 4 mm che si rompono al posto della scocca; al centro un “mattone” elettronico estraibile.',
     cell='culla fissata a un’estremità; la gabbia gira attorno all’occhiello libero senza toccarlo.', elec='mattone centrale: ADS1220 al lato −Y, SuperMini sul bordo +Y.', open='mattone a perno.', print='binari piatti PETG/ASA, costole a parte.',
@@ -498,7 +501,7 @@ C.append(dict(name='Gabbia anti-urto', fam='C · protezione e accesso',
 C.append(dict(name='Lunchbox incernierata', fam='C · protezione e accesso',
     extra=[('rect', 'top', -47, 46.5, 47, 49.5), ('rect', 'sec', 45.5, 18, 50, 21), ('line', 'sec', [(48, 20), (48, 60), (44, 60), (44, 20)], (60, 70, 85), 2, 'dash')],
     shell=[box(-47, 47, -42, 48, -5, 20, 5)],
-    parts=[part('bat', -16, -12.5, 4.6), part('ads', -10, -41, -3), part('tp', 14, -41, -3, usb='+x'), part('sm', 12, 27, 0, usb='+x'), part('sw', -38, -36, -3)],
+    parts=[part('bat', -12.5, -16, 4.6, rot=True), part('ads', -10, -41, -3), part('tp', 14, -41, -3, usb='+x'), part('sm', 12, 27, 0, usb='+x'), part('sw', -38, -36, -3)],
     fix=[(-20, -20), (-20, 20)], notes=[('top', -24, 44, 'cerniera'), ('top', -24, -39, 'gancio')],
     idea='Coperchio a scatola da pranzo che si apre a 90° con cerniera e gancio: si guarda dentro senza staccare niente.',
     cell='sede fissa a un’estremità; il gancio è del coperchio, non stringe la piastra.', elec='base fissa con tutte le schede, SuperMini nell’angolo +Y.', open='cerniera con perno + 1 gancio.', print='ASA; cerniera stampata a parte con perno in plastica.',
@@ -506,7 +509,7 @@ C.append(dict(name='Lunchbox incernierata', fam='C · protezione e accesso',
 C.append(dict(name='Torta a strati', fam='C · protezione e accesso',
     extra=[('line', 'side', [(-46, z), (46, z)], (90, 96, 106), 1) for z in range(-2, 20, 3)] + [('line', 'sec', [(-44, z), (48, z)], (90, 96, 106), 1) for z in range(-2, 20, 3)] + [('ell', 'top', x, y, 2) for x in (-42, 42) for y in (-40, 44)],
     shell=[box(-46, 46, -44, 48, -5, 20, 1)],
-    parts=[part('bat', -16, -12.5, 4.6), part('ads', -10, -42, -2), part('tp', 14, -39, -2, usb='+x'), part('sm', 12, 27, 0, usb='+x')],
+    parts=[part('bat', -12.5, -16, 4.6, rot=True), part('ads', -10, -42, -2), part('tp', 14, -39, -2, usb='+x'), part('sm', 12, 27, 0, usb='+x')],
     fix=[(-38, -36), (-38, 36), (38, -36), (38, 36)], notes=[('side', 0, 20, 'lastre da 3 mm impilate'), ('top', 0, 37, 'bulloni fuori dalla zona antenna')],
     load=(0, 'bulloni passanti solo all’estremità −X sulla cella; le lastre attorno non toccano la metà libera'),
     idea='Lastre piatte da 2–3 mm con le tasche tagliate strato per strato, impilate e strette da bulloni passanti.',
@@ -514,14 +517,14 @@ C.append(dict(name='Torta a strati', fam='C · protezione e accesso',
     pro='modifiche velocissime.', risk='molte giunzioni per la polvere.', fav='taglio laser disponibile, iterare in fretta.', excl='ergonomia morbida.'))
 C.append(dict(name='Paraurti TPU', fam='C · protezione e accesso',
     shell=[box(-52, 52, -50, 52, -9, 22, 9, 'tpu'), box(-44, 44, -46, 48, -5.5, 18, 6)],
-    parts=[part('bat', -16, -12.5, 4), part('ads', -10, -44, -2), part('tp', 14, -44, -2, usb='+x'), part('sm', -42, 27, 0, usb='-x')],
+    parts=[part('bat', -12.5, -16, 4, rot=True), part('ads', -10, -44, -2), part('tp', 14, -44, -2, usb='+x'), part('sm', -42, 27, 0, usb='-x')],
     float=[(-20, -20), (-20, 20), (20, -20), (20, 20)],
     idea='Telaio rigido (la 01 o la 07) con angoli e testate in TPU agganciati solo alla scocca; imbottisce anche i bordi delle fessure.',
     cell='come la base.', elec='come la base.', open='come la base; i paraurti si sfilano.', print='due materiali: PETG/ASA + TPU 95A.',
     pro='cadute e colpi del moschettone.', risk='più pezzi, +4 mm per lato.', fav='cadute, moschettone che sbatte.', excl='ingombro minimo.'))
 C.append(dict(name='Stivale in TPU', fam='C · protezione e accesso',
     shell=[box(-48, 30, -38, 52, -7, 22, 10, 'tpu'), box(-44, 26, -34, 48, -3, 19, 5)],
-    parts=[part('ads', -24, -30, 4.8), part('bat', -20, -8, 5.2), part('sm', 2, 27, 0, usb='+x'), part('tp', -2, -32, 4.8, usb='+x')],
+    parts=[part('ads', -24, -33, 4.8), part('bat', -12.5, -10, 5.2, rot=True), part('sm', 2, 27, 0, usb='+x'), part('tp', -2, -32, 4.8, usb='+x')],
     fix=[(-20, -20), (-20, 20)], load=(0, 'la pelle non deve stringere né unire le due metà: si ferma prima dell’occhiello +X'),
     idea='Pelle elastica in TPU sopra un pod rigido; presa morbida, silenziosa nello zaino, si lava.',
     cell='culla rigida interna a un’estremità.', elec='come la 07, sotto la pelle; antenna sotto TPU sottile, mai sotto parti metalliche.', open='si sfila la pelle, poi una vite.', print='TPU lento da stampare + PETG.',
@@ -537,14 +540,14 @@ C.append(dict(name='Cassaforte asciutta', fam='C · protezione e accesso',
 C.append(dict(name='Coperchio magnetico', fam='C · protezione e accesso',
     extra=[('ell', 'top', x, y, 3, ((90, 90, 100, 255), (20, 20, 25))) for x in (-40, 40) for y in (-42, 44)],
     shell=[box(-44, 44, -46, 48, -5.5, 18, 6)],
-    parts=[part('bat', -16, -12.5, 4), part('ads', -10, -44, -2), part('tp', 14, -44, -2, usb='+x'), part('sm', -42, 27, 0, usb='-x')],
+    parts=[part('bat', -12.5, -16, 4, rot=True), part('ads', -10, -44, -2), part('tp', 14, -44, -2, usb='+x'), part('sm', -42, 27, 0, usb='-x')],
     float=[(-20, -20), (-20, 20), (20, -20), (20, 20)], fix=[(-40, -42), (40, -42), (-40, 44), (40, 44)], notes=[('top', 0, -36, 'magneti Ø6 × 2 negli angoli')],
     idea='Come la 01, ma il coperchio è tenuto da 4 magneti Ø6 × 2 negli angoli: si apre all’istante.',
     cell='flottante.', elec='come la 01; magneti a ≥ 15 mm dall’antenna.', open='si stacca tirando.', print='pausa di stampa per inserire i magneti.', pro='accesso alla batteria immediato.', risk='trucioli di ferro; coperchio perso in una caduta.', fav='aperture frequenti.', excl='cadute.'))
 C.append(dict(name='Conchiglia con O-ring', fam='C · protezione e accesso',
     extra=[('rect', 'top', x - 1.6, -47, x + 1.6, 49, ((40, 40, 45, 230), (0, 0, 0))) for x in (-33, 33)] + [('rect', 'side', x - 1.6, -7, x + 1.6, 19.5, ((40, 40, 45, 230), (0, 0, 0))) for x in (-33, 33)],
     shell=[box(-44, 44, -46, 48, -5.5, 18, 8)],
-    parts=[part('bat', -16, -12.5, 4), part('ads', -10, -44, -2), part('tp', 14, -44, -2, usb='+x'), part('sm', -42, 27, 0, usb='-x')],
+    parts=[part('bat', -12.5, -16, 4, rot=True), part('ads', -10, -44, -2), part('tp', 14, -44, -2, usb='+x'), part('sm', -42, 27, 0, usb='-x')],
     float=[(-20, -20), (-20, 20), (20, -20), (20, 20)], notes=[('top', -33, -8, 'O-ring'), ('top', 33, -8, 'O-ring')],
     load=(0, 'battute rigide fermano i gusci prima della piastra: l’O-ring non deve precaricare la cella'),
     idea='Due metà tenute da 2 O-ring in silicone nelle gole; si apre sfilando gli anelli, senza attrezzi.',
@@ -552,8 +555,8 @@ C.append(dict(name='Conchiglia con O-ring', fam='C · protezione e accesso',
 # D
 C.append(dict(name='Pod a cavo', fam='D · elettronica modulare o staccata',
     extra=[('line', 'top', [(-12, 22), (-12, 26), (-6, 28), (-14, 30), (-8, 32), (-12, 34)], (40, 40, 50), 4)],
-    shell=[box(-44, 2, -32, 22, -4, 12, 4), box(-30, 40, 34, 60, -2, 20, 5)],
-    parts=[part('ads', -20, -30, 4.6), part('flt', -38, -24, 4.6), part('bat', -28, 35, 0), part('sm', 8, 36, 6, usb='+x'), part('tp', -26, 42, 10.5, usb='-x')],
+    shell=[box(-44, 2, -35, 22, -4, 12, 4), box(-30, 40, 34, 60, -2, 20, 5)],
+    parts=[part('ads', -20, -33, 4.6), part('flt', -38, -24, 4.6), part('bat', -28, 35, 0), part('sm', 8, 36, 6, usb='+x'), part('tp', -26, 42, 10.5, usb='-x')],
     fix=[(-20, -20), (-20, 20)], notes=[('top', -10, 28, '≈ cavo digitale 15–30 cm (accorciato)')],
     ant_note=(40, 'pod lontano 15–30 cm: antenna lontana da cella e fili analogici'),
     idea='Sulla cella solo un guscio sugli estensimetri con l’ADS1220; un cavo digitale porta SPI e alimentazione a un pod in tasca o appeso.',
@@ -561,9 +564,9 @@ C.append(dict(name='Pod a cavo', fam='D · elettronica modulare o staccata',
     pro='radio migliore; banco di diagnosi per zero e picchi.', risk='cavo che si impiglia; SPI su cavo lungo (rallentare il clock).', fav='diagnosi, banco.', excl='pezzo unico.'))
 C.append(dict(name='Cartuccia', fam='D · elettronica modulare o staccata',
     extra=[('rect', 'top', -24, 21, -14, 24, ((40, 40, 45, 255), (0, 0, 0))), ('line', 'top', [(46, 58), (60, 58)], (40, 40, 50), 4)],
-    shell=[box(-44, 0, -32, 22, -3, 12, 4), box(-44, 44, 22, 64, -2, 20, 5)],
-    parts=[part('ads', -22, -30, 4.8), part('bat', -30, 36, 0), part('tp', 14, 24, 0, usb='+x'), part('sm', 18, 44, 0, usb='+x'), part('flt', -38, -24, 4.8)],
-    fix=[(-20, -20), (-20, 20)], notes=[('top', -20, 30, 'connettore 6 poli'), ('top', 30, 61, 'cassetto estraibile →')],
+    shell=[box(-44, 0, -35, 22, -3, 12, 4), box(-44, 44, 22, 64, -2, 20, 5)],
+    parts=[part('ads', -22, -33, 4.8), part('bat', -30, 36, 0), part('tp', 14, 24, 0, usb='+x'), part('sm', 18, 44, 0, usb='+x'), part('flt', -38, -24, 4.8)],
+    fix=[(-20, -20), (-20, 20)], notes=[('top', -20, 30, 'connettore 7 poli'), ('top', 30, 61, 'cassetto estraibile →')],
     idea='Cassetto estraibile con SuperMini, TP4056 e batteria; sulla cella resta un supporto con l’ADS1220 e un connettore.',
     cell='supporto su una coppia di tacche.', elec='ADS1220 fisso all’uscita fili; antenna sul bordo esterno del cassetto.', open='cassetto a scatto (c’è già la slitta nel repo).', print='slitta a coda di rondine: pezzo di prova.',
     pro='la stessa cartuccia su WH-C100 e WH-C06; si ripara.', risk='rumore e gioco del connettore.', fav='due celle, manutenzione.', excl='meno pezzi possibile.'))
@@ -578,7 +581,7 @@ C.append(dict(name='Mattone batteria', fam='D · elettronica modulare o staccata
 C.append(dict(name='Duplex', fam='D · elettronica modulare o staccata',
     extra=[('line', 'side', [(-30, -16), (30, -16)], (200, 40, 40), 4), ('line', 'sec', [(-16, -16), (16, -16)], (200, 40, 40), 4)],
     shell=[box(-44, 44, -34, 48, -16, 14, 5)],
-    parts=[part('bat', -16, -12.5, -14), part('ads', -24, -30, 5.2), part('tp', -2, -32, 5.2, usb='+x'), part('sm', 18, 27, 0, usb='+x')],
+    parts=[part('bat', -12.5, -16, -14, rot=True), part('ads', -24, -33, 5.2), part('tp', -2, -32, 5.2, usb='+x'), part('sm', 18, 27, 0, usb='+x')],
     fix=[(-20, -20), (-20, 20)], notes=[('side', 0, -10, 'vano batteria con sportello sotto')],
     load=(0, 'batteria sotto la piastra: il suo vano non deve toccare la copertura degli estensimetri'),
     idea='Due vani sovrapposti: sopra la piastra e la radio, sotto la batteria con il suo sportello. Si cambia la batteria senza toccare la cella.',
@@ -586,7 +589,7 @@ C.append(dict(name='Duplex', fam='D · elettronica modulare o staccata',
 # E
 C.append(dict(name='Blocco da trazione', fam='E · integrata nell’uso',
     shell=[box(-60, 60, -42, 52, -24, 26, 6, 'host'), box(-44, 30, -34, 48, -4, 20, 4)],
-    parts=[part('ads', -24, -30, 4.8), part('bat', -20, -8, 5), part('sm', 5, 27, 0, usb='+x'), part('tp', -2, -32, 4.8, usb='+x')],
+    parts=[part('ads', -24, -33, 4.8), part('bat', -12.5, -10, 5, rot=True), part('sm', 5, 27, 0, usb='+x'), part('tp', -2, -32, 4.8, usb='+x')],
     fix=[(-20, -20), (-20, 20)], notes=[('top', 45, -36, 'presa 20 mm'), ('side', 50, -18, 'bullone in acciaio → occhiello')],
     load=(0, 'la forza deve andare dall’occhiello a un bullone o fettuccia d’acciaio, mai attraverso la plastica'),
     idea='La scocca è anche un blocco da trazione con presa da 20 mm o a pinza; il pod sta in una nicchia.',
@@ -594,8 +597,8 @@ C.append(dict(name='Blocco da trazione', fam='E · integrata nell’uso',
     pro='un solo attrezzo per i no-hang.', risk='plastica vicino alla catena di carico: sicurezza.', fav='allenamento con blocco.', excl='carico di persone (mai).'))
 C.append(dict(name='Stazione a muro', fam='E · integrata nell’uso',
     extra=[('line', 'top', [(-20, 22), (-20, 30)], (40, 40, 50), 4), ('rect', 'top', -24, 26, -16, 30, ((40, 40, 45, 255), (0, 0, 0)))],
-    shell=[box(-70, 70, 30, 60, -10, 30, 6, 'host'), box(-44, 2, -32, 22, -4, 12, 4)],
-    parts=[part('ads', -20, -30, 4.6), part('sm', -30, 40, 5, usb='+x'), part('bat', 0, 33, 0), part('tp', 36, 38, 0, usb='+x')],
+    shell=[box(-70, 70, 30, 60, -10, 30, 6, 'host'), box(-44, 2, -35, 22, -4, 12, 4)],
+    parts=[part('ads', -20, -33, 4.6), part('sm', -30, 40, 5, usb='+x'), part('bat', 0, 33, 0), part('tp', 36, 38, 0, usb='+x')],
     fix=[(-20, -20), (-20, 20)], notes=[('top', 0, 56, 'scatola a muro o sotto la trave'), ('top', -20, 27, 'connettore JST 4 poli')],
     ant_note=(30, 'antenna nella scatola a muro, lontana dalla cella'),
     idea='Scatola dell’elettronica fissa al muro o alla trave; la cella con il suo ADS1220 si collega con un connettore.',
@@ -603,7 +606,7 @@ C.append(dict(name='Stazione a muro', fam='E · integrata nell’uso',
     pro='casa: cambio cella al volo, ricarica fissa.', risk='non si porta in giro; rumore del connettore.', fav='postazione fissa a casa.', excl='portatile.'))
 C.append(dict(name='Fodero in tessuto', fam='E · integrata nell’uso',
     shell=[box(-48, 40, -44, 50, -6, 26, 10, 'fabric'), box(-44, 26, -34, 22, -3, 12, 3)],
-    parts=[part('ads', -24, -30, 4.8), part('bat', -16, 23, 0), part('sm', -10, 25, 12, usb='+x'), part('tp', -44, 24, 0, usb='-x')],
+    parts=[part('ads', -24, -33, 4.8), part('bat', -16, 23, 0), part('sm', -10, 25, 12, usb='+x'), part('tp', -44, 24, 0, usb='-x')],
     fix=[(-20, -20), (-20, 20)], load=(0, 'il fodero è cucito solo alla visiera; nessuna cinghia tra gli occhielli'),
     idea='Fodero imbottito con una visiera rigida sugli estensimetri e una tasca per la batteria; si stacca dallo zaino al volo.',
     cell='visiera rigida su un’estremità.', elec='ADS1220 nella visiera; SuperMini sul rinforzo esterno.', open='velcro.', print='visiera PETG + tessuto cucito.', pro='silenzioso, morbido.', risk='trattiene magnesite, la tasca cede.', fav='zaino, comfort.', excl='lavabile o rigido.'))
@@ -624,27 +627,82 @@ C.append(dict(name='Scatola elettrica da negozio', fam='F · riuso e fabbricazio
     cell='adattatore su una coppia di tacche.', elec='scatola sul lato −Y, dove escono i fili: ADS1220 subito all’ingresso, antenna nell’angolo esterno.', open='coperchio a viti di serie.', print='solo l’adattatore.',
     pro='pochi pezzi stampati, ricambi a pochi euro.', risk='grossa; misure della scatola da trovare.', fav='niente stampa lunga, attrezzi semplici.', excl='aspetto integrato, poca larghezza.'))
 
-assert len(C) == 30, len(C)
+# G · i disegni dell'utente (case/*.scad), portati sulla WH-C100 così come sono: dove non rispettano le regole lo dicono i bollini
+C.append(dict(name='Il tuo kit BX + KCD11, adattato', fam='G · i tuoi disegni sulla WH-C100',
+    shell=[poly(top=[(-37, -34), (43, -34), (43, 34), (-37, 34)], side=[(-37, -3), (43, -3), (43, 19.7), (16, 19.7), (4, 25.2), (-37, 25.2)], sec=[(-34, -3), (34, -3), (34, 25.2), (-34, 25.2)])],
+    parts=[part('bat', -12.5, -16, 6, rot=True), part('ads', -34, -33, 6), part('sw', -34, 12, 4), part('sm', 19.5, 11.5, 6, usb='+x'), part('tp', 14, -28.8, 6, usb='+x')],
+    fix=[(-20, -20), (-20, 20)], notes=[('side', -16, 22, 'gobba: batteria + KCD11'), ('side', 30, 16, 'coda: due USB-C')],
+    gap='dal kit BX: piano 0,5 sopra la cella; qui ≥ 1 mm sulla metà libera',
+    idea='Il kit che hai stampato (case/open-crimp-bx-kcd11.scad): forma a onda, alta sopra batteria e KCD11, coda bassa con le due USB-C; fissato solo alle tacche −X. Sulla piastra corta della WH-C100 la scatola copre entrambi gli occhielli: servono le fessure a U, e le due schede della coda vanno spostate fuori dalla fessura (|y| > 11).',
+    cell='perni nelle tacche a x = −20 + rondelle, come nel kit BX; metà libera con ≥ 1 mm d’aria.', elec='come nel kit: SuperMini e TP4056 affiancate nella coda, ADS1220 al lato −X; ma qui l’ADS1220 va sul lato −Y per stare vicino all’uscita dei fili.',
+    open='4 M2×14 svasate da sotto, come ora.', print='stesso flusso del kit: base, piano, coperchio, prova.', pro='CAD, controlli e pezzo di prova già pronti; lo conosci.',
+    risk='l’antenna della SuperMini resta sopra il bordo della piastra (lo stesso difetto di oggi); copre entrambi gli occhielli.', fav='riuso immediato.', excl='radio pulita senza filtro.'))
+C.append(dict(name='Il tuo slitta + filtro, adattato', fam='G · i tuoi disegni sulla WH-C100',
+    shell=[poly(top=[(-37, -36), (43, -36), (43, 34), (-37, 34)], side=[(-37, -3), (43, -3), (43, 19.7), (16, 19.7), (4, 24), (-37, 24)], sec=[(-36, -3), (34, -3), (34, 24), (-36, 24)])],
+    parts=[part('bat', -12.5, -16, 6, rot=True), part('flt', -34, -35, 6), part('ads', -34, -35, 11), part('sm', 19.5, 11.5, 6, usb='+x'), part('tp', 14, -28.8, 6, usb='+x'), part('sw', -34, 21, 6)],
+    fix=[(-20, -20), (-20, 20)], notes=[('top', -27, 30, 'levetta a slitta nella nicchia +Y'), ('side', -26, 9, 'filtro sotto l’ADS1220')],
+    idea='La versione a slitta con il posto per il filtro (case/open-crimp-slitta.scad e open-crimp-wh-c06.scad): levetta SS12D00 incassata nel fianco, filtro su millefori sotto l’ADS1220 rialzato.',
+    cell='come il kit BX: perni e rondelle alle tacche −X.', elec='ADS1220 rialzato sopra il filtro, sul lato −Y vicino all’uscita fili; coda con le due USB-C.', open='4 M2 svasate.', print='come il kit; la torretta della slitta è già provata nel CAD.',
+    pro='interruttore che non si accende nello zaino; filtro già previsto.', risk='antenna sopra il bordo della piastra, come nel kit; copre gli occhielli (fessure a U).', fav='zaino, prova del filtro.', excl='radio pulita senza filtro.'))
+C.append(dict(name='Il tuo sottile, adattato', fam='G · i tuoi disegni sulla WH-C100',
+    shell=[poly(top=[(-37, -34), (43, -34), (43, 36), (-37, 36)], side=[(-37, -3), (43, -3), (43, 15.7), (-37, 15.7)], sec=[(-34, -3), (36, -3), (36, 15.7), (-34, 15.7)])],
+    parts=[part('bat6', -12.5, -17.5, 5.5, rot=True), part('ads', -34, -33, 5.5), part('sm', 19.5, 13, 5.5, usb='+x'), part('tp', 14, -28.8, 5.5, usb='+x'), part('sw', -34, 23, 3)],
+    fix=[(-20, -20), (-20, 20)],
+    idea='La versione sottile (case/open-crimp-sottile.scad): LiPo piatta 602535 (6 × 25 × 35, 500 mAh) al posto della 102530, scatola quasi piatta, interruttore a slitta.',
+    cell='perni e rondelle alle tacche −X.', elec='come la slitta, ma senza posto per il filtro; LiPo piatta sulla piastra.', open='4 M2 svasate.', print='come il kit.',
+    pro='la più bassa dei tuoi: ~16 mm.', risk='500 mAh invece di 700; antenna sopra il bordo; niente filtro.', fav='altezza minima.', excl='autonomia lunga, filtro necessario.'))
+C.append(dict(name='I tuoi studi di forma: fascia centrale', fam='G · i tuoi disegni sulla WH-C100',
+    shell=[box(-24, 16, -46, 44, -6, 24, 8)],
+    parts=[part('bat', -12.5, -10, 5, rot=True), part('ads', -23, -33, 5), part('tp', -2, -44, 5, rot=True, usb='-y'), part('sm', -9, 20, 15.5, rot=True, usb='+y')],
+    fix=[(-20, -20), (-20, 20)], notes=[('top', -4, 40, 'profilo A/B/C dei tuoi studi')],
+    idea='Dai tuoi studi (case/mockups.scad, capsula-fume.scad): una fascia stretta (~32–40 mm) che abbraccia la piastra tra i due occhielli, con le prese sui lati lunghi; tre profili: arrotondato (A), ottagonale con scanalature (B), pillola (C). Qui allungata fino alle tacche −X per avere un punto fisso.',
+    cell='fissata alle tacche −X; la fascia passa attorno al centro della piastra con ≥ 1 mm d’aria (mai appoggiata sugli estensimetri).', elec='batteria al centro, ADS1220 e TP4056 sul lato −Y, SuperMini in alto verso +Y.', open='due metà a viti o a scatto.', print='superfici curve: supporti o stampa in due metà.',
+    pro='gli occhielli sono completamente liberi; la più corta (40 mm); bella in mano.', risk='alta e larga (90 mm); l’antenna resta sopra il bordo della piastra; la fascia attorno agli estensimetri non deve toccarli.', fav='occhielli liberi, estetica.', excl='larghezza < 80.'))
+
+assert len(C) == 34, len(C)
 
 
 def index(rows):
     fl = lambda v, good: '–' if v is None else (f'<b class="ok">{v:.0f}</b>' if good(v) else f'<b class="wa">{v:.0f}</b>')
-    tr = ''.join(f'<tr><td><a href="{r["n"]:02d}.png"><img src="{r["n"]:02d}.png" alt="Scheda {r["n"]:02d} {r["name"]}"></a></td><td><a href="3d/{r["n"]:02d}.png"><img class="d" src="3d/{r["n"]:02d}.png" alt="3D {r["n"]:02d} {r["name"]}"></a></td><td><b>{r["n"]:02d} · {r["name"]}</b><br><span>{r["fam"]}</span><p>{r["idea"]}</p></td>'
-                 f'<td>{r["size"]}</td><td>{fl(r["ant"], lambda v: v >= 15)}</td><td>{fl(r["ads"], lambda v: v <= 15)}</td><td>{"✓" if r["load"] == 1 else "⚠"}</td></tr>' for r in rows)
+    tr = ''.join((f'<tr><td colspan="2"></td><td><b>{r["n"]:02d} · {r["name"]}</b><p>{r["removed"]}</p></td><td colspan="4"></td></tr>' if r.get('removed') else f'<tr><td><a href="{r["n"]:02d}.png"><img src="{r["n"]:02d}.png" alt="Scheda {r["n"]:02d} {r["name"]}"></a></td><td><a href="3d/{r["n"]:02d}.png"><img class="d" src="3d/{r["n"]:02d}.png" alt="3D {r["n"]:02d} {r["name"]}"></a></td><td><b>{r["n"]:02d} · {r["name"]}</b><br><span>{r["fam"]}</span><p>{r["idea"]}</p></td>'
+                 f'<td>{r["size"]}</td><td>{fl(r["ant"], lambda v: v >= 15)}</td><td>{fl(r["ads"], lambda v: v <= 15)}</td><td>{"✓" if r["load"] == 1 else "⚠"}</td></tr>') for r in rows)
     html = f'''<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open-Crimp · 30 concetti di scocca WH-C100</title>
 <style>body{{font:15px/1.4 system-ui,sans-serif;margin:0;background:#f5f5f3;color:#1d232b}} .w{{max-width:1300px;margin:auto;padding:20px}}
 table{{border-collapse:collapse;width:100%}} td,th{{border-bottom:1px solid #d9dbe0;padding:8px;vertical-align:top;text-align:left}} img{{width:380px;border:1px solid #ccc}} img.d{{width:230px;border:0}}
 span{{color:#6b7380;font-size:13px}} p{{margin:6px 0 0;max-width:60ch}} .ok{{color:#14864a}} .wa{{color:#b57600}}</style>
-<div class="w"><h1>30 concetti di scocca · cella WH-C100 (presunta 80 × 40 × 4)</h1>
-<p>Schede rapide in scala con due viste 3D, stesso stile per tutte; i file <code>3d/NN.scad</code> si aprono in OpenSCAD e si girano a mano. Piano: <code>tasks/brainstorming-scocche-30-concetti.md</code>. Generate da <code>case/concetti/genera.py</code>. Antenna→metallo: regola ≥ 15 mm; ADS1220→uscita fili: regola ≤ 15 mm.</p>
+<div class="w"><h1>Concetti di scocca · cella WH-C100 (presunta 80 × 40 × 4)</h1>
+<p>Schede rapide in scala con due viste 3D, stesso stile per tutte; i file <code>3d/NN.scad</code> si aprono in OpenSCAD e si girano a mano. Piano: <code>tasks/brainstorming-scocche-30-concetti.md</code>. Generate da <code>case/concetti/genera.py</code>. Antenna→metallo: regola ≥ 15 mm; ADS1220→uscita fili: regola ≤ 15 mm. Tutte hanno le fessure a U per gli occhielli: nessuna scocca o scheda copre i fori del moschettone. 31–34 sono i tuoi disegni portati sulla WH-C100.</p>
 <table><tr><th>Scheda</th><th>3D</th><th>Concetto</th><th>L × W × H mm</th><th>Antenna→metallo</th><th>ADS→fili</th><th>Carico</th></tr>{tr}</table></div></html>'''
     (OUT / 'index.html').write_text(html)
 
 
+def controlla():
+    """Coerenza dei 2D/3D: nessuna parte fuori dalla scocca, sovrapposta a un'altra, sulla cella/estensimetri o nella fessura di un occhiello."""
+    ov = lambda a, b: all(min(a[i] + a[i + 3], b[i] + b[i + 3]) - max(a[i], b[i]) > 0.05 for i in range(3))
+    errs = []
+    for n, c in enumerate(C, 1):
+        if c.get('removed'): continue
+        bs = [(p['k'], p['b']) for p in c['parts']]; ex = extents(c)
+        for i, (k, b) in enumerate(bs):
+            if in_slot(b): errs.append(f'{n:02d} {k} nella fessura di un occhiello')
+            if ov(b, (-40, -20, 0, 80, 40, 4)) or ov(b, (-7, -14.8, -2.5, 14, 21, 2.5)): errs.append(f'{n:02d} {k} sulla cella')
+            errs += [f'{n:02d} {k} sopra {k2}' for k2, b2 in bs[i + 1:] if ov(b, b2)]
+            x, y, z, dx, dy, dz = b
+            if x < ex[0] - .1 or x + dx > ex[1] + .1 or y < ex[2] - .1 or y + dy > ex[3] + .1 or z < ex[4] - .1 or z + dz > ex[5] + .1: errs.append(f'{n:02d} {k} fuori dalla scocca')
+    assert not errs, '\n'.join(errs)
+
+
 if __name__ == '__main__':
+    controlla()
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(6) as ex: list(ex.map(lambda a: render3d(*a), [(i + 1, c) for i, c in enumerate(C)]))
-    rows = [sheet(i + 1, c) for i, c in enumerate(C)]
+    live = [(i + 1, c) for i, c in enumerate(C) if not c.get('removed')]
+    with ThreadPoolExecutor(6) as ex: list(ex.map(lambda a: render3d(*a), live))
+    for i, c in enumerate(C):
+        if c.get('removed'):
+            for f in (OUT / f'{i + 1:02d}.png', OUT / '3d' / f'{i + 1:02d}.png', OUT / '3d' / f'{i + 1:02d}b.png', OUT / '3d' / f'{i + 1:02d}.scad'): f.unlink(missing_ok=True)
+    rows = [sheet(n, c) for n, c in live]
+    rows += [{'n': i + 1, 'name': c['name'], 'removed': c['removed']} for i, c in enumerate(C) if c.get('removed')]
+    rows.sort(key=lambda r: r['n'])
     index(rows)
-    for r in rows: print(f'{r["n"]:02d} {r["name"]:28s} {r["size"]:16s} ant {r["ant"]} ads {r["ads"]}')
+    for r in rows: print(f'{r["n"]:02d} {r["name"]:34s}', r.get('removed') or f'{r["size"]:16s} ant {r["ant"]:.0f} ads {r["ads"]:.0f}' if not r.get('removed') else '')
