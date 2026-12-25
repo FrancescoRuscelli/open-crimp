@@ -175,7 +175,7 @@ button.danger { color: #ff8a80; }
 
 <script type="module">
 import { SERVICE, DATA, CONTROL, CMD, RATES, PRE_US, decode, Stream, PullTracker, BandTracker, forceCsv, pullMetrics, indexAt, forceAt } from './force.js';
-import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, rfdNoise, health, healthColor, asymmetry, expectedNoise, MIN_PULL_MS } from './noise.js';
+import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, rfdNoise, health, healthColor, asymmetry, expectedNoise, packetBars, MIN_PULL_MS } from './noise.js';
 import { Despiker, despike, spikeWindow } from './despike.js';
 import { CAL, DETAIL, addPointBytes, parseDetail, Details, outcome, summary, factor, FACTORY_FACTOR } from './calib.js';
 
@@ -762,9 +762,9 @@ function drawLink() {
 function drawLinkCharts(dur, set, rest, last) {
   const rate = dur ? (samples.length - 1) / dur : 0, f = rate / set;
   // packets per second over the last 60 s, red where a gap was seen
-  const bins = rec.bins.slice(-60), maxP = Math.max(1, ...bins.map((b) => b?.p ?? 0)), bw = 540 / 60;
-  const strip = bins.map((b, i) => { const v = b?.p ?? 0, h = (v / maxP) * 40;
-    return `<rect x="${4 + (60 - bins.length + i) * bw}" y="${44 - Math.max(h, b?.gap ? 40 : 0)}" width="${bw - 1.5}" height="${Math.max(h, b?.gap ? 40 : 0)}" fill="${b?.gap || !v ? '#ef4444' : '#7c3aed'}"/>`; }).join('');
+  const bars = packetBars(rec.bins), bw = 540 / 60;
+  const strip = bars.map(({ fraction, gap }, i) => { const h = fraction * 40;
+    return `<rect x="${4 + (60 - bars.length + i) * bw}" y="${44 - h}" width="${bw - 1.5}" height="${h}" fill="${gap ? '#ef4444' : '#7c3aed'}"/>`; }).join('');
   // histogram of the sample intervals, 0.5–1.5 × the typical one
   let hist = '';
   if (rec.typDt) {

@@ -105,6 +105,16 @@ export function health({ connected, ageMs, typMs, rate, setRate, lostShare, nois
   return { state: 'ok', score: Math.min(...parts.map((p) => p.score)), parts };
 }
 
+/** Last 60 packet bins: a second without notifications is a full-height gap, not a sparse array slot. */
+export function packetBars(seconds) {
+  const tail = Array.from(seconds.slice(-60));
+  const max = Math.max(1, ...tail.map((b) => b?.p ?? 0));
+  return tail.map((b) => {
+    const gap = !b?.p || b.gap === true;
+    return { fraction: gap ? 1 : b.p / max, gap };
+  });
+}
+
 /** Continuous colour: red (0) → yellow → green (1). */
 export const healthColor = (score) => `hsl(${Math.round(120 * score)} ${Math.round(85 - 23 * score)}% ${Math.round(48 - 6 * score)}%)`;
 

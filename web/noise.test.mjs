@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PullTracker, pullMetrics } from './force.js';
-import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, health, healthColor, asymmetry, rfdNoise } from './noise.js';
+import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, health, healthColor, asymmetry, rfdNoise, packetBars } from './noise.js';
 
 const csv = (name) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), 'utf8').trim().split('\n').slice(1)
   .map((l) => { const [t, kg] = l.split(','); return { us: Math.round(Number(t) * 1e6), kg: Math.fround(Number(kg)) }; });
@@ -85,6 +85,18 @@ test('health: worst part wins, grey and black states, continuous colour', () => 
   assert.ok(Math.abs(health({ ...ok, rate: 800 }).score - 0.4) < 1e-9); // 80 % of the set rate
   assert.equal(healthColor(1), 'hsl(120 62% 42%)');
   assert.equal(healthColor(0), 'hsl(0 85% 48%)');
+});
+
+test('packet strip handles a second with no notifications', () => {
+  const seconds = [{ p: 40 }];
+  seconds[2] = { p: 10 };
+  seconds[3] = { p: 5, gap: true };
+  assert.deepEqual(packetBars(seconds), [
+    { fraction: 1, gap: false }, { fraction: 1, gap: true },
+    { fraction: 0.25, gap: false }, { fraction: 1, gap: true },
+  ]);
+  assert.equal(packetBars(new Array(75)).length, 60);
+  assert.deepEqual(packetBars([]), []);
 });
 
 test('asymmetry as Frez', () => {
