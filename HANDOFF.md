@@ -264,6 +264,8 @@ La Crimpdeq V4 documenta che **la trasmissione BLE entra negli ingressi dell'ADS
   Tensioni sotto Record: LiPo 4,04 V → pin 5V 3,73 V → 3V3 **3,27 V** (CSV `26-01-08-45`, picchi ~3 %); con power bank
   3V3 **3,31 V** (`26-01-12-25`, 0,16 %; `26-01-00-33`, 0,07 %). Il regolatore è in dropout: 0,31 V persi soprattutto nel 1N5817.
   Da provare: batteria appena carica; poi diodo ideale (es. LM66100, 1,5–5,5 V) al posto del 1N5817.
+  Alternativa economica da provare: 10 Ω in serie a 3V3 → DVDD e 220–470 µF tra DVDD e DGND sul modulo ADS1220.
+  Sintesi e passi: [`firmware/radio-test/report-2026-12-26.html`](firmware/radio-test/report-2026-12-26.html).
 - **Riferimento Crimpdeq V4** (`crimpdeq-pcb/index.circuit.tsx`): batteria → P-MOSFET DMG3415U (spento se c'è VBUS), Schottky solo
   sul lato USB, buck SY8088 a 3,31 V con duty 100 %; antenna del modulo ESP32-C3-MINI-1 a sbalzo fuori dal PCB, piano di massa intero.
 - **Antenna SuperMini:** modifica nota con filo da 31 mm saldato sull'antenna ceramica, +6…10 dB in Wi-Fi
