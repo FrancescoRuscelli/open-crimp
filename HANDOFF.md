@@ -258,7 +258,13 @@ La Crimpdeq V4 documenta che **la trasmissione BLE entra negli ingressi dell'ADS
   ipotesi, piano di massa dell'antenna SuperMini insufficiente. Da provare: filo isolato da 31 mm sul pin G.
 - **Picchi = alimentazione a batteria (ipotesi forte, catena da misurare).** Campioni oltre +0,20 kg a riposo:
   batteria 2–4 %, batteria + cavo libero 2,4 %, USB PC/caricatore 0,2–0,5 %, **power bank 0,07 %**.
-  Da misurare: tensione su 5V e 3V3 della SuperMini a batteria.
+  Tensioni sotto Record: LiPo 4,04 V → pin 5V 3,73 V → 3V3 **3,27 V** (CSV `26-01-08-45`, picchi ~3 %); con power bank
+  3V3 **3,31 V** (`26-01-12-25`, 0,16 %; `26-01-00-33`, 0,07 %). Il regolatore è in dropout: 0,31 V persi soprattutto nel 1N5817.
+  Da provare: batteria appena carica; poi diodo ideale (es. LM66100, 1,5–5,5 V) al posto del 1N5817.
+- **Riferimento Crimpdeq V4** (`crimpdeq-pcb/index.circuit.tsx`): batteria → P-MOSFET DMG3415U (spento se c'è VBUS), Schottky solo
+  sul lato USB, buck SY8088 a 3,31 V con duty 100 %; antenna del modulo ESP32-C3-MINI-1 a sbalzo fuori dal PCB, piano di massa intero.
+- **Antenna SuperMini:** modifica nota con filo da 31 mm saldato sull'antenna ceramica, +6…10 dB in Wi-Fi
+  ([Neufeld](https://peterneufeld.wordpress.com/2025/03/04/esp32-c3-supermini-antenna-modification/)); da provare su una scheda di scorta.
 - Rumore di fondo ~0,07 kg a 1000 SPS e ~0,027 a 175, uguale con ogni alimentazione. +3/0 dBm riduce i picchi ma toglie margine.
 - 1M regge un po' meglio di 2M, ma nel punto critico cade anche 1M. Firmware di prova: [`firmware/radio-test`](firmware/radio-test/README.md).
 
