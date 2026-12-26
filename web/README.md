@@ -7,17 +7,19 @@ red + beep out of it), **Link & data** (packets and samples received, lost (esti
 ## Start
 
 ```sh
-python3 -m http.server 8741 -b 127.0.0.1 -d ~/open-crimp/web
+python3 ~/open-crimp/web/serve.py
 ```
 
 Open **http://localhost:8741** in Chrome. Web Bluetooth needs `localhost` or https (not `file://`); on Linux enable
 `chrome://flags/#enable-web-bluetooth`. The sensor takes **one connection at a time** and stops advertising while connected: close the Crimpdeq app first. If Connect does not find it, an old link is still open: `bluetoothctl disconnect F5:32:31:37:5F:72` (your sensor's address from `bluetoothctl devices`), or switch Bluetooth off and on.
+`serve.py` also gives the page the **Bluetooth signal** in dBm (Linux only, no root) and logs it to `~/Downloads/open-crimp-segnale.tsv`; with any other static server the page works, without the signal.
 Values are **uncalibrated** until calibrated with known weights.
 
 ## Test
 
 ```sh
 node --test web/*.test.mjs
+python3 web/serve.py --check
 ```
 
 Runs the maths on two real recordings (`fixtures/`, 175 and 1000 SPS) with the same expected values as Intervals.
