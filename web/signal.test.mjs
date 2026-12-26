@@ -17,5 +17,5 @@ test('signal: one stray reading does not move the bold line; a pause breaks it; 
   assert.ok(smooth(p).every(([, v]) => v === -70));
   const svg = signalSvg(p, { seconds: 60, width: 1000, lost: [-15], cursor: 700 });
   assert.equal(svg.match(/<path d="(M[^"]*)" fill="none"/)[1].match(/M/g).length, 2);
-  for (const s of [svg, signalSvg([], { seconds: 300, width: 400 })]) assert.ok(!/NaN|undefined/.test(s));
+  for (const s of [svg, signalSvg([], { seconds: 300, width: 400 }), signalSvg(p, { seconds: 60, width: 1000, thin: true })]) assert.ok(!/NaN|undefined/.test(s));
 });
