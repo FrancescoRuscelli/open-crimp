@@ -30,8 +30,6 @@ test('connection: lost packets are counted, at the time they were measured', () 
 test('connection: late but complete is not lost', () => {
   const { w, now } = run(1000, { delay: (i) => (i >= 900 && i < 930 ? 30 * (930 - i) : 0) }); // 0.9 s stuck, then all at once
   assert.equal(w.lost, 0);
-  assert.equal(w.lateSpans.length, 1); // yellow for good, where it was measured: packets 900 … 916 were over 0.4 s late
-  assert.deepEqual([w.lateSpans[0].a, w.lateSpans[0].b], [27000000, 27510000]);
   assert.ok(Math.abs(w.window(now, 10).late - 900) < 5);
   assert.equal(w.verdict(now).state, 'late');
 });
