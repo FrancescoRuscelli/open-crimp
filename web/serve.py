@@ -4,13 +4,14 @@
   python3 serve.py           http://localhost:8741
   python3 serve.py --check   self-check of the parsers
 
-Web Bluetooth cannot read the signal of an open connection, so the page asks here once a second. No root needed.
+Web Bluetooth cannot read the signal of an open connection, so the page asks here. No root needed.
 Every reading also goes to ~/Downloads/open-crimp-segnale.tsv (local time, dBm).
 """
-import functools, http.server, json, re, subprocess, sys, time
+import collections, datetime, functools, http.server, json, re, subprocess, sys, threading, time
 from pathlib import Path
 
 LOG = Path.home() / 'Downloads/open-crimp-segnale.tsv'
+STEP_S, WINDOW_S, IDLE_S = 0.2, 60, 90  # one reading; what the page draws; stop after the page is silent this long
 
 
 def run(*cmd):
@@ -38,19 +39,40 @@ def dbm(text):
     if len(b) >= 7 and b[1:4] == b'\x05\x14\x00': return int.from_bytes(b[6:7], 'big', signed=True)
 
 
-def rssi():
-    h = handle(run('hcitool', '-i', 'hci0', 'con'), sensors(run('bluetoothctl', 'devices')))
-    if h is None: return None
-    v = dbm(run('hcitool', '-i', 'hci0', 'cmd', '0x05', '0x0005', f'0x{h & 0xff:02x}', f'0x{h >> 8:02x}'))
-    if v is not None:
-        with LOG.open('a') as f: f.write(f'{time.strftime("%Y-%m-%d %H:%M:%S")}\t{v}\n')
-    return v
+class Signal:
+    """Reads the signal 5 times a second while the page asks for it, also with the tab in the background, where
+    Chrome slows the page's timers down to one a minute."""
+    def __init__(self):
+        self.points = collections.deque(maxlen=int(WINDOW_S / STEP_S))  # (time, dBm)
+        self.asked = 0.0
+        self.wake = threading.Event()
+        threading.Thread(target=self.loop, daemon=True).start()
+
+    def last_minute(self):
+        self.asked = time.time()
+        self.wake.set()
+        return [[round(t - self.asked, 2), v] for t, v in list(self.points) if t > self.asked - WINDOW_S]
+
+    def loop(self):
+        link, looked = None, 0.0
+        while True:
+            now = time.time()
+            if now - self.asked > IDLE_S: self.wake.clear(); self.wake.wait(); continue
+            if now - looked > 2: link, looked = handle(run('hcitool', '-i', 'hci0', 'con'), sensors(run('bluetoothctl', 'devices'))), now
+            v = None if link is None else dbm(run('hcitool', '-i', 'hci0', 'cmd', '0x05', '0x0005', f'0x{link & 0xff:02x}', f'0x{link >> 8:02x}'))
+            if v is None: looked = min(looked, now - 1.5)  # link gone or new: look again soon
+            else:
+                self.points.append((now, v))
+                with LOG.open('a') as f: f.write(f'{datetime.datetime.fromtimestamp(now).isoformat(" ", "milliseconds")}\t{v}\n')
+            time.sleep(max(0, STEP_S - (time.time() - now)))
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    signal = None
+
     def do_GET(self):
         if self.path != '/rssi': return super().do_GET()
-        body = json.dumps({'dbm': rssi()}).encode()
+        body = json.dumps(self.signal.last_minute()).encode()
         self.send_response(200)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Cache-Control', 'no-store')
@@ -73,4 +95,6 @@ def check():
 
 if __name__ == '__main__':
     if '--check' in sys.argv: check()
-    else: http.server.ThreadingHTTPServer(('127.0.0.1', 8741), functools.partial(Handler, directory=Path(__file__).parent)).serve_forever()
+    else:
+        Handler.signal = Signal()
+        http.server.ThreadingHTTPServer(('127.0.0.1', 8741), functools.partial(Handler, directory=Path(__file__).parent)).serve_forever()

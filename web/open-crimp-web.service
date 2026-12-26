@@ -1,0 +1,10 @@
+[Unit]
+Description=Open-Crimp web app on http://localhost:8741
+
+[Service]
+ExecStart=/usr/bin/python3 %h/open-crimp/web/serve.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
