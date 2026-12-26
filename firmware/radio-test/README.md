@@ -24,6 +24,10 @@ Aspetta `Hash of data verified`, poi premi RESET senza BOOT. **Non usare `0x0` n
 
 Scegli il livello più alto che riduce i picchi abbastanza senza peggiorare copertura e continuità (~970+ SPS effettivi, nessun buco nuovo). Il numero confermato è l’impostazione letta dal controller, non una misura RF. Ridurre la potenza non migliora la sensibilità in ricezione e non dimostra che si possa avvicinare l’antenna al metallo.
 
+## Monitor del collegamento
+
+`sudo python3 firmware/radio-test/monitor.py` resta acceso fino a `Ctrl+C`: avvisa a ogni crisi (campioni persi o ritardo oltre 0,4 s) e disconnessione, con RSSI e 1M/2M. Scrivi una nota e premi Invio per segnare un momento, per esempio `cavo dentro`. Salva `eventi.log`, `stato.tsv` e la traccia completa in `~/Downloads/open-crimp-monitor-*/`. Registra **tutto** il traffico Bluetooth del PC. Per rileggere una traccia: `python3 firmware/radio-test/monitor.py --replay FILE.btsnoop`.
+
 ## Ricompila
 
 Nel clone di `crimpdeq-firmware` al tag `v4.1.0`, applica `crimpdeq-v4.1.0.patch`. Rust stabile con target `riscv32imc-unknown-none-elf` e `rust-src`; non serve `espup`. Con `espflash` 4.7.0:
