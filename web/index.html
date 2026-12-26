@@ -159,10 +159,10 @@ button.danger { color: #ff8a80; }
  </section>
 
  <section class="card wide">
-  <div class="two"><b>Bluetooth signal <span id="sigone"></span></b><span><button class="sm" data-thin="1">Thin</button> <button class="sm" data-thin="0">Full</button> &nbsp; <button class="sm on" data-sig="60">1 min</button> <button class="sm" data-sig="300">5 min</button></span></div>
+  <div class="two"><b>Connection <span id="sigone" style="font-weight:600"></span></b><span><button class="sm" data-thin="1">Thin</button> <button class="sm" data-thin="0">Full</button> &nbsp; <button class="sm on" data-sig="60">1 min</button> <button class="sm" data-sig="300">5 min</button></span></div>
   <div class="grid" id="signums"></div>
   <div id="sigplot" style="margin-top:8px"></div>
-  <p class="lbl" id="signote" style="margin:4px 0 0"></p>
+  <p class="lbl" id="signote" style="margin:4px 0 0" hidden>No signal reading: it needs web/serve.py on this PC. The data above is measured anyway.</p>
  </section>
 
  <section class="card wide">
@@ -187,7 +187,7 @@ import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeS
 import { Despiker, despike, spikeWindow } from './despike.js';
 import { CAL, DETAIL, addPointBytes, parseDetail, Details, outcome, summary, factor, FACTORY_FACTOR } from './calib.js';
 import { radioTest } from './radio-test.js';
-import { SIGNAL_WEAK, COLOR, level, dBm, signalNow, signalStats, signalSvg } from './signal.js';
+import { LinkWatch, STATE_COLOR, LATE_MS, dBm, signalNow, connectionSvg } from './connection.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)); // no “-0.0”
@@ -203,6 +203,7 @@ const SIDE = { '': '—', L: 'L', R: 'R' }, SIDE_COLOR = { '': '#7c3aed', L: '#e
 const newRec = () => ({ t0: performance.now(), bins: [], packets: 0, packetSamples: 0, lastPacket: 0, malformed: 0, arrival: null, notify: [], notifyMax: 0,
   lastUs: -1, dts: [], maxDt: 0, typDt: null, gaps: 0, lost: 0 });
 rec = newRec();
+let watch = new LinkWatch();
 
 // Auto: Hold at load → 175 Hz (less noise), free pulls → 1000 Hz (RFD). Applied when a recording starts; always changeable.
 $('rate').add(new Option('Auto', 'auto'));
@@ -258,6 +259,7 @@ function onData(e) {
   if (rec.arrival !== null) { const dt = now - rec.arrival; rec.notify.push(dt); if (rec.notify.length > 300) rec.notify.shift(); rec.notifyMax = Math.max(rec.notifyMax, dt); }
   rec.arrival = now;
   const fresh = stream.add(d.samples);
+  watch.add(fresh.map((s) => s.us), now, deviceRate);
   for (const s of fresh) {
     rawAll.push(s);
     if (rec.lastUs >= 0) {
@@ -315,7 +317,7 @@ async function connect() {
   });
   device.addEventListener('gattserverdisconnected', () => {
     radio.disconnect();
-    control = null; measuring = false; disconnects++; connectedAt = null; calStream = false; $('cal').hidden = true; cal = null;
+    control = null; measuring = false; watch.stop(performance.now()); disconnects++; connectedAt = null; calStream = false; $('cal').hidden = true; cal = null;
     pulls.finish();
     if (hold && !hold.done) { hold.done = true; $('holdres').textContent = 'Sensor lost · hold incomplete'; }
     setState('Disconnected', 'bad'); enable(); dirty = true;
@@ -391,9 +393,9 @@ function drawCal() {
 }
 
 async function toggleRecord(forHold = false) {
-  if (measuring) { await send(CMD.stop); measuring = false; if (despiker) despiker.flush().forEach(use); pulls.finish(); while (done.length < pulls.pulls.length) done.push(describe(pulls.pulls[done.length], false)); dirty = true; enable(); return; }
+  if (measuring) { await send(CMD.stop); measuring = false; watch.stop(performance.now()); if (despiker) despiker.flush().forEach(use); pulls.finish(); while (done.length < pulls.pulls.length) done.push(describe(pulls.pulls[done.length], false)); dirty = true; enable(); return; }
   if (autoRate()) { const want = forHold ? 175 : 1000; if (deviceRate !== want) { await send(CMD.setRate, want & 255, want >> 8); deviceRate = want; showRate(); } }
-  stream = new Stream(); samples = []; rawAll = []; despiker = newDespiker(); sideLog = [{ us: 0, side }]; pulls = new PullTracker(); done = []; starts = new Map(); maxKg = null; hold = null; selected = null; rec = newRec(); tareZero = null;
+  stream = new Stream(); samples = []; rawAll = []; despiker = newDespiker(); sideLog = [{ us: 0, side }]; pulls = new PullTracker(); done = []; starts = new Map(); maxKg = null; hold = null; selected = null; rec = newRec(); watch = new LinkWatch(); tareZero = null;
   $('holdres').textContent = ''; $('msg').textContent = '';
   measuring = true;
   await send(CMD.start);
@@ -757,18 +759,17 @@ $('sigplot').onpointermove = (e) => { signalX = e.clientX - $('sigplot').getBoun
 $('sigplot').onpointerleave = () => { signalX = null; drawSignal(); };
 
 function drawSignal() {
-  const st = signalStats(signal, signalSec), now = signalNow(signal), c = (v) => (v == null ? '' : `color:${COLOR[level(v)]}`);
-  const cell = (k, v) => `<div><span class="lbl">${k}</span><b style="${c(v)}">${dBm(v)}</b></div>`;
+  const now = performance.now(), v = watch.verdict(now), w = watch.window(now, signalSec), whole = watch.received + watch.lost, sig = signalNow(signal);
+  const pct = (x) => (x == null ? '–' : `${x === 1 ? 100 : Math.min(99.99, x * 100).toFixed(2)} %`), sec = (ms) => `${(ms / 1000).toFixed(2)} s`;
+  const cell = (k, t, bad) => `<div><span class="lbl">${k}</span><b${bad ? ` style="color:${STATE_COLOR[bad]}"` : ''}>${t}</b></div>`;
   document.querySelectorAll('[data-thin]').forEach((b) => b.classList.toggle('on', (b.dataset.thin === '1') === signalThin));
-  $('signums').hidden = signalThin; $('signote').hidden = signalThin && !(control && !signal.length);
-  $('sigone').innerHTML = signalThin ? `· <span style="${c(now)}">${dBm(now)}</span> <span class="lbl" style="font-weight:400">${st ? `typical ${dBm(st.median)} · worst ${dBm(st.worst)} · weak ${st.weak} %` : ''}</span>` : '';
-  $('signums').innerHTML = `<div><span class="lbl">Now</span><b style="font-size:30px;${c(now)}">${dBm(now)}</b></div>${cell('Typical (median)', st?.median)}${cell('Best', st?.best)}${cell('Worst', st?.worst)}
-    <div><span class="lbl">Time good · fair · weak</span><b>${st ? `<span style="color:${COLOR.good}">${st.good}</span> · <span style="color:${COLOR.fair}">${st.fair}</span> · <span style="color:${COLOR.weak}">${st.weak}</span> %` : '–'}</b></div>`;
-  // seconds of this recording with lost samples, or with no packet at all
-  const nowMs = performance.now(), lost = [], end = measuring ? Math.floor((nowMs - rec.t0) / 1000) : rec.bins.length;
-  if (rec.packets) for (let i = 0; i < end; i++) { const b = rec.bins[i]; if (!b?.p || b.gap) lost.push((rec.t0 + (i + 0.5) * 1000 - nowMs) / 1000); }
-  $('sigplot').innerHTML = signalSvg(signal, { seconds: signalSec, width: Math.max(320, $('sigplot').clientWidth), lost, cursor: signalX, thin: signalThin });
-  $('signote').textContent = control && !signal.length ? 'No signal reading: open the page from web/serve.py.' : 'Dots = single readings, line = median of ± 1 s. Closer to 0 is stronger. Under −80 our own recordings start to lose data; −70 leaves 10 dB of margin. Pink marks at the bottom = data lost in that second.';
+  $('sigone').innerHTML = `<span class="dot" style="width:12px;height:12px;vertical-align:-1px;margin:0 4px 0 6px;background:${STATE_COLOR[v.state]}"></span> ${v.text}`;
+  const span = signalSec > 60 ? '5 min' : '1 min';
+  $('signums').innerHTML = cell(`Data received · ${span}`, pct(w?.share), w?.n ? 'lost' : null) + cell(`Samples lost · ${span}`, w ? w.n : '–', w?.n ? 'lost' : null)
+    + cell('Lost · whole recording', whole ? `${watch.lost} <span class="lbl">${pct(watch.lost / whole)}</span>` : '–', watch.lost ? 'lost' : null)
+    + cell(`Longest delay · ${span}`, w ? sec(w.late) : '–', w && w.late > LATE_MS ? 'late' : null) + cell('Signal now', dBm(sig));
+  $('sigplot').innerHTML = connectionSvg(signal, watch, { now, seconds: signalSec, width: Math.max(320, $('sigplot').clientWidth), cursor: signalX, thin: signalThin });
+  $('signote').hidden = !(control && !signal.length);
 }
 
 function drawLink() {
@@ -790,7 +791,7 @@ function drawLink() {
   const good = (v, ok) => `<b class="${ok ? 'good' : 'warn'}">${v}</b>`;
   const sig = signalNow(signal);
   const groups = [
-    ['Connection', [['Signal', sig === null ? '<b>–</b>' : good(dBm(sig), sig >= SIGNAL_WEAK)], ['Connected for', `<b>${connectedAt === null ? '–' : clock((performance.now() - connectedAt) / 1000)}</b>`], ['Disconnects', good(disconnects, !disconnects)],
+    ['Connection', [['Signal', sig === null ? '<b>–</b>' : `<b>${dBm(sig)}</b>`], ['Connected for', `<b>${connectedAt === null ? '–' : clock((performance.now() - connectedAt) / 1000)}</b>`], ['Disconnects', good(disconnects, !disconnects)],
       ['Rate set', `<b>${set} Hz</b>`], ['Recording', `<b>${dur ? clock(dur) + '.' + Math.floor((dur * 10) % 10) : '–'}</b>`]]],
     ['Packets', [['Received', `<b>${rec.packets}</b>`], ['Packets/s', `<b>${dur ? fmt(rec.packets / dur) : '–'}</b>`],
       ['Samples/packet', `<b>${rec.lastPacket || '–'} <span class="lbl">avg ${fmt(perPacket, 2)}</span></b>`],

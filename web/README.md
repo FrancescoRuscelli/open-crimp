@@ -15,7 +15,7 @@ python3 ~/open-crimp/web/serve.py
 
 Open **http://localhost:8741** in Chrome. Web Bluetooth needs `localhost` or https (not `file://`); on Linux enable
 `chrome://flags/#enable-web-bluetooth`. The sensor takes **one connection at a time** and stops advertising while connected: close the Crimpdeq app first. If Connect does not find it, an old link is still open: `bluetoothctl disconnect F5:32:31:37:5F:72` (your sensor's address from `bluetoothctl devices`), or switch Bluetooth off and on.
-`serve.py` also gives the page the **Bluetooth signal** in dBm, 5 readings a second (Linux only, no root), drawn in *Bluetooth signal* (`signal.js`: *Thin* or *Full*, 1 or 5 min, good from −70, weak under −80, marks where data was lost), and logs it to `~/Downloads/open-crimp-segnale.tsv`; with any other static server the page works, without the signal.
+`serve.py` also gives the page the **Bluetooth signal** in dBm, 5 readings a second (Linux only, no root), drawn in *Connection* (`connection.js`) over the delay and the data received / lost on the same time axis: whether the link is good is told by the data, not by a dBm threshold, and logs it to `~/Downloads/open-crimp-segnale.tsv`; with any other static server the page works, without the signal.
 Values are **uncalibrated** until calibrated with known weights.
 
 ## Test
