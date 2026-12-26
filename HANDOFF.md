@@ -250,6 +250,18 @@ La Crimpdeq V4 documenta che **la trasmissione BLE entra negli ingressi dell'ADS
 - Con il filtro: S+, S−, E+ della cella al filtro; **niente ponticello AVDD–REFP0** (REFP0 prende il filo dalla piazzola E+ del filtro, dopo i 10 Ω); E− resta su AIN3 con ponte AIN3→REFN0.
 - Prova: rumore a vuoto con app connessa (BLE attivo) contro solo USB. Se è uguale, il filtro si può lasciare per dopo.
 
+**Misure sul BX, 25–26/12/2026 (1000 SPS, +9 dBm salvo dove indicato):** due problemi distinti.
+
+- **Buchi e disconnessioni = poco margine radio.** Si perdono sempre blocchi interi da 30 campioni e mancano già
+  all'ingresso del PC (btmon), non in Chrome. Nel punto di prova RSSI ~−76 dBm; sotto ~−81 iniziano i ritardi.
+  Un cavo USB **con l'altro capo libero** porta a −69,5 dBm e tolto torna a −76,7 (stessa registrazione, 2M):
+  ipotesi, piano di massa dell'antenna SuperMini insufficiente. Da provare: filo isolato da 31 mm sul pin G.
+- **Picchi = alimentazione a batteria (ipotesi forte, catena da misurare).** Campioni oltre +0,20 kg a riposo:
+  batteria 2–4 %, batteria + cavo libero 2,4 %, USB PC/caricatore 0,2–0,5 %, **power bank 0,07 %**.
+  Da misurare: tensione su 5V e 3V3 della SuperMini a batteria.
+- Rumore di fondo ~0,07 kg a 1000 SPS e ~0,027 a 175, uguale con ogni alimentazione. +3/0 dBm riduce i picchi ma toglie margine.
+- 1M regge un po' meglio di 2M, ma nel punto critico cade anche 1M. Firmware di prova: [`firmware/radio-test`](firmware/radio-test/README.md).
+
 ### Misure componenti
 
 Dalle inserzioni (immagini quotate), da verificare col calibro all'arrivo.

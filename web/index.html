@@ -178,6 +178,7 @@ import { SERVICE, DATA, CONTROL, CMD, RATES, PRE_US, decode, Stream, PullTracker
 import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, rfdNoise, health, healthColor, asymmetry, expectedNoise, packetBars, MIN_PULL_MS } from './noise.js?v=packet-bars';
 import { Despiker, despike, spikeWindow } from './despike.js';
 import { CAL, DETAIL, addPointBytes, parseDetail, Details, outcome, summary, factor, FACTORY_FACTOR } from './calib.js';
+import { radioTest } from './radio-test.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)); // no “-0.0”
@@ -217,6 +218,12 @@ function enable() {
   $('connect').textContent = on ? 'Disconnect' : 'Connect';
 }
 const send = (...bytes) => control.writeValueWithResponse(Uint8Array.of(...bytes));
+const radio = radioTest(send);
+if (new URLSearchParams(location.search).has('radio-test')) window.radioPower = async (dbm) => {
+  if (!control) throw new Error('Collega il sensore prima di usare radioPower().');
+  if (measuring || calStream) throw new Error('Ferma la misura e chiudi Calibrazione.');
+  return radio.power(dbm);
+};
 
 function beep(times = 1) {
   audio ??= new AudioContext();
@@ -229,6 +236,7 @@ function beep(times = 1) {
 }
 
 function onData(e) {
+  if (radio.receive(e.target.value)) return;
   if (e.target.value.getUint8(0) === DETAIL) return onCal(e.target.value);
   const now = performance.now(), d = decode(e.target.value);
   if (!d) { rec.malformed++; return; }
@@ -297,6 +305,7 @@ async function connect() {
     filters: [{ services: [SERVICE] }, { namePrefix: 'Progressor' }, { namePrefix: 'Crimpdeq' }], optionalServices: [SERVICE],
   });
   device.addEventListener('gattserverdisconnected', () => {
+    radio.disconnect();
     control = null; measuring = false; disconnects++; connectedAt = null; calStream = false; $('cal').hidden = true; cal = null;
     pulls.finish();
     if (hold && !hold.done) { hold.done = true; $('holdres').textContent = 'Sensor lost · hold incomplete'; }

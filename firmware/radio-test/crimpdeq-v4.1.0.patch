@@ -1,0 +1,112 @@
+diff --git a/src/main.rs b/src/main.rs
+index b3baec0..374a0e4 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1507,6 +1507,49 @@ where
+     }
+ }
+ 
++// Open-Crimp bench experiment (ESP32-C3 only). esp-radio 1.0.0-rc.0 exposes boot-time
++// power only. Use its controller blob, with the same ABI as ESP-IDF 5.5.1's C3 bt.c.
++unsafe extern "C" {
++    fn ble_txpwr_set(power_type: i32, handle: u16, level: i32) -> i32;
++    fn ble_txpwr_get(power_type: i32, handle: u16) -> i32;
++}
++const TX_CONNECTION: i32 = 4; // ESP_BLE_ENHANCED_PWR_TYPE_CONN
++const TX_LEVEL_0_DBM: i32 = 8; // esp_power_level_t: N0, P3, P6, P9 = 8, 9, 10, 11
++
++fn radio_test(handle: u16, command: &[u8]) -> ResponseCode {
++    let (status, dbm) = match command {
++        [0x7C] => (0, None),
++        [0x7C, dbm @ (0 | 3 | 6 | 9)] => {
++            let measuring = update_device_state(|state| {
++                state.record_activity();
++                state.measurement_status == MeasurementTaskStatus::Enabled
++            });
++            (if measuring { 2 } else { 0 }, Some(*dbm))
++        }
++        _ => (1, None),
++    };
++    if status != 0 {
++        return ResponseCode::RadioTest(status, 0);
++    }
++    let requested = dbm.map(|dbm| TX_LEVEL_0_DBM + i32::from(dbm) / 3);
++    // SAFETY: this runs inside the active GATT link task with its controller handle;
++    // setters are serialized and restricted to four valid controller levels.
++    let actual = unsafe {
++        if let Some(level) = requested
++            && ble_txpwr_set(TX_CONNECTION, handle, level) != 0
++        {
++            return ResponseCode::RadioTest(3, 0);
++        }
++        ble_txpwr_get(TX_CONNECTION, handle)
++    };
++    if !(TX_LEVEL_0_DBM..=TX_LEVEL_0_DBM + 3).contains(&actual)
++        || requested.is_some_and(|level| level != actual)
++    {
++        return ResponseCode::RadioTest(3, 0);
++    }
++    ResponseCode::RadioTest(0, ((actual - TX_LEVEL_0_DBM) * 3) as u8)
++}
++
+ /// Stream Events until the connection closes.
+ ///
+ /// This function will handle the GATT events and process them.
+@@ -1517,6 +1560,12 @@ async fn gatt_events_task<P: PacketPool>(
+     control_channel: &'static ControlResponseChannel,
+ ) -> Result<(), Error> {
+     let control_point = server.progressor.control_point;
++    let handle = conn.raw().handle().raw();
++    // Restore stock connection power for every new link, even if the controller reuses its handle.
++    // SAFETY: GATT link is established and P9 is the same level as the stock boot configuration.
++    if unsafe { ble_txpwr_set(TX_CONNECTION, handle, TX_LEVEL_0_DBM + 3) } != 0 {
++        warn!("Could not initialize radio test power for link");
++    }
+     loop {
+         match conn.next().await {
+             GattConnectionEvent::Disconnected { reason } => {
+@@ -1603,6 +1652,7 @@ async fn gatt_events_task<P: PacketPool>(
+                 };
+                 let mut disconnect_after_response = false;
+                 let immediate_response = match command.first().copied() {
++                    Some(0x7C) => Some(DataPoint::from(radio_test(handle, &command))),
+                     Some(op_code_byte) => match ControlOpCode::try_from(op_code_byte) {
+                         Ok(op_code) => {
+                             info!("Control Point Received: {:?}", op_code);
+diff --git a/src/progressor.rs b/src/progressor.rs
+index 670b44b..98dc4f7 100644
+--- a/src/progressor.rs
++++ b/src/progressor.rs
+@@ -745,6 +745,8 @@ pub enum ResponseCode {
+     CalibrationPointRemoved(bool),
+     /// One detail of the calibration, its kind first
+     CalibrationDetail(wire::Payload),
++    /// Open-Crimp bench experiment: status followed by controller TX power in dBm.
++    RadioTest(u8, u8),
+     /// Low power warning indicating that the battery is empty. The Progressor will turn itself off after sending this warning
+     LowPowerWarning,
+     /// Response to app version request command
+@@ -781,6 +783,7 @@ impl Format for ResponseCode {
+             ResponseCode::CalibrationDetail(payload) => {
+                 defmt::write!(fmt, "CalibrationDetail: {:x}", payload.as_slice())
+             }
++            ResponseCode::RadioTest(status, dbm) => defmt::write!(fmt, "RadioTest: {}, {} dBm", status, dbm),
+             ResponseCode::LowPowerWarning => defmt::write!(fmt, "LowPowerWarning"),
+             ResponseCode::AppVersion(version) => defmt::write!(fmt, "AppVersion: {:x}", version),
+             ResponseCode::ProgressorId(id) => defmt::write!(fmt, "ProgressorId: {:x}", id),
+@@ -803,6 +806,7 @@ impl ResponseCode {
+             ResponseCode::BatteryStatus(..) => 0x08,
+             ResponseCode::CalibrationPointRemoved(..) => 0x09,
+             ResponseCode::CalibrationDetail(..) => wire::RESPONSE_CODE,
++            ResponseCode::RadioTest(..) => 0x0B,
+         }
+     }
+ 
+@@ -829,6 +833,7 @@ impl ResponseCode {
+             }
+             ResponseCode::CalibrationPointRemoved(removed) => payload.push(u8::from(*removed)),
+             ResponseCode::CalibrationDetail(detail) => payload.extend(detail.iter().copied()),
++            ResponseCode::RadioTest(status, dbm) => payload.extend([*status, *dbm]),
+             ResponseCode::LowPowerWarning => (),
+             // Reverse the bytes as they are LE
+             ResponseCode::ProgressorId(id) => payload.extend(id.iter().rev().copied()),

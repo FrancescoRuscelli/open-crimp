@@ -193,7 +193,7 @@ Diversi sono violazioni o finiture e non architetture: guaine ristrette, colata 
 6. Stampa: Stratasys F170, ABS-M30/ASA, supporti solubili (come da indicazioni precedenti).
 7. Pezzi extra solo se facili da comprare o stampare.
 8. Una cella ora, altre due dopo: ogni cella ha la sua elettronica; un disegno comune per tutte è un vantaggio, la cartuccia non serve.
-9. Uso vicino al telefono → la portata non è un problema; si può valutare la radio a potenza ridotta (0 dBm) che toglie i picchi alla fonte.
+9. Uso vicino al telefono → si può provare potenza BLE ridotta, misurando picchi e tenuta del collegamento sul prototipo.
 10. LED da decidere; USB dati da decidere (spiegazione nella risposta).
 12. Da chiarire: “presa in mano” = usare la scocca stessa come blocco da stringere con le dita.
 
@@ -213,14 +213,14 @@ Diversi sono violazioni o finiture e non architetture: guaine ristrette, colata 
 - **05 Monoscocca a tunnel**: chiusa, poche giunzioni, sfrutta i supporti solubili della F170;
 - **07 Mezza calotta v2**: riusa il CAD.
 
-**Aggiunta dopo (35 Impilata, 88 × 50 × 32):** larga come la Crimpdeq; ADS1220 sotto la piastra, LiPo sopra, SuperMini e TP4056 su un piano in cima; richiede la radio a 0 dBm (`crimpdeq-firmware` v4.1.0 `src/main.rs:272`, `TxPower::P9` → `P0`) o un’antenna a filo; LiPo piatta → H circa 28.
+**Aggiunta dopo (35 Impilata, 88 × 50 × 32):** larga come la Crimpdeq; ADS1220 sotto la piastra, LiPo sopra, SuperMini e TP4056 su un piano in cima; antenna a circa 12 mm dalla piastra da verificare su prototipo. [Prova di potenza BLE variabile](../firmware/radio-test/README.md): 9/6/3/0 dBm; non sostituisce la verifica della geometria d’antenna. LiPo piatta → H circa 28.
 
 **Confermata dall’utente (+ una separabile, la più stabile: 23 Cartuccia con coda di rondine, 2 viti e JST-PH 7 poli con aggancio).** Tavole: [`case/concetti/tavole/index.html`](../case/concetti/tavole/index.html) (01b, 02b, 03b, 05b, 07b, 23b), generate da `case/concetti/tavole.py`.
 
 Varianti da applicare a tutte:
 - una sola USB-C esterna (carica), la USB dati della SuperMini interna;
 - LiPo piatta 602535 come opzione per abbassare;
-- radio a 0 dBm come opzione per stringere la zona antenna.
+- potenza BLE ridotta come prova contro i picchi, non come giustificazione per ridurre lo spazio attorno all’antenna.
 
 ## Sottogoal in ordine
 
