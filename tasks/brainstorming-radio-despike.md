@@ -1,5 +1,7 @@
 # Piano · eliminare via software i picchi radio
 
+> **26/12/2026: filtro tolto** da sito e Intervals. I picchi venivano dal diodo 1N5817 (scavalcato: dal 2,2 % allo 0,1 %); senza, il filtro ritoccava solo rumore normale. Codice nella storia git (`cbae27f`). Resta il contatore «Radio spikes».
+
 **Stato: solo piano. Nessun codice del progetto modificato** (prototipi di analisi solo in `/tmp`).
 
 ## Domanda e vincoli
