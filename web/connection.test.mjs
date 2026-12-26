@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LinkWatch, connectionSvg, signalNow, smooth, dBm } from './connection.js';
+import { LinkWatch, fullCsv, connectionSvg, signalNow, smooth, dBm } from './connection.js';
 
 // packets of 30 samples, 1 ms apart; packet i arrives 10 ms after its last sample, plus delay(i); lost packets never arrive
 function run(packets, { lost = () => false, delay = () => 0 } = {}) {
@@ -32,6 +32,19 @@ test('connection: late but complete is not lost', () => {
   assert.equal(w.lost, 0);
   assert.ok(Math.abs(w.window(now, 10).late - 900) < 5);
   assert.equal(w.verdict(now).state, 'late');
+});
+
+test('export: force, signal, delay and losses of every sample', () => {
+  const { w } = run(4, { lost: (i) => i === 2, delay: (i) => (i === 3 ? 50 : 0) });
+  const s = [0, 1, 3].flatMap((i) => Array.from({ length: 30 }, (_, j) => ({ us: 1000 * (30 * i + j), kg: 1.5 })));
+  const t = w.at(0), rows = fullCsv(s, w, [[t - 100, -70], [t + 35, -72]], { side: () => 'L' }).trim().split('\n');
+  assert.equal(rows.length, 91);
+  assert.equal(rows[0], 'time_s,force_kg,signal_dbm,delay_ms,lost_before,side');
+  assert.equal(rows[1], '0.000000,1.500,-70,0,0,L');
+  assert.equal(rows[37], '0.036000,1.500,-72,0,0,L');
+  assert.equal(rows[61], '0.090000,1.500,-72,50,30,L');
+  assert.equal(rows[62], '0.091000,1.500,-72,50,0,L');
+  assert.ok(fullCsv(s, w, []).includes('0.000000,1.500,,0,0\n'));
 });
 
 test('signal: median now, one stray reading does not move the line, a pause breaks it, no NaN', () => {

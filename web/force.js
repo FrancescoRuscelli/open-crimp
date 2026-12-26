@@ -198,9 +198,3 @@ export class BandTracker {
     return this.status;
   }
 }
-
-/** Same columns as the Crimpdeq app export. */
-export function forceCsv(samples) {
-  const t0 = samples[0]?.us ?? 0;
-  return 'time_s,force_kg\n' + samples.map((s) => `${((s.us - t0) / 1e6).toFixed(6)},${s.kg.toFixed(3)}\n`).join('');
-}

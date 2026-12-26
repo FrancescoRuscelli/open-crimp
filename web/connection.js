@@ -28,16 +28,18 @@ export class LinkWatch {
   firstUs = null; lastUs = null; base = null; arrival = null; stopped = null;
   holes = [];  // { a, b (µs, sensor clock), n lost samples }
   late = [];   // [arrival ms, delay ms], worst of each 200 ms
+  packets = []; // [first µs, delay ms, samples lost just before], for the export
   received = 0; lost = 0;
 
   /** `us`: sensor times of the new samples of one packet, `now`: arrival in ms, `rate`: samples/s set. */
   add(us, now, rate) {
     if (!us.length) return;
+    let gone = 0;
     const k = us.length, step = k > 1 ? (us[k - 1] - us[0]) / (k - 1) : 1e6 / rate;
     if (this.lastUs === null) this.firstUs = us[0];
     else {
       const n = Math.round((us[0] - this.lastUs) / step) - 1; // the sensor drops whole packets: holes are between packets
-      if (n > 0) { this.holes.push({ a: this.lastUs + step, b: us[0], n }); this.lost += n; }
+      if (n > 0) { gone = n; this.holes.push({ a: this.lastUs + step, b: us[0], n }); this.lost += n; }
     }
     this.received += k;
     this.lastUs = us[k - 1];
@@ -45,6 +47,7 @@ export class LinkWatch {
     this.base = this.base === null ? off : Math.min(off, this.base + (now - this.arrival) * 1e-4); // follows a clock 100 ppm apart
     this.arrival = now;
     const d = off - this.base, l = this.late.at(-1);
+    this.packets.push([us[0], d, gone]);
     if (l && now - l[0] < 200) l[1] = Math.max(l[1], d); else this.late.push([now, d]);
   }
   stop(now) { this.stopped ??= now; }
@@ -73,6 +76,24 @@ export class LinkWatch {
     if (w.late > LATE_MS) return { state: 'late', text: `Struggling: data up to ${s(w.late)} s late, none lost` };
     return { state: 'ok', text: 'Good: all the data arrives' };
   }
+}
+/**
+ * Everything about a recording in one CSV. The first two columns are the usual time_s,force_kg; signal_dbm is the last reading
+ * (at most 2 s old) when the sample was measured, delay_ms that of its packet, lost_before the samples missing just before it.
+ * `signal`: [ms of this PC, dBm]; `extra`: more columns, { name: (sample) => value }.
+ */
+export function fullCsv(samples, watch, signal, extra = {}) {
+  const names = Object.keys(extra), P = watch.packets, t0 = samples[0]?.us ?? 0;
+  const out = [['time_s', 'force_kg', 'signal_dbm', 'delay_ms', 'lost_before', ...names].join(',')];
+  let p = -1, q = -1;
+  for (const s of samples) {
+    while (p + 1 < P.length && P[p + 1][0] <= s.us) p++;
+    const ms = watch.at(s.us);
+    while (q + 1 < signal.length && signal[q + 1][0] <= ms) q++;
+    const k = P[p], dbm = q >= 0 && ms - signal[q][0] <= 2000 ? signal[q][1] : '';
+    out.push([((s.us - t0) / 1e6).toFixed(6), s.kg.toFixed(3), dbm, k ? Math.round(k[1]) : '', k && k[0] === s.us ? k[2] : 0, ...names.map((n) => extra[n](s))].join(','));
+  }
+  return out.join('\n') + '\n';
 }
 export const STATE_COLOR = { ok: OK, late: LATE, lost: LOST, idle: '#9aa0aa' };
 

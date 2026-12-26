@@ -181,11 +181,11 @@ button.danger { color: #ff8a80; }
 </main>
 
 <script type="module">
-import { SERVICE, DATA, CONTROL, CMD, RATES, PRE_US, decode, Stream, PullTracker, BandTracker, forceCsv, pullMetrics, indexAt, forceAt } from './force.js';
+import { SERVICE, DATA, CONTROL, CMD, RATES, PRE_US, decode, Stream, PullTracker, BandTracker, pullMetrics, indexAt, forceAt } from './force.js';
 import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeShare, rfdNoise, health, healthColor, asymmetry, packetBars, MIN_PULL_MS } from './noise.js?v=no-filter';
 import { CAL, DETAIL, addPointBytes, parseDetail, Details, outcome, summary, factor, FACTORY_FACTOR } from './calib.js';
 import { radioTest } from './radio-test.js';
-import { LinkWatch, STATE_COLOR, LATE_MS, dBm, signalNow, connectionSvg } from './connection.js';
+import { LinkWatch, fullCsv, STATE_COLOR, LATE_MS, dBm, signalNow, connectionSvg } from './connection.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)); // no “-0.0”
@@ -419,10 +419,14 @@ $('hold').onclick = run(async () => {
   };
   $('holdres').textContent = ''; audio ??= new AudioContext();
 });
+// one file with everything: force, signal, delay, lost samples, pull number and side of every sample
 function download(list, name) {
+  let i = 0;
+  const pull = (s) => { while (i < done.length && done[i].endUs < s.us) i++; return i < done.length && s.us >= done[i].startUs ? i + 1 : ''; };
+  const local = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 19).replace(/[:T]/g, '-');
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([forceCsv(list)], { type: 'text/csv' }));
-  a.download = `open-crimp-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}${name}.csv`;
+  a.href = URL.createObjectURL(new Blob([fullCsv(list, watch, signalAll, { pull, side: (s) => sideAt(s.us) })], { type: 'text/csv' }));
+  a.download = `open-crimp-${local}-pc-${deviceRate}hz${name}.csv`;
   a.click();
   URL.revokeObjectURL(a.href);
 }
@@ -718,6 +722,7 @@ function drawPullCharts(valid, strongest) {
 }
 
 // signal of the open connection: Web Bluetooth cannot read it, serve.py asks the PC's Bluetooth controller
+let signalAll = []; // the whole recording, for the export: [ms, dBm]
 let signal = [], signalSec = 60, signalBusy = false, signalX = null, signalThin = localStorage.getItem('signalThin') !== '0';
 setInterval(async () => {
   if (signalBusy) return;
@@ -726,6 +731,9 @@ setInterval(async () => {
   if (control) try { const q = await fetch('./rssi'); if (q.ok) s = await q.json(); } catch { /* another server: no signal */ }
   signalBusy = false;
   signal = control ? s : [];
+  const now = performance.now(), last = signalAll.at(-1)?.[0] ?? -Infinity;
+  for (const [t, v] of signal) if (now + t * 1000 > last + 100) signalAll.push([now + t * 1000, v]);
+  if (signalAll.length > 5 * 3600 * 3) signalAll.splice(0, 5 * 3600); // about 3 hours
   drawSignal();
 }, 500);
 document.querySelectorAll('[data-sig]').forEach((b) => (b.onclick = () => { signalSec = +b.dataset.sig; document.querySelectorAll('[data-sig]').forEach((c) => c.classList.toggle('on', c === b)); drawSignal(); }));

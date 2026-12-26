@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { decode, Stream, pullStats, PullTracker, streamQuality, BandTracker, forceCsv, pullMetrics, forceAt } from './force.js';
+import { decode, Stream, pullStats, PullTracker, streamQuality, BandTracker, pullMetrics, forceAt } from './force.js';
 
 const csv = (name) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), 'utf8').trim().split('\n').slice(1)
   .map((l) => { const [t, kg] = l.split(','); return { us: Math.round(Number(t) * 1e6), kg: Math.fround(Number(kg)) }; });
@@ -113,8 +113,4 @@ test('stream unwraps the clock and drops repeats; decode rejects bad packets', (
   assert.deepEqual(decode(new DataView(Uint8Array.of(7, 2, 0xE8, 3).buffer)), { rate: 1000 });
   assert.deepEqual(decode(new DataView(Uint8Array.of(9, 0).buffer)), {});
   assert.equal(decode(new DataView(Uint8Array.of(1, 8, 0, 0, 0xC0, 0x7F, 0, 0, 0, 0).buffer)), null);
-});
-
-test('csv keeps the Crimpdeq columns', () => {
-  assert.equal(forceCsv([{ us: 5000, kg: 0.01 }, { us: 6020, kg: 2.5 }]), 'time_s,force_kg\n0.000000,0.010\n0.001020,2.500\n');
 });
