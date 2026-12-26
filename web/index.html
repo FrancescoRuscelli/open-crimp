@@ -158,8 +158,14 @@ button.danger { color: #ff8a80; }
  </section>
 
  <section class="card wide">
+  <div class="two"><b>Bluetooth signal</b><span><button class="sm on" data-sig="60">1 min</button> <button class="sm" data-sig="300">5 min</button></span></div>
+  <div class="grid" id="signums"></div>
+  <div id="sigplot" style="margin-top:8px"></div>
+  <p class="lbl" id="signote" style="margin:4px 0 0"></p>
+ </section>
+
+ <section class="card wide">
   <div class="two"><b>Link &amp; data</b><span class="lbl">this recording · updates every second</span></div>
-  <div class="viz" id="sigviz"></div>
   <div class="viz" id="linkviz"></div>
   <div class="grid" id="link"></div>
  </section>
@@ -180,6 +186,7 @@ import { atRest, robust, firstMovement, isTouch, pretension, noiseInPull, spikeS
 import { Despiker, despike, spikeWindow } from './despike.js';
 import { CAL, DETAIL, addPointBytes, parseDetail, Details, outcome, summary, factor, FACTORY_FACTOR } from './calib.js';
 import { radioTest } from './radio-test.js';
+import { SIGNAL_WEAK, COLOR, level, dBm, signalNow, signalStats, signalSvg } from './signal.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v, d = 1) => (v == null || !Number.isFinite(v) ? '–' : (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d)); // no “-0.0”
@@ -733,11 +740,7 @@ function drawPullCharts(valid, strongest) {
 }
 
 // signal of the open connection: Web Bluetooth cannot read it, serve.py asks the PC's Bluetooth controller
-const SIGNAL_WEAK = -80; // dBm: under this the packets start to come late (firmware/radio-test/report)
-let signal = []; // last 60 s: [seconds from now (negative), dBm], 5 a second
-const dBm = (v) => (v == null ? '–' : `${v < 0 ? '−' : ''}${Math.abs(v)} dBm`);
-const signalNow = () => median(signal.filter(([t]) => t > -1.5).map(([, v]) => v)); // null = no recent reading
-let signalBusy = false;
+let signal = [], signalSec = 60, signalBusy = false, signalX = null;
 setInterval(async () => {
   if (signalBusy) return;
   signalBusy = true;
@@ -747,18 +750,20 @@ setInterval(async () => {
   signal = control ? s : [];
   drawSignal();
 }, 500);
+document.querySelectorAll('[data-sig]').forEach((b) => (b.onclick = () => { signalSec = +b.dataset.sig; document.querySelectorAll('[data-sig]').forEach((c) => c.classList.toggle('on', c === b)); drawSignal(); }));
+$('sigplot').onpointermove = (e) => { signalX = e.clientX - $('sigplot').getBoundingClientRect().left; drawSignal(); };
+$('sigplot').onpointerleave = () => { signalX = null; drawSignal(); };
 
 function drawSignal() {
-  const X = (t) => 1000 + (t / 60) * 960, Y = (v) => 8 + ((-40 - Math.min(-40, Math.max(-100, v))) / 60) * 120;
-  let d = '', prev = null;
-  for (const [t, v] of signal) { d += `${prev === null || t - prev > 1 ? 'M' : 'L'}${X(t).toFixed(1)} ${Y(v).toFixed(1)}`; prev = t; } // no reading for 1 s: a break
-  const all = signal.map(([, v]) => v), weak = all.filter((v) => v < SIGNAL_WEAK).length;
-  $('sigviz').innerHTML = `<div><div class="two"><b>Signal · ${dBm(signalNow())}</b><span class="lbl">${all.length ? `last 60 s: median ${dBm(median(all))} · worst ${dBm(Math.min(...all))} · weak ${Math.round((weak / all.length) * 100)} %` : 'needs web/serve.py and the sensor connected'}</span></div>
-    <svg viewBox="0 0 1000 150" role="img" aria-label="Bluetooth signal over the last 60 seconds, in dBm">
-    <defs><linearGradient id="sigCol" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${Y(SIGNAL_WEAK)}" y2="${Y(SIGNAL_WEAK) + 0.01}"><stop offset="0" stop-color="#00bfa5"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs>
-    ${[-40, -60, -80, -100].map((v) => `<path d="M40 ${Y(v)}H1000" stroke="${v === SIGNAL_WEAK ? '#f2f3f5' : '#2c2f36'}" ${v === SIGNAL_WEAK ? 'stroke-dasharray="5 5"' : ''}/><text x="0" y="${Y(v) + 4}" fill="#9aa0aa" font-size="12">−${-v}</text>`).join('')}
-    ${[-60, -45, -30, -15].map((t) => `<text x="${X(t)}" y="146" fill="#9aa0aa" font-size="12">${t ? '−' + -t + ' s' : ''}</text>`).join('')}<text x="1000" y="146" text-anchor="end" fill="#9aa0aa" font-size="12">now</text>
-    <path d="${d}" fill="none" stroke="url(#sigCol)" stroke-width="2" stroke-linejoin="round"/></svg></div>`;
+  const st = signalStats(signal, signalSec), now = signalNow(signal), c = (v) => (v == null ? '' : `color:${COLOR[level(v)]}`);
+  const cell = (k, v) => `<div><span class="lbl">${k}</span><b style="${c(v)}">${dBm(v)}</b></div>`;
+  $('signums').innerHTML = `<div><span class="lbl">Now</span><b style="font-size:30px;${c(now)}">${dBm(now)}</b></div>${cell('Typical (median)', st?.median)}${cell('Best', st?.best)}${cell('Worst', st?.worst)}
+    <div><span class="lbl">Time good · fair · weak</span><b>${st ? `<span style="color:${COLOR.good}">${st.good}</span> · <span style="color:${COLOR.fair}">${st.fair}</span> · <span style="color:${COLOR.weak}">${st.weak}</span> %` : '–'}</b></div>`;
+  // seconds of this recording with lost samples, or with no packet at all
+  const nowMs = performance.now(), lost = [], end = measuring ? Math.floor((nowMs - rec.t0) / 1000) : rec.bins.length;
+  if (rec.packets) for (let i = 0; i < end; i++) { const b = rec.bins[i]; if (!b?.p || b.gap) lost.push((rec.t0 + (i + 0.5) * 1000 - nowMs) / 1000); }
+  $('sigplot').innerHTML = signalSvg(signal, { seconds: signalSec, width: Math.max(320, $('sigplot').clientWidth), lost, cursor: signalX });
+  $('signote').textContent = control && !signal.length ? 'No signal reading: open the page from web/serve.py.' : 'Dots = single readings, line = median of ± 1 s. Closer to 0 is stronger. Pink marks at the bottom = data lost in that second.';
 }
 
 function drawLink() {
@@ -778,7 +783,7 @@ function drawLink() {
     }
   }
   const good = (v, ok) => `<b class="${ok ? 'good' : 'warn'}">${v}</b>`;
-  const sig = signalNow();
+  const sig = signalNow(signal);
   const groups = [
     ['Connection', [['Signal', sig === null ? '<b>–</b>' : good(dBm(sig), sig >= SIGNAL_WEAK)], ['Connected for', `<b>${connectedAt === null ? '–' : clock((performance.now() - connectedAt) / 1000)}</b>`], ['Disconnects', good(disconnects, !disconnects)],
       ['Rate set', `<b>${set} Hz</b>`], ['Recording', `<b>${dur ? clock(dur) + '.' + Math.floor((dur * 10) % 10) : '–'}</b>`]]],
@@ -866,7 +871,7 @@ function drawHealth() {
   $('hdot').className = 'dot' + (h.state === 'black' ? ' black' : '');
   $('hdot').style.background = h.state === 'ok' ? healthColor(h.score) : '';
   $('hlabel').textContent = h.state === 'ok' ? `Data ${fmt(h.score, 2)}` : h.state === 'black' ? 'No data' : control ? 'idle' : 'not connected';
-  if (signalNow() !== null) $('hlabel').textContent += ` · ${dBm(signalNow())}`;
+  if (signalNow(signal) !== null) $('hlabel').textContent += ` · ${dBm(signalNow(signal))}`;
   if (!hopen) return;
   $('hpop').innerHTML = `<div class="two"><b>Data health${h.state === 'ok' ? ' · ' + fmt(h.score, 2) : ''}</b><span class="lbl">the worst sets the colour</span></div>`
     + (h.parts.length ? `<div class="comp">${h.parts.map((q) => `<span class="dot" style="background:${healthColor(q.score)}"></span><span>${q.name}</span>${bar(q.score, healthColor(q.score))}<b>${esc(q.text)}</b>`).join('')}</div>` : `<p class="lbl">${control ? 'Start a recording to see it.' : 'Connect the sensor.'}</p>`)

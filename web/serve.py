@@ -13,7 +13,7 @@ import collections, datetime, functools, http.server, json, os, re, socket, subp
 from pathlib import Path
 
 LOG = Path.home() / 'Downloads/open-crimp-segnale.tsv'
-STEP_S, WINDOW_S, IDLE_S = 0.2, 60, 90  # one reading; what the page draws; stop after the page is silent this long
+STEP_S, WINDOW_S, IDLE_S = 0.2, 300, 90  # one reading; what the page draws; stop after the page is silent this long
 QUIT_S = float(os.environ.get('QUIT_S', 300))
 
 
@@ -51,7 +51,7 @@ class Signal:
         self.wake = threading.Event()
         threading.Thread(target=self.loop, daemon=True).start()
 
-    def last_minute(self):
+    def recent(self):
         self.asked = time.time()
         self.wake.set()
         return [[round(t - self.asked, 2), v] for t, v in list(self.points) if t > self.asked - WINDOW_S]
@@ -75,7 +75,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path != '/rssi': return super().do_GET()
-        body = json.dumps(self.signal.last_minute()).encode()
+        body = json.dumps(self.signal.recent()).encode()
         self.send_response(200)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Cache-Control', 'no-store')
