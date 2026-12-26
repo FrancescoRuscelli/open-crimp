@@ -28,6 +28,7 @@ export class LinkWatch {
   firstUs = null; lastUs = null; base = null; arrival = null; stopped = null;
   holes = [];  // { a, b (µs, sensor clock), n lost samples }
   late = [];   // [arrival ms, delay ms], worst of each 200 ms
+  lateSpans = []; // { a, b (µs, sensor clock) } data that arrived over LATE_MS late
   received = 0; lost = 0;
 
   /** `us`: sensor times of the new samples of one packet, `now`: arrival in ms, `rate`: samples/s set. */
@@ -44,7 +45,8 @@ export class LinkWatch {
     const off = now - this.lastUs / 1000;
     this.base = this.base === null ? off : Math.min(off, this.base + (now - this.arrival) * 1e-4); // follows a clock 100 ppm apart
     this.arrival = now;
-    const d = off - this.base, l = this.late.at(-1);
+    const d = off - this.base, l = this.late.at(-1), p = this.lateSpans.at(-1);
+    if (d > LATE_MS) { if (p && us[0] - p.b < 1.5 * step) p.b = this.lastUs + step; else this.lateSpans.push({ a: us[0], b: this.lastUs + step }); }
     if (l && now - l[0] < 200) l[1] = Math.max(l[1], d); else this.late.push([now, d]);
   }
   stop(now) { this.stopped ??= now; }
@@ -77,7 +79,7 @@ export class LinkWatch {
 export const STATE_COLOR = { ok: OK, late: LATE, lost: LOST, idle: '#9aa0aa' };
 
 /**
- * One time axis: signal, delay (not in `thin`), data strip (green received, red lost, yellow not arrived yet).
+ * One time axis: signal, delay (not in `thin`), data strip by when it was measured (green in time, yellow late, red lost, grey not arrived yet).
  * `width`, `cursor` in px; `now` in ms; `watch` a LinkWatch.
  */
 export function connectionSvg(points, watch, { now, seconds, width, cursor = null, thin = false }) {
@@ -89,7 +91,7 @@ export function connectionSvg(points, watch, { now, seconds, width, cursor = nul
   const Y = (v) => sigT + ((TOP - Math.min(TOP, Math.max(BOTTOM, v))) / (TOP - BOTTOM)) * sigH, D = (s) => lateB - (Math.min(3, s) / 3) * lateH;
   const grid = (y, strong) => `<path d="M${L} ${y}H${width - R}" stroke="${strong ? '#3d424b' : '#24272d'}"/>`;
   const tick = (y, s) => `<text x="${L - 8}" y="${y + 4}" text-anchor="end" ${txt}>${s}</text>`;
-  let g = `<text x="${L}" y="${sigT - 7}" ${name}>Signal, dBm · higher is stronger</text><text x="${L}" y="${dataT - 5}" ${name}>Data · <tspan fill="${OK}">received</tspan> · <tspan fill="${LOST}">lost</tspan> · <tspan fill="${LATE}">not arrived yet</tspan></text>`;
+  let g = `<text x="${L}" y="${sigT - 7}" ${name}>Signal, dBm · higher is stronger</text><text x="${L}" y="${dataT - 5}" ${name}>Data arrived: <tspan fill="${OK}">in time</tspan> · <tspan fill="${LATE}">late</tspan> · <tspan fill="${LOST}">never, lost</tspan> · still waiting</text>`;
   for (let v = TOP; v >= BOTTOM; v -= thin ? 20 : 5) g += grid(Y(v), v % 10 === 0) + (v % (thin ? 20 : 10) ? '' : tick(Y(v), dBm(v, '')));
   if (!thin) {
     g += `<text x="${L}" y="${lateT - 7}" ${name}>Delay, s · over ${MEMORY_S} s the sensor memory is full and data is lost</text>` + [0, 1, 2, 3].map((s) => grid(D(s), true) + tick(D(s), s)).join('')
@@ -112,8 +114,8 @@ export function connectionSvg(points, watch, { now, seconds, width, cursor = nul
   if (watch && watch.lastUs !== null) {
     const span = (a, b, color, min = 0) => { const x0 = Math.max(L, X(sec(a))), x1 = Math.min(width - R, X(sec(b))); return x1 <= L || x1 < x0 ? '' : `<rect x="${x0.toFixed(1)}" y="${dataT}" width="${Math.max(min, x1 - x0).toFixed(1)}" height="${dataH}" fill="${color}"/>`; };
     const end = watch.at(watch.lastUs);
-    g += span(watch.at(watch.firstUs), end, OK) + watch.holes.map((h) => span(watch.at(h.a), watch.at(h.b), LOST, 2)).join('');
-    if (watch.stopped === null && now - end > 100) g += span(end, now, LATE);
+    g += span(watch.at(watch.firstUs), end, OK) + watch.lateSpans.map((h) => span(watch.at(h.a), watch.at(h.b), LATE, 2)).join('') + watch.holes.map((h) => span(watch.at(h.a), watch.at(h.b), LOST, 2)).join('');
+    if (watch.stopped === null && now - end > 100) g += span(end, now, '#7d8794');
     if (!thin) g += late.map(([t, ms]) => `<rect x="${X(sec(t)).toFixed(1)}" y="${D(ms / 1000).toFixed(1)}" width="${Math.max(1.5, (plot * 0.2) / seconds).toFixed(1)}" height="${(lateB - D(ms / 1000)).toFixed(1)}" fill="${ms > LATE_MS ? LATE : '#7d8794'}"/>`).join('');
   }
   if (cursor !== null && cursor >= L && cursor <= width - R) {
