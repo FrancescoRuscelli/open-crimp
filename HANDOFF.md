@@ -255,7 +255,10 @@ La Crimpdeq V4 documenta che **la trasmissione BLE entra negli ingressi dell'ADS
 - **Buchi e disconnessioni = poco margine radio.** Si perdono sempre blocchi interi da 30 campioni e mancano già
   all'ingresso del PC (btmon), non in Chrome. Nel punto di prova RSSI ~−76 dBm; sotto ~−81 iniziano i ritardi.
   Un cavo USB **con l'altro capo libero** porta a −69,5 dBm e tolto torna a −76,7 (stessa registrazione, 2M):
-  ipotesi, piano di massa dell'antenna SuperMini insufficiente. Da provare: filo isolato da 31 mm sul pin G.
+  piano di massa dell'antenna SuperMini insufficiente. **Confermato il 26/12 ore 02:28–02:31** (batteria, 2M, sensore fermo,
+  `open-crimp-monitor-20261226-022757`): senza cavo −86 dBm, 40 buchi in 47 s; cavo libero −71/−72 dBm, zero buchi in quasi 2 min;
+  tolto il cavo −85 dBm, crisi subito e disconnessione 0x08 dopo ~35 s. Sotto ~−84 dBm la radio non smaltisce i 33 pacchetti/s.
+  Correzione da provare: filo isolato da 31 mm sul pin G, verso il lato USB; poi modifica dell'antenna su una scheda di scorta.
 - **Picchi = alimentazione a batteria (ipotesi forte, catena da misurare).** Campioni oltre +0,20 kg a riposo:
   batteria 2–4 %, batteria + cavo libero 2,4 %, USB PC/caricatore 0,2–0,5 %, **power bank 0,07 %**.
   Tensioni sotto Record: LiPo 4,04 V → pin 5V 3,73 V → 3V3 **3,27 V** (CSV `26-01-08-45`, picchi ~3 %); con power bank
