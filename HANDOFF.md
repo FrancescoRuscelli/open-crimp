@@ -266,6 +266,11 @@ La Crimpdeq V4 documenta che **la trasmissione BLE entra negli ingressi dell'ADS
   Da provare: batteria appena carica; poi diodo ideale (es. LM66100, 1,5–5,5 V) al posto del 1N5817.
   Alternativa economica da provare: 10 Ω in serie a 3V3 → DVDD e 220–470 µF tra DVDD e DGND sul modulo ADS1220.
   Sintesi e passi: [`firmware/radio-test/report-2026-12-26.html`](firmware/radio-test/report-2026-12-26.html).
+  **Prove del 26/12 pomeriggio:** massa `G` scavalcata con un filo (`26-12-56-06`): nessun effetto, 2,3 % costante → saldatura buona.
+  **1N5817 scavalcato a mano più volte (`26-12-59-43`): nei contatti i picchi spariscono** (0,06 %, σ 0,062 kg, come col power bank),
+  senza contatto tornano subito al 2,2 %. Causa confermata: tensione persa nel diodo, regolatore SuperMini senza margine.
+  Senza diodo l'USB della SuperMini con interruttore ON manda 5 V alla LiPo: serve un blocco alternativo o un cavo dati senza 5 V.
+  Il margine torna a mancare quando la LiPo scende verso ~3,75 V: da misurare.
 - **Riferimento Crimpdeq V4** (`crimpdeq-pcb/index.circuit.tsx`): batteria → P-MOSFET DMG3415U (spento se c'è VBUS), Schottky solo
   sul lato USB, buck SY8088 a 3,31 V con duty 100 %; antenna del modulo ESP32-C3-MINI-1 a sbalzo fuori dal PCB, piano di massa intero.
 - **Antenna SuperMini:** modifica nota con filo da 31 mm saldato sull'antenna ceramica, +6…10 dB in Wi-Fi
