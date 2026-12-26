@@ -4,14 +4,17 @@
   python3 serve.py           http://localhost:8741
   python3 serve.py --check   self-check of the parsers
 
+With open-crimp-web.socket systemd holds the port, starts this when the page is opened and it leaves when unused.
+
 Web Bluetooth cannot read the signal of an open connection, so the page asks here. No root needed.
 Every reading also goes to ~/Downloads/open-crimp-segnale.tsv (local time, dBm).
 """
-import collections, datetime, functools, http.server, json, re, subprocess, sys, threading, time
+import collections, datetime, functools, http.server, json, os, re, socket, subprocess, sys, threading, time
 from pathlib import Path
 
 LOG = Path.home() / 'Downloads/open-crimp-segnale.tsv'
 STEP_S, WINDOW_S, IDLE_S = 0.2, 60, 90  # one reading; what the page draws; stop after the page is silent this long
+QUIT_S = float(os.environ.get('QUIT_S', 300))
 
 
 def run(*cmd):
@@ -84,6 +87,22 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path != '/rssi': super().log_request(code, size)
 
 
+class Server(http.server.ThreadingHTTPServer):
+    """On port 8741, or on the socket systemd passes (LISTEN_FDS); then it ends after QUIT_S without a request."""
+    def __init__(self, handler):
+        self.passed = os.environ.get('LISTEN_FDS') == '1'
+        self.used = time.monotonic()
+        super().__init__(('127.0.0.1', 8741), handler, bind_and_activate=not self.passed)
+        if self.passed: self.socket.close(); self.socket = socket.socket(fileno=3)
+
+    def process_request(self, request, address):
+        self.used = time.monotonic()
+        super().process_request(request, address)
+
+    def service_actions(self):  # every 0.5 s in serve_forever
+        if self.passed and time.monotonic() - self.used > QUIT_S: sys.exit()
+
+
 def check():
     con = 'Connections:\n\t< LE 11:22:33:44:55:66 handle 64 state 1 lm CENTRAL \n\t< LE F5:32:31:37:5F:72 handle 3585 state 1 lm CENTRAL \n'
     assert sensors('Device 11:22:33:44:55:66 Mouse\nDevice F5:32:31:37:5F:72 Progressor_7125\n') == ['F5:32:31:37:5F:72']
@@ -97,4 +116,4 @@ if __name__ == '__main__':
     if '--check' in sys.argv: check()
     else:
         Handler.signal = Signal()
-        http.server.ThreadingHTTPServer(('127.0.0.1', 8741), functools.partial(Handler, directory=Path(__file__).parent)).serve_forever()
+        Server(functools.partial(Handler, directory=Path(__file__).parent)).serve_forever()

@@ -1,0 +1,8 @@
+[Unit]
+Description=Open-Crimp web app: starts when http://localhost:8741 is opened
+
+[Socket]
+ListenStream=127.0.0.1:8741
+
+[Install]
+WantedBy=sockets.target

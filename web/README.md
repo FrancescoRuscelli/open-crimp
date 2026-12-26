@@ -7,8 +7,10 @@ red + beep out of it), **Link & data** (packets and samples received, lost (esti
 ## Start
 
 ```sh
-cp ~/open-crimp/web/open-crimp-web.service ~/.config/systemd/user/ && systemctl --user enable --now open-crimp-web   # once: then it starts by itself at login
-python3 ~/open-crimp/web/serve.py                                                                                   # or by hand
+# once: from then on opening the page starts the server, and it leaves after 5 minutes unused
+cp ~/open-crimp/web/open-crimp-web.{socket,service} ~/.config/systemd/user/ && systemctl --user daemon-reload && systemctl --user enable --now open-crimp-web.socket
+# or by hand
+python3 ~/open-crimp/web/serve.py
 ```
 
 Open **http://localhost:8741** in Chrome. Web Bluetooth needs `localhost` or https (not `file://`); on Linux enable
